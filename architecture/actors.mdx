@@ -1,0 +1,513 @@
+---
+title: Actor system
+description: Deep dive into StepMania's Actor-based rendering system
+---
+
+The Actor system is the foundation of all visual rendering in StepMania. Every drawable element, from simple sprites to complex UI components, is represented as an Actor.
+
+## Actor Base Class
+
+The `Actor` class (Actor.h:104) is the base class for all visual elements:
+
+```cpp
+class Actor : public MessageSubscriber {
+    // Position and transformation
+    TweenState m_current;
+    RageVector3 m_baseRotation;
+    RageVector3 m_baseScale;
+    float m_fBaseAlpha;
+    
+    // Hierarchy
+    Actor *m_pParent;
+    vector<Actor*> m_WrapperStates;
+    
+    // Visual properties
+    RageVector2 m_size;
+    bool m_bVisible;
+    int m_iDrawOrder;
+    
+    // Effects and animation
+    Effect m_Effect;
+    vector<TweenStateAndInfo*> m_Tweens;
+};
+```
+
+### Core Features
+
+**Transform System**
+- Position (x, y, z)
+- Rotation (x, y, z or quaternion)
+- Scale/Zoom (x, y, z)
+- Skew (x, y)
+- Base transformations applied before tweening
+
+**Visual Properties**
+- Diffuse color (with per-corner gradients)
+- Glow color
+- Crop and fade rectangles
+- Alignment (horizontal and vertical)
+- Shadow rendering
+
+**Rendering States**
+- Blend modes (normal, add, subtract, etc.)
+- Z-buffer control (test mode, write enable)
+- Texture wrapping and filtering
+- Culling mode
+
+## TweenState
+
+Each Actor maintains a `TweenState` (Actor.h:202) representing its visual properties:
+
+```cpp
+struct TweenState {
+    RageVector3 pos;           // Position
+    RageVector3 rotation;      // Euler angles
+    RageVector4 quat;          // Quaternion rotation
+    RageVector3 scale;         // Scale factors
+    float fSkewX, fSkewY;      // Skew amounts
+    RectF crop;                // Crop rectangle
+    RectF fade;                // Fade rectangle
+    RageColor diffuse[4];      // Corner colors
+    RageColor glow;            // Glow color
+    float aux;                 // Auxiliary value
+};
+```
+
+The actor maintains multiple tween states:
+- `m_current`: Current interpolated state
+- `m_start`: Starting state for current tween
+- `m_Tweens`: Queue of target states
+
+## ActorFrame - The Composite
+
+`ActorFrame` (ActorFrame.h:7) is a container that manages child actors:
+
+```cpp
+class ActorFrame : public Actor {
+    vector<Actor*> m_SubActors;        // Child actors
+    bool m_bPropagateCommands;         // Pass commands to children
+    bool m_bDeleteChildren;            // Owns children
+    bool m_bDrawByZPosition;           // Sort by Z
+    LuaReference m_UpdateFunction;     // Custom update
+    LuaReference m_DrawFunction;       // Custom draw
+    
+    // Perspective
+    float m_fFOV;
+    float m_fVanishX, m_fVanishY;
+    
+    // Lighting
+    bool m_bOverrideLighting;
+    RageColor m_ambientColor;
+    RageColor m_diffuseColor;
+    RageColor m_specularColor;
+    RageVector3 m_lightDirection;
+};
+```
+
+### Child Management
+
+```cpp
+// Adding and removing children
+virtual void AddChild(Actor *pActor);
+virtual void RemoveChild(Actor *pActor);
+void RemoveAllChildren();
+void TransferChildren(ActorFrame *pTo);
+
+// Accessing children
+Actor* GetChild(const RString &sName);
+vector<Actor*> GetChildren();
+int GetNumChildren() const;
+```
+
+### Draw Order Control
+
+```cpp
+// Manual ordering
+void MoveToTail(Actor* pActor);   // Draw last
+void MoveToHead(Actor* pActor);   // Draw first
+void SortByDrawOrder();            // Sort by m_iDrawOrder
+
+// Automatic Z-ordering
+void SetDrawByZPosition(bool b);   // Sort by Z coordinate
+```
+
+### Command Propagation
+
+```cpp
+// Run commands on children
+void PlayCommandOnChildren(const RString &sCommandName);
+void RunCommandsOnChildren(const LuaReference& cmds);
+void RunCommandsOnLeaves(const LuaReference& cmds);
+```
+
+When `m_bPropagateCommands` is true, commands sent to the frame are automatically forwarded to children.
+
+## Actor Hierarchy Example
+
+```
+Screen (ActorFrame)
+├── Background (ActorFrame)
+│   ├── BackgroundSprite (Sprite)
+│   └── ParticleEffect (ActorFrame)
+│       ├── Particle1 (Sprite)
+│       └── Particle2 (Sprite)
+├── Overlay (ActorFrame)
+│   ├── Title (BitmapText)
+│   ├── Menu (ActorFrame)
+│   │   ├── MenuItem1 (ActorFrame)
+│   │   │   ├── Icon (Sprite)
+│   │   │   └── Label (BitmapText)
+│   │   └── MenuItem2 (ActorFrame)
+│   │       ├── Icon (Sprite)
+│   │       └── Label (BitmapText)
+│   └── Footer (BitmapText)
+└── Transition (ActorFrame)
+    └── TransitionEffect (Sprite)
+```
+
+## Common Actor Subclasses
+
+### Sprite
+
+Texture-based visual element (Sprite.h:11):
+
+```cpp
+class Sprite : public Actor {
+    RageTexture *m_pTexture;
+    vector<State> m_States;      // Animation frames
+    float m_fSecondsIntoState;
+    int m_iCurState;
+};
+```
+
+Features:
+- Texture loading and caching
+- Frame-based animation
+- Texture coordinate control
+- Custom vertices for effects
+
+### BitmapText
+
+Text rendering (BitmapText.h:11):
+
+```cpp
+class BitmapText : public Actor {
+    Font* m_pFont;
+    wstring m_sText;
+    float m_fMaxWidth;
+    float m_fMaxHeight;
+    bool m_bUppercase;
+};
+```
+
+Features:
+- TrueType and bitmap font support
+- Text wrapping and alignment
+- Stroke and shadow effects
+- Rainbow and color markup
+- Multi-language support
+
+### Model
+
+3D model rendering:
+
+```cpp
+class Model : public Actor {
+    RageModelGeometry *m_pGeometry;
+    vector<msMaterial> m_Materials;
+    RageMatrix m_boneTransforms[];
+};
+```
+
+Features:
+- Mesh rendering
+- Skeletal animation
+- Material system
+- Bone transformations
+
+## Animation System
+
+### Tween-Based Animation
+
+Actors animate by tweening between states:
+
+```cpp
+// Start a tween
+void BeginTweening(float time, TweenType tt);
+
+// Tween types
+TWEEN_LINEAR      // Constant speed
+TWEEN_ACCELERATE  // Start slow, end fast
+TWEEN_DECELERATE  // Start fast, end slow
+TWEEN_SPRING      // Bounce effect
+TWEEN_BEZIER      // Bezier curve
+```
+
+Example tween sequence:
+
+```cpp
+actor->SetX(0);                      // Starting position
+actor->BeginTweening(1.0, TWEEN_LINEAR);
+actor->SetX(100);                    // Move to 100 over 1 second
+actor->Sleep(0.5);                   // Wait 0.5 seconds
+actor->BeginTweening(1.0, TWEEN_DECELERATE);
+actor->SetX(0);                      // Return to 0
+```
+
+### Effect System
+
+Actors support built-in effects (Actor.h:129):
+
+```cpp
+enum Effect {
+    no_effect,
+    // Diffuse effects
+    diffuse_blink,   // Blink between two colors
+    diffuse_shift,   // Shift between colors continuously
+    diffuse_ramp,    // Ramp from color1 to color2
+    // Glow effects  
+    glow_blink,
+    glow_shift,
+    glow_ramp,
+    rainbow,         // Cycle through rainbow
+    // Transform effects
+    wag,             // Rotate back and forth
+    bounce,          // Move up and down
+    bob,             // Smooth bounce
+    pulse,           // Scale up and down
+    spin,            // Continuous rotation
+    vibrate          // Random movement
+};
+```
+
+Effects are configured with:
+- Period: How long one cycle takes
+- Magnitude: Strength of the effect
+- Colors: For diffuse/glow effects
+- Clock: What drives the effect timing
+
+### Effect Clocks
+
+Effects can be synchronized to different timing sources (Actor.h:136):
+
+```cpp
+enum EffectClock {
+    CLOCK_TIMER,                 // Wall clock time
+    CLOCK_TIMER_GLOBAL,          // Shared across actors
+    CLOCK_BGM_TIME,              // Music time
+    CLOCK_BGM_BEAT,              // Music beats
+    CLOCK_BGM_TIME_NO_OFFSET,    // Music time (no offset)
+    CLOCK_BGM_BEAT_NO_OFFSET,    // Music beats (no offset)
+    CLOCK_BGM_BEAT_PLAYER1,      // Per-player beat
+    CLOCK_BGM_BEAT_PLAYER2,
+    CLOCK_LIGHT_1 ... CLOCK_LIGHT_LAST  // Cabinet lights
+};
+```
+
+## Draw Pipeline
+
+The rendering process for an actor (Actor.h:247):
+
+```cpp
+void Actor::Draw() {
+    if (EarlyAbortDraw()) return;  // Skip if invisible
+    
+    PreDraw();           // Calculate derived values
+    BeginDraw();         // Setup transforms
+    DrawPrimitives();    // Render geometry
+    EndDraw();           // Restore state
+    PostDraw();          // Cleanup
+}
+```
+
+### BeginDraw
+
+Sets up rendering state:
+1. Push transform matrix onto stack
+2. Apply position, rotation, scale
+3. Apply cropping and fading
+4. Set diffuse and glow colors
+5. Configure blend mode and Z-buffer
+
+### DrawPrimitives
+
+Subclasses override to render:
+
+```cpp
+// Sprite example
+void Sprite::DrawPrimitives() {
+    SetGlobalRenderStates();      // Blend, culling, etc.
+    SetTexture(m_pTexture);       // Bind texture
+    SetTextureRenderStates();     // Filtering, wrapping
+    DrawQuad();                   // Render quad
+}
+```
+
+### EndDraw
+
+Cleans up:
+1. Pop transform matrix from stack
+2. Restore previous render state
+
+## Update Pipeline
+
+Actors are updated each frame:
+
+```cpp
+void Actor::Update(float fDeltaTime) {
+    if (m_fHibernateSecondsLeft > 0) {
+        m_fHibernateSecondsLeft -= fDeltaTime;
+        return;  // Skip hibernating actors
+    }
+    
+    UpdateInternal(fDeltaTime);  // Subclass logic
+    UpdateTweening(fDeltaTime);  // Advance tweens
+}
+```
+
+ActorFrame propagates updates:
+
+```cpp
+void ActorFrame::UpdateInternal(float fDeltaTime) {
+    fDeltaTime *= m_fUpdateRate;  // Apply rate multiplier
+    
+    // Custom update function
+    if (m_UpdateFunction.IsSet())
+        RunLuaFunction(m_UpdateFunction);
+    
+    // Update all children
+    for (auto* child : m_SubActors)
+        child->Update(fDeltaTime);
+}
+```
+
+## Command System
+
+Actors respond to named commands:
+
+```cpp
+// Register a command
+actor->AddCommand("StartCommand", lua_command);
+
+// Execute a command
+actor->PlayCommand("Start");
+
+// Queue a command
+actor->QueueCommand("Finish");
+
+// Queue a message (broadcasts to subscribers)
+actor->QueueMessage("ScreenChanged");
+```
+
+Commands can be:
+- Defined in Lua scripts
+- Stored as Lua references
+- Executed immediately or queued
+- Triggered by messages
+
+## Message Handling
+
+Actors subscribe to broadcast messages:
+
+```cpp
+virtual void HandleMessage(const Message &msg) {
+    if (msg == "MusicStart")
+        PlayCommand("MusicStart");
+}
+```
+
+Common messages:
+- Screen transitions: `SM_GainFocus`, `SM_LoseFocus`
+- Music events: `CurrentSongChanged`, `CurrentStepsChanged`
+- Gameplay events: `JudgmentMessageCommand`, `ComboChanged`
+
+## Wrapper States
+
+Wrappers allow dynamically wrapping an actor in ActorFrames:
+
+```cpp
+actor->AddWrapperState();           // Add a wrapper
+Actor* wrapper = actor->GetWrapperState(0);
+wrapper->SetX(10);                  // Affects wrapped actor
+```
+
+Use cases:
+- Add extra transformations without modifying original
+- Apply effects to groups of actors
+- Implement complex nested transformations
+
+## Lua Integration
+
+Actors are fully accessible from Lua:
+
+```lua
+local actor = Def.Sprite {
+    Texture = "image.png",
+    InitCommand = function(self)
+        self:zoom(0.5):diffuse(Color.Red)
+    end,
+    OnCommand = function(self)
+        self:linear(1):diffusealpha(1)
+    end
+}
+```
+
+Common Lua operations:
+- Transformation: `x()`, `y()`, `z()`, `zoom()`, `rotate*()`
+- Animation: `linear()`, `decelerate()`, `sleep()`
+- Effects: `diffuse()`, `glow()`, `rainbow()`
+- Commands: `playcommand()`, `queuecommand()`
+
+## Performance Considerations
+
+### Draw Order Layers
+
+Use defined layers for predictable rendering (Actor.h:18-31):
+
+```cpp
+actor->SetDrawOrder(DRAW_ORDER_UNDERLAY);      // -100
+actor->SetDrawOrder(DRAW_ORDER_DECORATIONS);   //    0
+actor->SetDrawOrder(DRAW_ORDER_OVERLAY);       // +100
+```
+
+### Hibernation
+
+Reduce update overhead for hidden actors:
+
+```cpp
+actor->SetHibernate(5.0);  // Sleep for 5 seconds
+```
+
+### Early Abort
+
+Skip rendering invisible actors:
+
+```cpp
+virtual bool EarlyAbortDraw() const {
+    return !m_bVisible || GetDestAlpha() <= 0;
+}
+```
+
+### Update Rate Control
+
+Reduce update frequency:
+
+```cpp
+frame->SetUpdateRate(0.5);  // Update at half speed
+```
+
+## Best Practices
+
+1. **Use ActorFrames for organization**: Group related actors together
+2. **Set appropriate draw orders**: Prevent z-fighting and sorting issues
+3. **Clean up resources**: Call `RemoveAllChildren()` in destructors
+4. **Use hibernation**: Disable updates for off-screen actors
+5. **Prefer tweens over effects**: More precise control over animation
+6. **Avoid deep hierarchies**: Limit nesting for better performance
+7. **Use wrapper states sparingly**: They add overhead
+
+## Related Documentation
+
+- [Architecture Overview](/architecture/overview)
+- [Screen System](/architecture/screens)
+- [Development Guide](/contributing/coding-style)

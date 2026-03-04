@@ -1,0 +1,256 @@
+---
+title: Coding Style Guidelines
+description: Code formatting and style conventions for StepMania development
+---
+
+The StepMania 5 code style guidelines ensure consistency across the codebase. Following these conventions makes the code easier to read, maintain, and review.
+
+## Indentation and Whitespace
+
+### Use Tabs for Indentation
+
+StepMania uses **tabs** for indentation, not spaces. This allows developers to configure their preferred tab width in their editor.
+
+```cpp
+// Good - uses tabs
+if( someCondition )
+{
+	omg();
+	lotsofstuff();
+}
+```
+
+<Note>
+  AJ prefers tabs with a width of 4. Visual Studio and web browsers default to 8.
+</Note>
+
+### Spaces for Alignment
+
+Spaces are allowed for complex alignment within code:
+
+```cpp
+static const char *HorizAlignNames[] = {
+	"Left",
+	"Center",
+	"Right"
+};
+```
+
+### Remove Trailing Whitespace
+
+Always remove unnecessary whitespace:
+- Tabs at the end of `}` characters
+- Trailing tabs or spaces on any line
+- Empty lines with whitespace
+
+## Code Formatting
+
+### Single-Line Functions
+
+For simple functions in headers, single-line format is acceptable:
+
+```cpp
+int xTwenty(int factor){ return factor*20; }
+```
+
+### Conditional Statements
+
+For single-line conditions, either format is acceptable:
+
+```cpp
+// Traditional style
+if( someCondition )
+	dosomethingelse();
+
+// Preferred modern style (easier to expand)
+if( someCondition )
+{
+	dosomethingelse();
+}
+```
+
+For multi-line blocks, always use braces:
+
+```cpp
+if( anotherCondition )
+{
+	omg();
+	lotsofstuff();
+}
+```
+
+### Spacing Around Parentheses
+
+Use spaces around parentheses for clarity:
+
+```cpp
+if( someCondition )  // Note spaces inside parentheses
+```
+
+## Naming Conventions
+
+### Hungarian Notation
+
+StepMania largely uses Hungarian notation for variable names:
+
+```cpp
+float g_fCurrentBGMTime = 0;  // f = float, g_ = global
+float g_fCurrentBGMBeat;      // f = float, g_ = global
+vector<float> Actor::g_vfCurrentBGMBeatPlayer;  // v = vector, f = float
+```
+
+### Member Variables
+
+Class member variables use the `m_` prefix:
+
+```cpp
+class Actor
+{
+	RageVector3 m_baseRotation;
+	RageVector3 m_baseScale;
+	float m_fBaseAlpha;
+	RageColor m_internalDiffuse;
+};
+```
+
+<Note>
+  Some newer code omits Hungarian prefixes. Both styles are acceptable.
+</Note>
+
+## Comments
+
+### Single-Line Comments
+
+Use `//` for single-line comments:
+
+```cpp
+// This is a single-line comment
+float fValue = 1.0f;  // Inline comment
+```
+
+### Multi-Line Comments
+
+For longer comments, use this style:
+
+```cpp
+/* When making a new line in a long form comment, it's preferred to start
+ * from the top line and try to put the end mark as close to the end of
+ * the text as possible. */
+```
+
+Avoid starting with a blank line:
+
+```cpp
+// Discouraged (except for copyright notices)
+/*
+ * Comment text here
+ */
+```
+
+### Special Comment Cases
+
+**Function Arguments:**
+```cpp
+void SomeFunction(size_t /*ACTUAL DATA TYPE*/)
+```
+
+**Preprocessor Defines:**
+```cpp
+#define /* you must use long form in defines, */ \
+ something // otherwise it won't parse correctly
+```
+
+**Header File Comments:**
+```cpp
+/* Actor - The base class for all visual elements in StepMania. */
+```
+
+### Comment Length
+
+Limit comments to 80 characters per line when possible:
+
+```cpp
+/* Typically total 80 characters is the preferred width per line, like this.
+ * Sometimes, you can get away with sentences where a word or phrase hangs
+ * over the edge, especially if you can guess the context without scrolling. */
+```
+
+## Logging
+
+### Include Class and Function Names
+
+When using `LOG->Trace()` or similar logging functions, include the class and function name in brackets:
+
+```cpp
+LOG->Info( "[NetworkSyncManager::Listen] Initializing socket..." );
+```
+
+This is especially important for functions with the same name in multiple classes.
+
+## Real-World Examples
+
+Here are examples from the StepMania codebase:
+
+### Actor.h - Enum Declaration
+
+```cpp
+/** @brief The different horizontal alignments. */
+enum HorizAlign
+{
+	HorizAlign_Left,    /**< Align to the left. */
+	HorizAlign_Center,  /**< Align to the center. */
+	HorizAlign_Right,   /**< Align to the right. */
+	NUM_HorizAlign,     /**< The number of horizontal alignments. */
+	HorizAlign_Invalid
+};
+```
+
+### Actor.cpp - Function Implementation
+
+```cpp
+void Actor::SetBGMTime( float fTime, float fBeat, float fTimeNoOffset, float fBeatNoOffset )
+{
+	g_fCurrentBGMTime = fTime;
+	g_fCurrentBGMBeat = fBeat;
+
+	/* This timer is generally only used for effects tied to the background music
+	 * when GameSoundManager is aligning music beats. Alignment doesn't handle
+	 * g_fVisualDelaySeconds. */
+	g_fCurrentBGMTimeNoOffset = fTimeNoOffset;
+	g_fCurrentBGMBeatNoOffset = fBeatNoOffset;
+}
+```
+
+### Actor.cpp - Class Registration
+
+```cpp
+/**
+ * @brief Set up a hidden Actor that won't be drawn.
+ *
+ * It's useful to be able to construct a basic Actor in XML, in
+ * order to simply delay a Transition, or receive and send broadcasts.
+ * Since these actors will never draw, set them hidden by default. */
+class HiddenActor: public Actor
+{
+public:
+	HiddenActor() { SetVisible(false); }
+	virtual HiddenActor *Copy() const;
+};
+REGISTER_ACTOR_CLASS_WITH_NAME( HiddenActor, Actor );
+```
+
+## Summary
+
+The key principles of StepMania's coding style:
+
+1. **Use tabs** for indentation (not spaces)
+2. **Remove trailing whitespace** from all lines
+3. Use **Hungarian notation** with `m_` for members
+4. **Include class/function names** in log statements
+5. Use `//` for single-line comments, `/* */` for multi-line
+6. Keep lines to **80 characters** when practical
+7. **Follow existing conventions** in the file you're editing
+
+<Tip>
+  When in doubt, look at the surrounding code and match its style. Consistency within a file is more important than strict adherence to every guideline.
+</Tip>

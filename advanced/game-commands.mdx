@@ -1,0 +1,424 @@
+---
+title: GameCommands Reference
+description: Complete reference for StepMania GameCommands system
+---
+
+GameCommands are a legacy system for controlling game state and behavior through string-based commands. While most functionality can be better accomplished through Lua or modern APIs, GameCommands remain important for compatibility and ScreenOptionsMaster-based screens.
+
+## Command Syntax
+
+GameCommands are constructed from subcommands separated by semicolons. Each subcommand consists of a command name followed by its arguments, separated by commas.
+
+```
+"commandname,arg1,arg2;anothercommand,arg1"
+```
+
+### Example
+
+```
+"name,Example;screen,ScreenInit"
+```
+
+This creates a GameCommand named "Example" that transitions to ScreenInit when applied.
+
+## Command Reference
+
+### announcer
+
+Sets the announcer to use.
+
+**Arguments:** Announcer directory name
+
+```
+"announcer,Default"
+```
+
+### applydefaultoptions
+
+Applies the default options to the player.
+
+**Arguments:** None
+
+```
+"applydefaultoptions"
+```
+
+### clearcredits
+
+Clears any inserted credits.
+
+**Arguments:** None
+
+```
+"clearcredits"
+```
+
+### course
+
+Sets the current course.
+
+**Arguments:** Course name
+
+```
+"course,My Course"
+```
+
+### difficulty
+
+Sets the difficulty property of the GameCommand.
+
+**Arguments:** One of: `Beginner`, `Easy`, `Medium`, `Hard`, `Challenge`, `Edit`
+
+```
+"difficulty,Hard"
+```
+
+### fademusic
+
+Fades the music to a specified volume over time.
+
+**Arguments:** Target volume (0.0-1.0), fade duration in seconds
+
+```
+"fademusic,0.5,2.0"
+```
+
+### goalcalories
+
+Sets the calorie goal for the player.
+
+**Arguments:** Calorie target
+
+```
+"goalcalories,500"
+```
+
+### goaltype
+
+Sets the goal type for the player.
+
+**Arguments:** One of: `Calories`, `Time`, `None`
+
+```
+"goaltype,Time"
+```
+
+### insertcredit
+
+Inserts a credit.
+
+**Arguments:** None
+
+```
+"insertcredit"
+```
+
+### lua
+
+Sets a Lua function to run when the GameCommand is applied.
+
+**Arguments:** Lua code string
+
+```
+"lua,SCREENMAN:SystemMessage('Hello World')"
+```
+
+### mod
+
+Sets a modifier to apply to the player(s).
+
+**Arguments:** Modifier string (see [Modifiers](/advanced/modifiers))
+
+```
+"mod,Reverse,Hidden"
+```
+
+### name
+
+Sets the name of the GameCommand. For option row choices, this is the displayed text.
+
+**Arguments:** Display name
+
+```
+"name,My Option"
+```
+
+### playmode
+
+Controls the game's play mode. Normal effects are described in playmods.txt, but themes can check and handle playmode however they wish.
+
+**Arguments:** One of: `Regular`, `Nonstop`, `Oni`, `Endless`, `Battle`, `Rave`
+
+```
+"playmode,Nonstop"
+```
+
+### preparescreen
+
+Prepares (preloads) a screen when the command is applied. Note that this blocks graphics and should not be used for heavy screens.
+
+**Arguments:** Screen name
+
+```
+"preparescreen,ScreenSelectMusic"
+```
+
+<Warning>
+  PrepareScreen blocks rendering and should only be used for lightweight screens.
+</Warning>
+
+### profileid
+
+Sets the default local profile ID for the player.
+
+**Arguments:** Profile ID
+
+```
+"profileid,1"
+```
+
+### screen
+
+Sets the screen to transition to when the GameCommand is applied.
+
+**Arguments:** Screen name
+
+```
+"screen,ScreenSelectMusic"
+```
+
+### setenv
+
+Sets environment variables.
+
+**Arguments:** Key-value pairs (only string values supported)
+
+```
+"setenv,MyVar,MyValue"
+```
+
+### setpref
+
+Sets a preference value. See [Preferences](/advanced/preferences) for available preferences.
+
+**Arguments:** Preference name, value
+
+```
+"setpref,Windowed,1"
+```
+
+### song
+
+Sets the current song.
+
+**Arguments:** Song path in format "Group/SongName"
+
+```
+"song,In The Groove/Pandemonium"
+```
+
+### songgroup
+
+Sets the preferred song group. The wheel opens to this group when ScreenSelectMusic starts.
+
+**Arguments:** Group name
+
+```
+"songgroup,In The Groove"
+```
+
+### sort
+
+Sets the sort order for the music wheel.
+
+**Arguments:** One of:
+- `Preferred`
+- `Group`
+- `Title`
+- `BPM`
+- `Popularity`
+- `TopGrades`
+- `Artist`
+- `Genre`
+- `BeginnerMeter`, `EasyMeter`, `MediumMeter`, `HardMeter`, `ChallengeMeter`
+- `DoubleBeginnerMeter`, `DoubleEasyMeter`, `DoubleMediumMeter`, `DoubleHardMeter`, `DoubleChallengeMeter`
+- `ModeMenu`
+- `AllCourses`, `Nonstop`, `Oni`, `Endless`
+- `Length`
+- `Roulette`
+- `Recent`
+
+```
+"sort,Title"
+```
+
+### sound
+
+Plays a sound file once.
+
+**Arguments:** Sound file path
+
+```
+"sound,Common Start"
+```
+
+### stagemod
+
+Sets a modifier to apply to the stage modifiers.
+
+**Arguments:** Modifier string
+
+```
+"stagemod,1.5x"
+```
+
+### steps
+
+Sets the current steps to the specified difficulty for the current song. Emits an error if song or style is not already set.
+
+**Arguments:** Difficulty
+
+```
+"steps,Hard"
+```
+
+<Warning>
+  The song and style must be set before using the steps command.
+</Warning>
+
+### stopmusic
+
+Stops the currently playing music.
+
+**Arguments:** None
+
+```
+"stopmusic"
+```
+
+### style
+
+Sets the game style, which controls how many pads/players are used. Available styles depend on the game type.
+
+**Arguments:** Style name (game-specific)
+
+| Game | Available Styles |
+|------|------------------|
+| dance | single, versus, double, couple, solo, couple-edit, threepanel, routine |
+| pump | single, versus, halfdouble, double, couple, couple-edit, routine |
+| kb7 | single, versus |
+| ez2 | single, real, versus, versusReal, double |
+| para | single, versus |
+| ds3ddx | single |
+| beat | single5, versus5, double5, single7, versus7, double7 |
+| maniax | single, versus, double |
+| techno | single4, single5, single8, versus4, versus5, versus8, double4, double5, double8 |
+| popn | popn-five, popn-nine |
+| lights | cabinet |
+
+```
+"style,double"
+```
+
+### text
+
+Sets the text property of the GameCommand. An alternative to the name field used by some screens.
+
+**Arguments:** Text string
+
+```
+"text,Alternative Display Text"
+```
+
+### trail
+
+Sets the current trail to the specified difficulty for the current course. Emits an error if course or style is not already set.
+
+**Arguments:** Difficulty
+
+```
+"trail,Hard"
+```
+
+<Warning>
+  The course and style must be set before using the trail command.
+</Warning>
+
+### url
+
+Exits the game and launches a browser to visit the URL.
+
+**Arguments:** URL
+
+```
+"url,https://www.stepmania.com"
+```
+
+### urlnoexit
+
+Launches a browser to visit the URL without exiting.
+
+**Arguments:** URL
+
+```
+"urlnoexit,https://www.stepmania.com"
+```
+
+### weight
+
+Sets the player's weight for calorie calculations.
+
+**Arguments:** Weight value
+
+```
+"weight,150"
+```
+
+## Usage in Lua
+
+GameCommands can be created and applied through Lua:
+
+```lua
+-- Create a GameCommand
+local cmd = GAMESTATE:ApplyGameCommand("screen,ScreenSelectMusic")
+
+-- Create and store for later
+local gc = GameCommand()
+gc:Load("name,MyCommand;screen,ScreenInit")
+```
+
+## Complex Examples
+
+### Start a Specific Song
+
+```
+"song,In The Groove/Pandemonium;difficulty,Hard;screen,ScreenGameplay"
+```
+
+### Configure and Start a Course
+
+```
+"course,My Course;playmode,Nonstop;style,double;screen,ScreenGameplay"
+```
+
+### Apply Mods and Change Screen
+
+```
+"mod,2x,Reverse;screen,ScreenGameplay"
+```
+
+## Best Practices
+
+<Note>
+  While GameCommands work for compatibility, modern themes should prefer:
+  - Direct Lua API calls for game state changes
+  - SCREENMAN for screen transitions
+  - PlayerOptions/SongOptions objects for modifiers
+  - Direct PREFSMAN access for preferences
+</Note>
+
+GameCommands are primarily useful in:
+- ScreenOptionsMaster option rows
+- Legacy theme compatibility
+- Simple configuration strings
+- Menu choices where full Lua isn't needed

@@ -1,0 +1,187 @@
+---
+title: Welcome to StepMania
+description: Advanced cross-platform rhythm game for home and arcade use
+---
+
+<div className="relative py-20 overflow-hidden bg-gradient-to-br from-[#b1a334] via-[#265ba6] to-[#50a2ce]">
+  <div className="absolute inset-0 bg-black/40"></div>
+  <div className="relative max-w-6xl mx-auto px-6 lg:px-8">
+    <div className="lg:grid lg:grid-cols-12 lg:gap-12 items-center">
+      <div className="lg:col-span-7">
+        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
+          StepMania Documentation
+        </h1>
+        <p className="text-xl text-white/90 max-w-2xl mb-8">
+          The ultimate rhythm game engine for Windows, Linux, and macOS. Build custom themes, create challenging charts, and experience the most advanced open-source rhythm game platform.
+        </p>
+        <div className="flex flex-wrap gap-4">
+          <a 
+            href="/quickstart" 
+            className="inline-flex items-center px-6 py-3 rounded-lg bg-white text-[#b1a334] font-semibold hover:bg-gray-100 transition-colors"
+          >
+            Get started
+            <svg className="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </a>
+          <a 
+            href="/building/overview" 
+            className="inline-flex items-center px-6 py-3 rounded-lg border-2 border-white/30 bg-white/10 text-white font-semibold hover:bg-white/20 transition-colors"
+          >
+            Build from source
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Quick start</h2>
+  <p className="text-base text-gray-600 dark:text-gray-400 mb-8">Get up and running with StepMania in minutes</p>
+  
+  <Steps>
+    <Step title="Download StepMania">
+      Download the latest release for your platform from the [official website](https://www.stepmania.com/) or build from source.
+      
+      <Tabs>
+        <Tab title="Windows">
+          Download the Windows installer and run it. You'll need the [Microsoft Visual C++ Redistributable](http://www.microsoft.com/en-us/download/details.aspx?id=48145) installed.
+        </Tab>
+        <Tab title="macOS">
+          Download the `.dmg` file and drag StepMania to your Applications folder. Requires macOS 10.6.8 or higher.
+        </Tab>
+        <Tab title="Linux">
+          Install from your package manager or download the binary package.
+          ```bash
+          sudo apt install stepmania  # Debian/Ubuntu
+          ```
+        </Tab>
+      </Tabs>
+    </Step>
+    
+    <Step title="Launch and configure">
+      Start StepMania and configure your input preferences. Navigate to **Options** → **Config Key/Joy Mappings** to set up your controller or keyboard.
+      
+      <Info>For the best experience, use a dance pad or game controller. Keyboard is supported but may be limiting for advanced charts.</Info>
+    </Step>
+    
+    <Step title="Add songs">
+      Place your song packs in the `Songs/` directory within your StepMania installation. StepMania supports multiple simfile formats including `.sm`, `.ssc`, `.dwi`, and `.bms`.
+      
+      Songs should be organized as:
+      ```
+      Songs/
+        GroupName/
+          SongName/
+            song.mp3
+            song.sm
+            banner.png
+      ```
+    </Step>
+    
+    <Step title="Start playing">
+      Return to the main menu, select your preferred game mode, and choose a song. Hit the arrows in time with the music!
+      
+      <Tip>Start with easier difficulties (Beginner or Easy) to learn the timing system, then progress to harder charts.</Tip>
+    </Step>
+  </Steps>
+</div>
+
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Explore by topic</h2>
+  <p className="text-base text-gray-600 dark:text-gray-400 mb-8">Everything you need to master StepMania</p>
+  
+  <CardGroup cols={3}>
+    <Card title="Game modes" icon="gamepad" href="/user-guide/game-modes">
+      Explore different play styles from regular play to nonstop courses and battle mode
+    </Card>
+    <Card title="Theming" icon="palette" href="/theming/introduction">
+      Create custom themes with Lua scripting, metrics, and BGAnimations
+    </Card>
+    <Card title="Simfiles" icon="music" href="/simfiles/overview">
+      Learn about chart formats, timing, and creating your own note patterns
+    </Card>
+    <Card title="Build from source" icon="code" href="/building/overview">
+      Compile StepMania for Windows, macOS, or Linux using CMake
+    </Card>
+    <Card title="Lua API" icon="brackets-curly" href="/lua-api/overview">
+      Access the complete Lua scripting API for themes and customization
+    </Card>
+    <Card title="Command line" icon="terminal" href="/advanced/command-line">
+      Use command-line arguments for automation and advanced configuration
+    </Card>
+  </CardGroup>
+</div>
+
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Key features</h2>
+  <p className="text-base text-gray-600 dark:text-gray-400 mb-8">What makes StepMania powerful</p>
+  
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div className="p-6 rounded-2xl border dark:border-[#27272a] border-gray-200 dark:bg-[#1a1d27] bg-gray-50">
+      <div className="w-12 h-12 rounded-lg bg-[#b1a334]/10 dark:bg-[#b1a334]/20 flex items-center justify-center mb-4">
+        <svg className="w-6 h-6 text-[#b1a334]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+      </div>
+      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Cross-platform</h3>
+      <p className="text-sm text-gray-600 dark:text-gray-400">Native support for Windows, Linux, and macOS with consistent gameplay across all platforms</p>
+    </div>
+    
+    <div className="p-6 rounded-2xl border dark:border-[#27272a] border-gray-200 dark:bg-[#1a1d27] bg-gray-50">
+      <div className="w-12 h-12 rounded-lg bg-[#265ba6]/10 dark:bg-[#265ba6]/20 flex items-center justify-center mb-4">
+        <svg className="w-6 h-6 text-[#265ba6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+        </svg>
+      </div>
+      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Lua scripting</h3>
+      <p className="text-sm text-gray-600 dark:text-gray-400">Powerful Lua API for creating custom themes, screens, and gameplay modifications</p>
+    </div>
+    
+    <div className="p-6 rounded-2xl border dark:border-[#27272a] border-gray-200 dark:bg-[#1a1d27] bg-gray-50">
+      <div className="w-12 h-12 rounded-lg bg-[#50a2ce]/10 dark:bg-[#50a2ce]/20 flex items-center justify-center mb-4">
+        <svg className="w-6 h-6 text-[#50a2ce]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+        </svg>
+      </div>
+      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Multiple formats</h3>
+      <p className="text-sm text-gray-600 dark:text-gray-400">Support for .sm, .ssc, .dwi, .bms, and .ksf simfile formats with comprehensive timing options</p>
+    </div>
+    
+    <div className="p-6 rounded-2xl border dark:border-[#27272a] border-gray-200 dark:bg-[#1a1d27] bg-gray-50">
+      <div className="w-12 h-12 rounded-lg bg-[#b1a334]/10 dark:bg-[#b1a334]/20 flex items-center justify-center mb-4">
+        <svg className="w-6 h-6 text-[#b1a334]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+        </svg>
+      </div>
+      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Advanced modifiers</h3>
+      <p className="text-sm text-gray-600 dark:text-gray-400">Extensive gameplay modifiers including speed changes, note transformations, and visual effects</p>
+    </div>
+  </div>
+</div>
+
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <div className="rounded-2xl border-2 dark:border-[#b1a334]/30 border-[#b1a334]/50 dark:bg-[#1a1d27] bg-[#b1a334]/5 p-8 lg:p-12">
+    <div className="max-w-3xl mx-auto text-center">
+      <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Ready to start?</h2>
+      <p className="text-lg text-gray-600 dark:text-gray-400 mb-8">
+        Download StepMania today and join thousands of players worldwide enjoying the ultimate rhythm game experience.
+      </p>
+      <div className="flex flex-col sm:flex-row gap-4 justify-center">
+        <a 
+          href="/installation" 
+          className="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-[#b1a334] text-white font-semibold hover:bg-[#9a9129] transition-colors"
+        >
+          Installation guide
+        </a>
+        <a 
+          href="https://github.com/stepmania/stepmania" 
+          className="inline-flex items-center justify-center px-6 py-3 rounded-lg border-2 dark:border-[#27272a] border-gray-300 dark:bg-[#242838] bg-white text-gray-900 dark:text-white font-semibold hover:dark:bg-[#2a2f42] hover:bg-gray-50 transition-colors"
+        >
+          View on GitHub
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

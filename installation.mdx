@@ -1,0 +1,406 @@
+---
+title: 'Installation'
+description: 'Complete installation guide for StepMania on Windows, macOS, and Linux'
+---
+
+## System Requirements
+
+<Tabs>
+  <Tab title="Windows">
+    - **Operating System**: Windows 7 or higher
+    - **Architecture**: x86 or x64
+    - **Dependencies**: [Microsoft Visual C++ x86 Redistributable for Visual Studio 2015](http://www.microsoft.com/en-us/download/details.aspx?id=48145)
+    - For 64-bit systems, also install the x64 redistributable
+  </Tab>
+  <Tab title="macOS">
+    - **Operating System**: macOS 10.6.8 or higher
+    - **Minimum Deployment Target**: 10.9.0
+    - **Architecture**: Universal binary support
+  </Tab>
+  <Tab title="Linux">
+    - **Dependencies**: Package manager will handle dependencies
+    - **Required Libraries**: 
+      - At least one sound library (ALSA, PulseAudio, JACK, or OSS)
+      - OpenGL or OpenGL ES 2.0
+      - X11 (optional, for windowing)
+      - GTK3 (optional, for loading window)
+    - **Optional Libraries**: Xrandr, Xinerama, libXtst
+  </Tab>
+</Tabs>
+
+## Installing from Packages
+
+The easiest way to get started with StepMania is to use pre-built binary packages.
+
+<Tabs>
+  <Tab title="Windows">
+    <Steps>
+      <Step title="Install Prerequisites">
+        Download and install the [Microsoft Visual C++ x86 Redistributable for Visual Studio 2015](http://www.microsoft.com/en-us/download/details.aspx?id=48145).
+
+        If you're on a 64-bit operating system, also install the x64 redistributable.
+      </Step>
+      <Step title="Download StepMania">
+        Download the latest Windows installer from the official StepMania website.
+      </Step>
+      <Step title="Run Installer">
+        Execute the installer and follow the installation wizard.
+
+        The default installation directory is `C:\Program Files (x86)\Stepmania 5`.
+      </Step>
+    </Steps>
+
+    <Note>
+      Windows 7 is the minimum supported version. Older versions of Windows are not supported.
+    </Note>
+  </Tab>
+  <Tab title="macOS">
+    <Steps>
+      <Step title="Download StepMania">
+        Download the latest macOS disk image (.dmg) from the official StepMania website.
+      </Step>
+      <Step title="Install Application">
+        Open the downloaded disk image and drag `StepMania.app` to your `/Applications` folder.
+      </Step>
+      <Step title="Launch StepMania">
+        Navigate to your Applications folder and double-click StepMania to launch.
+      </Step>
+    </Steps>
+
+    <Note>
+      The StepMania.app package can be copied to `/Applications` and will work as expected.
+    </Note>
+  </Tab>
+  <Tab title="Linux">
+    <Steps>
+      <Step title="Install from Package Manager">
+        Most Linux distributions include StepMania in their package repositories:
+
+        ```bash
+        # Debian/Ubuntu
+        sudo apt-get install stepmania
+
+        # Fedora
+        sudo dnf install stepmania
+
+        # Arch Linux
+        sudo pacman -S stepmania
+        ```
+      </Step>
+      <Step title="Verify Dependencies">
+        Your package manager should automatically install all required dependencies, including:
+        - Sound libraries (ALSA, PulseAudio, etc.)
+        - Graphics libraries (OpenGL, GLEW)
+        - X11 libraries
+      </Step>
+    </Steps>
+
+    <Info>
+      The package manager handles all dependencies automatically. You should receive everything you need from your package manager of choice.
+    </Info>
+  </Tab>
+</Tabs>
+
+## Building from Source
+
+For developers and advanced users who want to build StepMania from source.
+
+### Prerequisites
+
+All platforms require [CMake](http://www.cmake.org/download/) version 2.8.12 or higher.
+
+<Tabs>
+  <Tab title="Windows">
+    **Required Tools:**
+    - CMake 2.8.12 or higher
+    - Visual Studio (2015 or later recommended)
+    - Git (for cloning the repository)
+
+    **Installation via Package Manager:**
+    ```bash
+    # Using Chocolatey
+    choco install cmake
+    ```
+
+    <Note>
+      If building for Windows XP, append `-T "v140_xp"` (or `-T "v120_xp"`) to your CMake command line depending on your Visual Studio version.
+    </Note>
+  </Tab>
+  <Tab title="macOS">
+    **Required Tools:**
+    - CMake 2.8.12 or higher
+    - Xcode
+    - Git (for cloning the repository)
+
+    **Installation via Package Manager:**
+    ```bash
+    # Using Homebrew
+    brew install cmake
+
+    # Using MacPorts
+    port install cmake
+    ```
+  </Tab>
+  <Tab title="Linux">
+    **Required Tools:**
+    - CMake 2.8.12 or higher
+    - GCC or Clang compiler
+    - Make
+    - Git (for cloning the repository)
+    - NASM or YASM (required for FFmpeg support)
+
+    **Required Libraries:**
+    - At least one sound library: ALSA, PulseAudio, JACK, or OSS
+    - OpenGL development libraries
+    - GLEW
+    - X11 development libraries (if using X11)
+    - GTK3 development libraries (optional, for loading window)
+    - BZip2
+
+    **Installation:**
+    ```bash
+    # Debian/Ubuntu
+    sudo apt-get install cmake build-essential git nasm \
+      libasound2-dev libpulse-dev libgl1-mesa-dev libglew-dev \
+      libx11-dev libgtk-3-dev libbz2-dev
+
+    # Fedora
+    sudo dnf install cmake gcc-c++ git nasm \
+      alsa-lib-devel pulseaudio-libs-devel mesa-libGL-devel \
+      glew-devel libX11-devel gtk3-devel bzip2-devel
+    ```
+
+    <Warning>
+      If neither NASM nor YASM are installed, FFmpeg support will be automatically disabled. Install at least one assembler if you need video playback support.
+    </Warning>
+  </Tab>
+</Tabs>
+
+### Configure and Build
+
+<Steps>
+  <Step title="Clone the Repository">
+    ```bash
+    git clone https://github.com/stepmania/stepmania.git
+    cd stepmania
+    ```
+  </Step>
+  <Step title="Create Build Directory">
+    Navigate to the Build directory:
+
+    ```bash
+    cd Build
+    ```
+  </Step>
+  <Step title="Generate Build Files">
+    <Tabs>
+      <Tab title="Command Line">
+        Run CMake with your preferred generator:
+
+        ```bash
+        # macOS with Xcode
+        cmake -G Xcode .. && cmake ..
+
+        # Linux with Makefiles (Debug build)
+        cmake -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Debug .. && cmake ..
+
+        # Linux with Makefiles (Release build)
+        cmake -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release .. && cmake ..
+
+        # Windows with Visual Studio
+        cmake -G "Visual Studio 16 2019" .. && cmake ..
+        ```
+
+        <Note>
+          CMake is run twice to ensure all variables are set up appropriately.
+        </Note>
+      </Tab>
+      <Tab title="CMake GUI">
+        1. Launch CMake GUI
+        2. Set "Where is the source code" to the main StepMania directory (parent of Build)
+        3. Set "Where to build the binaries" to the Build directory
+        4. Click **Configure**
+        5. Click **Generate** until no rows are red
+      </Tab>
+    </Tabs>
+  </Step>
+  <Step title="Build the Project">
+    <Tabs>
+      <Tab title="Windows">
+        Open the generated solution file in Visual Studio and build:
+
+        1. Open `StepMania.sln` in Visual Studio
+        2. Select your build configuration (Debug or Release)
+        3. Build → Build Solution
+
+        The executable will be placed in the correct directory automatically.
+      </Tab>
+      <Tab title="macOS">
+        Open the generated project in Xcode and build:
+
+        1. Open `StepMania.xcodeproj` in Xcode
+        2. Select your build configuration
+        3. Product → Build
+
+        The `.app` bundle will be placed in the correct directory automatically.
+      </Tab>
+      <Tab title="Linux">
+        Build using make:
+
+        ```bash
+        make
+        ```
+
+        This will create `stepmania` and `GtkModule.so` (if requested) in the root StepMania directory.
+      </Tab>
+    </Tabs>
+  </Step>
+</Steps>
+
+### Build Configuration Options
+
+StepMania supports several CMake options to customize your build:
+
+<AccordionGroup>
+  <Accordion title="Media Format Support">
+    - `WITH_WAV` - WAV file support (default: ON)
+    - `WITH_MP3` - MP3 file support, requires GPL libraries (default: ON)
+    - `WITH_OGG` - OGG/Vorbis file support (default: ON)
+    - `WITH_FFMPEG` - FFmpeg video/audio support (default: ON, except MSVC)
+  </Accordion>
+  <Accordion title="System Libraries">
+    - `WITH_SYSTEM_FFMPEG` - Use system FFmpeg instead of bundled (Linux only)
+    - `WITH_SYSTEM_PNG` - Use system PNG library
+    - `WITH_SYSTEM_JPEG` - Use system JPEG library
+    - `WITH_SYSTEM_ZLIB` - Use system zlib
+  </Accordion>
+  <Accordion title="Platform Features (Linux)">
+    - `WITH_GTK3` - GTK3 loading window support (default: ON)
+    - `WITH_ALSA` - ALSA audio support (default: ON)
+    - `WITH_PULSEAUDIO` - PulseAudio support (default: ON)
+    - `WITH_JACK` - JACK audio support (default: OFF)
+    - `WITH_X11` - X11 windowing support (default: ON)
+    - `WITH_XRANDR` - Xrandr multi-monitor support (default: ON)
+    - `WITH_CRASH_HANDLER` - Crash handler support (default: ON)
+  </Accordion>
+  <Accordion title="Optimizations">
+    - `WITH_SSE2` - SSE2 optimizations (default: ON)
+    - `WITH_LTO` - Link Time Optimization (default: OFF)
+    - `WITH_GPL_LIBS` - Include GPL-licensed libraries (default: ON)
+  </Accordion>
+</AccordionGroup>
+
+To use these options, pass them during the CMake configuration step:
+
+```bash
+# Example: Build without MP3 support
+cmake -G "Unix Makefiles" -DWITH_MP3=OFF .. && cmake ..
+
+# Example: Use system FFmpeg on Linux
+cmake -G "Unix Makefiles" -DWITH_SYSTEM_FFMPEG=ON .. && cmake ..
+```
+
+### Installing the Built Binary
+
+<Tabs>
+  <Tab title="Windows">
+    The default installation directory is `C:\Program Files (x86)\Stepmania 5`.
+
+    To change the installation prefix:
+    ```bash
+    cmake -DCMAKE_INSTALL_PREFIX="C:\My\Custom\Path" ..
+    ```
+  </Tab>
+  <Tab title="macOS">
+    Copy the `StepMania.app` package to `/Applications`:
+
+    ```bash
+    cp -R StepMania.app /Applications/
+    ```
+  </Tab>
+  <Tab title="Linux">
+    Install to the system (default location: `/usr/local/stepmania-5.1`):
+
+    ```bash
+    sudo make install
+    ```
+
+    To change the installation prefix:
+    ```bash
+    cmake -DCMAKE_INSTALL_PREFIX=/opt/stepmania .. && cmake ..
+    make
+    sudo make install
+    ```
+  </Tab>
+</Tabs>
+
+### Cleaning CMake Cache
+
+If you encounter issues or need to reconfigure:
+
+```bash
+cd Build
+rm -rf CMakeCache.txt CMakeScripts/ CMakeFiles/ cmake_install.txt
+# Then re-run the generator command
+cmake -G "Your Generator" .. && cmake ..
+```
+
+<Info>
+  It's advised to clean your CMake cache if you switch between Debug and Release build types.
+</Info>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Windows: Missing MSVC Redistributable">
+    If StepMania fails to launch, ensure you have installed the Microsoft Visual C++ Redistributables:
+    - [Visual Studio 2015 x86 Redistributable](http://www.microsoft.com/en-us/download/details.aspx?id=48145)
+    - Visual Studio 2015 x64 Redistributable (for 64-bit systems)
+  </Accordion>
+  <Accordion title="Linux: No Sound Libraries Found">
+    Ensure at least one sound library is installed:
+    ```bash
+    # Check for ALSA
+    dpkg -l | grep libasound2-dev
+
+    # Check for PulseAudio
+    dpkg -l | grep libpulse-dev
+    ```
+
+    Install missing libraries and reconfigure CMake.
+  </Accordion>
+  <Accordion title="CMake Configuration Fails">
+    1. Verify CMake version is 2.8.12 or higher: `cmake --version`
+    2. Clean the CMake cache and try again
+    3. Check that all required dependencies are installed
+    4. Review the CMake error messages for specific missing components
+  </Accordion>
+  <Accordion title="FFmpeg Build Fails on Linux">
+    FFmpeg requires NASM or YASM assembler:
+    ```bash
+    # Install NASM
+    sudo apt-get install nasm
+
+    # Or install YASM
+    sudo apt-get install yasm
+    ```
+
+    Alternatively, disable FFmpeg support:
+    ```bash
+    cmake -DWITH_FFMPEG=OFF .. && cmake ..
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+Once installation is complete, check out the [Quickstart Guide](/quickstart) to learn how to start playing StepMania.
+
+<CardGroup cols={2}>
+  <Card title="Quickstart Guide" icon="rocket" href="/quickstart">
+    Get started playing StepMania in minutes
+  </Card>
+  <Card title="Building from Source" icon="code" href="/installation#building-from-source">
+    Advanced build instructions for developers
+  </Card>
+</CardGroup>

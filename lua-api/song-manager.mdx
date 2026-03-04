@@ -1,0 +1,553 @@
+---
+title: SONGMAN Singleton
+description: Access and manage songs, courses, and song groups
+---
+
+## Overview
+
+The `SONGMAN` (SongManager) singleton provides access to all songs and courses available in StepMania. It handles song loading, organization, groups, and course management.
+
+## Basic Usage
+
+```lua
+-- Get all songs
+local allSongs = SONGMAN:GetAllSongs()
+
+-- Find a specific song
+local song = SONGMAN:FindSong("MySongs/CoolSong/")
+if song then
+  local title = song:GetDisplayMainTitle()
+end
+
+-- Get random song
+local randomSong = SONGMAN:GetRandomSong()
+```
+
+## Song Access
+
+### Getting Songs
+
+<ParamField path="GetAllSongs" type="function" returns="table">
+  Returns a table containing all songs
+</ParamField>
+
+<ParamField path="GetSongs" type="string" returns="table">
+  Returns songs in the specified group
+</ParamField>
+
+<ParamField path="GetAllSongsOfCurrentGame" type="function" returns="table">
+  Returns all songs compatible with current game type
+</ParamField>
+
+<ParamField path="GetSongsOfCurrentGame" type="string" returns="table">
+  Returns songs in group compatible with current game
+</ParamField>
+
+```lua
+-- Get all songs
+local songs = SONGMAN:GetAllSongs()
+for i, song in ipairs(songs) do
+  local title = song:GetDisplayMainTitle()
+end
+
+-- Get songs in a specific group
+local groupSongs = SONGMAN:GetSongs("In The Groove")
+```
+
+<ParamField path="GetNumSongs" type="function" returns="number">
+  Returns total number of songs
+</ParamField>
+
+<ParamField path="GetNumLockedSongs" type="function" returns="number">
+  Returns number of locked songs
+</ParamField>
+
+<ParamField path="GetNumUnlockedSongs" type="function" returns="number">
+  Returns number of unlocked songs
+</ParamField>
+
+<ParamField path="GetNumSelectableAndUnlockedSongs" type="function" returns="number">
+  Returns number of selectable, unlocked songs
+</ParamField>
+
+### Finding Songs
+
+<ParamField path="FindSong" type="string" returns="Song">
+  Find song by path (e.g., "GroupName/SongDir/")
+</ParamField>
+
+<ParamField path="GetSongFromDir" type="string" returns="Song">
+  Get song from directory path
+</ParamField>
+
+```lua
+-- Find by path
+local song = SONGMAN:FindSong("In The Groove/Pandemonium/")
+
+-- Find by group and name
+local song = SONGMAN:FindSong("In The Groove", "Pandemonium")
+
+if song then
+  print(song:GetDisplayMainTitle())
+end
+```
+
+### Random Songs
+
+<ParamField path="GetRandomSong" type="function" returns="Song">
+  Returns a random song
+</ParamField>
+
+<ParamField path="GetPopularSongs" type="function" returns="table">
+  Returns popular songs (by play count)
+</ParamField>
+
+```lua
+local randomSong = SONGMAN:GetRandomSong()
+
+local popularSongs = SONGMAN:GetPopularSongs()
+for i, song in ipairs(popularSongs) do
+  -- Most played songs
+end
+```
+
+<ParamField path="UpdatePopular" type="function">
+  Update the popular songs list
+</ParamField>
+
+<ParamField path="UpdateShuffled" type="function">
+  Re-shuffle the random song list
+</ParamField>
+
+## Song Groups
+
+### Group Information
+
+<ParamField path="GetSongGroupNames" type="function" returns="table">
+  Returns table of all song group names
+</ParamField>
+
+<ParamField path="GetNumSongGroups" type="function" returns="number">
+  Returns the number of song groups
+</ParamField>
+
+<ParamField path="DoesSongGroupExist" type="string" returns="boolean">
+  Check if a song group exists
+</ParamField>
+
+```lua
+local groups = SONGMAN:GetSongGroupNames()
+for i, groupName in ipairs(groups) do
+  local songs = SONGMAN:GetSongs(groupName)
+  print(groupName .. ": " .. #songs .. " songs")
+end
+
+if SONGMAN:DoesSongGroupExist("In The Groove") then
+  -- Group exists
+end
+```
+
+<ParamField path="GetSongGroupByIndex" type="number" returns="string">
+  Get song group name by index
+</ParamField>
+
+### Group Appearance
+
+<ParamField path="GetSongGroupBannerPath" type="string" returns="string">
+  Returns path to group banner image
+</ParamField>
+
+<ParamField path="GetSongGroupColor" type="string" returns="color">
+  Returns the color associated with a song group
+</ParamField>
+
+<ParamField path="GetSongColor" type="Song" returns="color">
+  Returns the color for a specific song
+</ParamField>
+
+```lua
+local color = SONGMAN:GetSongGroupColor("In The Groove")
+self:diffuse(color)
+
+local bannerPath = SONGMAN:GetSongGroupBannerPath("DDR")
+if bannerPath then
+  -- Load banner at bannerPath
+end
+```
+
+<ParamField path="ResetGroupColors" type="function">
+  Reset group colors to defaults
+</ParamField>
+
+<ParamField path="ShortenGroupName" type="string" returns="string">
+  Returns shortened version of group name
+</ParamField>
+
+## Courses
+
+### Getting Courses
+
+<ParamField path="GetAllCourses" type="boolean" returns="table">
+  Returns all courses (optionally include autogen)
+</ParamField>
+
+<ParamField path="GetCourses" type="CourseType, boolean" returns="table">
+  Returns courses of specified type
+</ParamField>
+
+<ParamField path="GetCoursesInGroup" type="string, boolean" returns="table">
+  Returns courses in specified group
+</ParamField>
+
+```lua
+-- Get all courses including autogenerated
+local courses = SONGMAN:GetAllCourses(true)
+
+-- Get only Nonstop courses
+local nonstop = SONGMAN:GetCourses("CourseType_Nonstop", false)
+
+for i, course in ipairs(courses) do
+  local name = course:GetDisplayFullTitle()
+end
+```
+
+<ParamField path="GetNumCourses" type="function" returns="number">
+  Returns total number of courses
+</ParamField>
+
+<ParamField path="GetNumCourseGroups" type="function" returns="number">
+  Returns number of course groups
+</ParamField>
+
+### Finding Courses
+
+<ParamField path="FindCourse" type="string" returns="Course">
+  Find course by path
+</ParamField>
+
+<ParamField path="GetCourseFromPath" type="string" returns="Course">
+  Get course from file path
+</ParamField>
+
+<ParamField path="GetCourseFromName" type="string" returns="Course">
+  Get course by name
+</ParamField>
+
+```lua
+local course = SONGMAN:FindCourse("Default/Nonstop1.crs")
+if course then
+  local title = course:GetDisplayFullTitle()
+end
+
+-- Find by name
+local course = SONGMAN:GetCourseFromName("My Course")
+```
+
+### Random Courses
+
+<ParamField path="GetRandomCourse" type="function" returns="Course">
+  Returns a random course
+</ParamField>
+
+<ParamField path="GetPopularCourses" type="CourseType" returns="table">
+  Returns popular courses of specified type
+</ParamField>
+
+```lua
+local randomCourse = SONGMAN:GetRandomCourse()
+
+local popularNonstop = SONGMAN:GetPopularCourses("CourseType_Nonstop")
+```
+
+### Course Groups
+
+<ParamField path="GetCourseGroupNames" type="function" returns="table">
+  Returns table of course group names
+</ParamField>
+
+<ParamField path="DoesCourseGroupExist" type="string" returns="boolean">
+  Check if course group exists
+</ParamField>
+
+<ParamField path="GetCourseGroupBannerPath" type="string" returns="string">
+  Returns path to course group banner
+</ParamField>
+
+<ParamField path="GetCourseGroupColor" type="string" returns="color">
+  Returns color for course group
+</ParamField>
+
+<ParamField path="GetCourseColor" type="Course" returns="color">
+  Returns color for specific course
+</ParamField>
+
+```lua
+local groups = SONGMAN:GetCourseGroupNames()
+for i, group in ipairs(groups) do
+  local color = SONGMAN:GetCourseGroupColor(group)
+end
+```
+
+### Course Management
+
+<ParamField path="AddCourse" type="Course">
+  Add a course to the song manager
+</ParamField>
+
+<ParamField path="DeleteCourse" type="Course">
+  Delete a course
+</ParamField>
+
+<ParamField path="DeleteAutogenCourses" type="function">
+  Remove all auto-generated courses
+</ParamField>
+
+<ParamField path="RegenerateNonFixedCourses" type="function">
+  Regenerate courses that aren't fixed
+</ParamField>
+
+## Sorting
+
+<ParamField path="GetPreferredSortSongs" type="function" returns="table">
+  Returns songs in preferred sort order
+</ParamField>
+
+<ParamField path="SongToPreferredSortSectionName" type="Song" returns="string">
+  Returns the sort section name for a song
+</ParamField>
+
+<ParamField path="SortSongs" type="function">
+  Sort songs by title
+</ParamField>
+
+<ParamField path="UpdatePreferredSort" type="string, string">
+  Update preferred sort from files
+</ParamField>
+
+```lua
+local sortedSongs = SONGMAN:GetPreferredSortSongs()
+
+local section = SONGMAN:SongToPreferredSortSectionName(song)
+```
+
+## Ranking
+
+<ParamField path="GetSongRank" type="Song" returns="number">
+  Returns the rank/popularity of a song
+</ParamField>
+
+<ParamField path="UpdateRankingCourses" type="function">
+  Update courses shown on ranking screen
+</ParamField>
+
+```lua
+local rank = SONGMAN:GetSongRank(song)
+if rank <= 10 then
+  -- Song is in top 10
+end
+```
+
+## Loading and Reloading
+
+<ParamField path="Reload" type="boolean, LoadingWindow">
+  Reload songs and courses from disk
+</ParamField>
+
+<ParamField path="InitAll" type="LoadingWindow">
+  Initialize all songs, courses, and groups
+</ParamField>
+
+```lua
+-- Reload with fast load enabled
+SONGMAN:Reload(true)
+```
+
+## Profile Edits
+
+<ParamField path="LoadStepEditsFromProfileDir" type="string, ProfileSlot">
+  Load step edits from profile directory
+</ParamField>
+
+<ParamField path="LoadCourseEditsFromProfileDir" type="string, ProfileSlot">
+  Load course edits from profile directory
+</ParamField>
+
+<ParamField path="GetStepsLoadedFromProfile" type="ProfileSlot" returns="table">
+  Returns steps loaded from profile
+</ParamField>
+
+<ParamField path="FreeAllLoadedFromProfile" type="ProfileSlot">
+  Free all content loaded from profile
+</ParamField>
+
+<ParamField path="GetNumStepsLoadedFromProfile" type="function" returns="number">
+  Returns number of steps loaded from profiles
+</ParamField>
+
+## Additional Features
+
+<ParamField path="WasLoadedFromAdditionalSongs" type="Song" returns="boolean">
+  Check if song was from AdditionalSongs folder
+</ParamField>
+
+<ParamField path="WasLoadedFromAdditionalCourses" type="Course" returns="boolean">
+  Check if course was from AdditionalCourses folder
+</ParamField>
+
+<ParamField path="GetNumAdditionalSongs" type="function" returns="number">
+  Returns number of songs from AdditionalSongs
+</ParamField>
+
+<ParamField path="GetNumAdditionalCourses" type="function" returns="number">
+  Returns number of courses from AdditionalCourses
+</ParamField>
+
+## Extra Stage
+
+<ParamField path="GetExtraStageInfo" type="boolean, Style" returns="Song, Steps">
+  Get song and steps for extra stage
+</ParamField>
+
+```lua
+local style = GAMESTATE:GetCurrentStyle(PLAYER_1)
+local song, steps = SONGMAN:GetExtraStageInfo(false, style)
+if song and steps then
+  -- Use extra stage song and steps
+end
+```
+
+## Common Usage Patterns
+
+### List All Songs in Group
+
+```lua
+local groupName = "In The Groove"
+local songs = SONGMAN:GetSongs(groupName)
+
+for i, song in ipairs(songs) do
+  local title = song:GetDisplayMainTitle()
+  local artist = song:GetDisplayArtist()
+  print(title .. " - " .. artist)
+end
+```
+
+### Display All Groups
+
+```lua
+local groups = SONGMAN:GetSongGroupNames()
+
+for i, groupName in ipairs(groups) do
+  local color = SONGMAN:GetSongGroupColor(groupName)
+  local songs = SONGMAN:GetSongs(groupName)
+  local count = #songs
+  
+  -- Display: groupName (count songs) in color
+end
+```
+
+### Filter Songs by Criteria
+
+```lua
+local allSongs = SONGMAN:GetAllSongs()
+local hardSongs = {}
+
+for _, song in ipairs(allSongs) do
+  local steps = song:GetAllSteps()
+  for _, step in ipairs(steps) do
+    if step:GetMeter() >= 10 then
+      table.insert(hardSongs, song)
+      break
+    end
+  end
+end
+```
+
+### Get Songs Compatible with Current Game
+
+```lua
+-- Only get songs that work with current game (e.g., dance-single)
+local songs = SONGMAN:GetAllSongsOfCurrentGame()
+
+for _, song in ipairs(songs) do
+  -- These songs have steps for current game type
+end
+```
+
+### Course Selection
+
+```lua
+if GAMESTATE:IsCourseMode() then
+  -- Get all Nonstop courses
+  local courses = SONGMAN:GetCourses("CourseType_Nonstop", false)
+  
+  for i, course in ipairs(courses) do
+    local name = course:GetDisplayFullTitle()
+    local entries = course:GetNumCourseEntries()
+    -- Display course info
+  end
+end
+```
+
+### Popular Songs Display
+
+```lua
+local popularSongs = SONGMAN:GetPopularSongs()
+local topCount = math.min(10, #popularSongs)
+
+for i = 1, topCount do
+  local song = popularSongs[i]
+  local rank = SONGMAN:GetSongRank(song)
+  local title = song:GetDisplayMainTitle()
+  -- Display: #rank: title
+end
+```
+
+## Song Object Methods
+
+Once you have a Song object, you can access its properties:
+
+```lua
+local song = SONGMAN:GetRandomSong()
+
+if song then
+  local title = song:GetDisplayMainTitle()
+  local artist = song:GetDisplayArtist()
+  local bpms = song:GetDisplayBpms()  -- Returns min, max BPM
+  local length = song:MusicLengthSeconds()
+  local genre = song:GetGenre()
+  
+  -- Get all steps
+  local allSteps = song:GetAllSteps()
+  for _, steps in ipairs(allSteps) do
+    local difficulty = steps:GetDifficulty()
+    local meter = steps:GetMeter()
+  end
+end
+```
+
+## Course Object Methods
+
+Access course properties:
+
+```lua
+local course = SONGMAN:GetRandomCourse()
+
+if course then
+  local title = course:GetDisplayFullTitle()
+  local numSongs = course:GetEstimatedNumStages()
+  local entries = course:GetCourseEntries()
+  
+  for i, entry in ipairs(entries) do
+    local song = entry:GetSong()
+    if song then
+      local songTitle = song:GetDisplayMainTitle()
+    end
+  end
+end
+```
+
+## Related Singletons
+
+- [GAMESTATE](/lua-api/game-state) - Current game state and song selection
+- `PROFILEMAN` - Profile and stats management
+- `UNLOCKMAN` - Song unlocking system

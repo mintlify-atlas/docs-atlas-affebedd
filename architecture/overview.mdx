@@ -1,0 +1,290 @@
+---
+title: 'Architecture Overview'
+description: 'High-level overview of StepMania architecture and design patterns'
+---
+
+StepMania is built on a modular architecture that separates concerns across several major subsystems. This document provides an overview of the core architectural patterns and components.
+
+## Core Design Principles
+
+StepMania's architecture follows several key design principles:
+
+- **Component-based rendering**: Visual elements are built using a hierarchical Actor system
+- **Screen-based navigation**: Application flow is managed through a stack-based screen system
+- **Data-driven timing**: Complex timing behaviors are implemented through segment-based timing data
+- **Message passing**: Components communicate through a broadcast message system
+- **Lua scripting**: Extensive customization through Lua integration
+
+## Major Subsystems
+
+### Actor System
+
+The Actor system is the foundation for all visual elements in StepMania. Every drawable object inherits from the `Actor` base class.
+
+**Key components:**
+- `Actor`: Base class for all visual elements (Actor.h:104)
+- `ActorFrame`: Container for organizing child actors (ActorFrame.h:7)
+- `Sprite`: Texture-based visual elements
+- `BitmapText`: Text rendering
+- `Model`: 3D model rendering
+
+**Features:**
+- Hierarchical parent-child relationships
+- Tween-based animation system
+- Effect system (blink, shift, pulse, etc.)
+- Command-based scripting interface
+- Draw order management
+
+See [Actor System](/architecture/actors) for details.
+
+### Screen System
+
+Screens represent distinct states or pages in the application. The ScreenManager maintains a stack of active screens.
+
+**Key components:**
+- `Screen`: Base class for all screens (Screen.h:41)
+- `ScreenManager`: Manages screen stack and transitions (ScreenManager.h:14)
+- Screen types: attract, game_menu, gameplay, system_menu
+
+**Features:**
+- Stack-based navigation
+- Screen transitions with animations
+- Message queue for delayed operations
+- Input handling and routing
+- Screen preparation and caching
+
+See [Screen System](/architecture/screens) for details.
+
+### Timing System
+
+The timing system synchronizes gameplay with music through a flexible segment-based architecture.
+
+**Key components:**
+- `TimingData`: Container for all timing information (TimingData.h:60)
+- `TimingSegment`: Base class for timing events (TimingSegments.h:46)
+- Split Timing: Per-chart timing support
+
+**Segment types:**
+- BPM changes
+- Stops and delays
+- Warps and fakes
+- Time signatures
+- Speed and scroll modifiers
+
+See [Timing System](/architecture/timing-system) for details.
+
+## Architecture Diagram
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                      Application                         │
+│                     (GameLoop)                          │
+└──────────────────────┬──────────────────────────────────┘
+                       │
+        ┌──────────────┼──────────────┐
+        │              │              │
+        ▼              ▼              ▼
+┌──────────────┐ ┌──────────┐ ┌────────────┐
+│ ScreenManager│ │GameState │ │SoundManager│
+└──────┬───────┘ └────┬─────┘ └────────────┘
+       │              │
+       ▼              ▼
+┌──────────────┐ ┌──────────────┐
+│   Screen     │ │ TimingData   │
+│  (ActorFrame)│ │              │
+└──────┬───────┘ └──────────────┘
+       │
+       ▼
+┌──────────────┐
+│    Actor     │
+│  Hierarchy   │
+└──────────────┘
+```
+
+## Key Design Patterns
+
+### Composite Pattern
+
+The Actor system uses the composite pattern extensively:
+
+```cpp
+// Actor.h:104 - Base component
+class Actor : public MessageSubscriber {
+    Actor* m_pParent;  // Parent actor
+    vector<Actor*> m_WrapperStates;  // Wrapper states
+};
+
+// ActorFrame.h:7 - Composite
+class ActorFrame : public Actor {
+    vector<Actor*> m_SubActors;  // Child actors
+};
+```
+
+This allows building complex visual hierarchies:
+- Screens contain ActorFrames
+- ActorFrames contain other Actors and ActorFrames
+- Operations propagate through the tree
+
+### Command Pattern
+
+Actors respond to commands through a message-driven system:
+
+```cpp
+// Actor.h:598 - Command support
+void AddCommand(const RString &sCmdName, apActorCommands apac);
+void PlayCommand(const RString &sCommandName);
+virtual void HandleMessage(const Message &msg);
+```
+
+Commands can be:
+- Defined in Lua scripts
+- Queued for delayed execution
+- Broadcast to multiple actors
+- Triggered by screen transitions
+
+### Strategy Pattern
+
+Tween interpolation uses the strategy pattern:
+
+```cpp
+// Actor.h:479
+virtual void BeginTweening(float time, ITween *pInterp);
+```
+
+Different interpolation strategies:
+- Linear
+- Accelerate/Decelerate
+- Bezier curves
+- Spring physics
+
+### Observer Pattern
+
+Message broadcasting implements the observer pattern:
+
+```cpp
+// Actor.h:105
+class Actor : public MessageSubscriber {
+    // Subscribes to broadcast messages
+};
+```
+
+Components can:
+- Subscribe to message types
+- Broadcast messages globally
+- Filter messages by criteria
+
+## Memory Management
+
+### Actor Ownership
+
+Actors follow clear ownership rules:
+
+- **ActorFrame children**: Owned by the frame, deleted with parent
+- **Wrapper states**: Special actors that wrap other actors
+- **Screens**: Managed by ScreenManager, cached when persistent
+
+### Resource Loading
+
+StepMania uses several caching strategies:
+
+- **Screen preparation**: Pre-load screens before transition
+- **Texture management**: Reference-counted texture cache
+- **Font caching**: Global font manager
+- **Sound streaming**: On-demand audio loading
+
+## Thread Model
+
+StepMania is primarily single-threaded with some exceptions:
+
+- **Main thread**: Rendering, game logic, input
+- **Sound thread**: Audio playback and streaming
+- **Loading threads**: Background resource loading
+- **Network thread**: Online functionality
+
+Synchronization is handled through:
+- Mutex locks for shared resources
+- Message passing between threads
+- Frame-synchronized operations
+
+## Extension Points
+
+### Lua Integration
+
+StepMania exposes most functionality to Lua:
+
+```cpp
+// Actor.h:594
+virtual void PushSelf(lua_State *L);
+virtual void RunCommands(const LuaReference& cmds);
+```
+
+Lua can:
+- Create and manipulate actors
+- Respond to screen events
+- Implement custom game logic
+- Modify timing data
+- Create custom screens
+
+### Theme System
+
+Themes customize appearance and behavior:
+
+- XML-based actor layouts
+- Lua script for logic
+- Metric system for configuration
+- Graphics and sound assets
+
+### File Format Support
+
+Multiple file formats are supported through loader plugins:
+
+- Song formats: SSC, SM, DWI, BMS, KSF
+- Graphics: PNG, JPEG, BMP, GIF
+- Video: AVI, MP4, OGG Theora
+- Audio: MP3, OGG, WAV
+
+## Performance Considerations
+
+### Draw Order Optimization
+
+Actors are drawn in layers (Actor.h:18-31):
+
+```cpp
+#define DRAW_ORDER_BEFORE_EVERYTHING    -200
+#define DRAW_ORDER_UNDERLAY             -100
+#define DRAW_ORDER_DECORATIONS             0
+#define DRAW_ORDER_OVERLAY              +100
+#define DRAW_ORDER_TRANSITIONS          +200
+#define DRAW_ORDER_AFTER_EVERYTHING     +300
+```
+
+### Update Optimization
+
+Performance optimizations include:
+
+- **Hibernation**: Actors can sleep when not visible
+- **Update rate control**: Per-actor update frequency
+- **Early abort**: Skip drawing invisible actors
+- **Z-buffer management**: Efficient depth testing
+
+### Timing Lookup Tables
+
+The timing system uses lookup tables for fast beat/time conversion (TimingData.h:125-127):
+
+```cpp
+struct lookup_item_t { float first; GetBeatStarts second; };
+beat_start_lookup_t m_beat_start_lookup;
+beat_start_lookup_t m_time_start_lookup;
+```
+
+These tables are:
+- Populated before gameplay with `PrepareLookup()`
+- Released after gameplay with `ReleaseLookup()`
+- Used for binary search during playback
+
+## Next Steps
+
+- [Actor System](/architecture/actors) - Deep dive into the actor hierarchy
+- [Screen System](/architecture/screens) - Screen management and transitions
+- [Timing System](/architecture/timing-system) - Beat synchronization details
+- [Development Guide](/contributing/coding-style) - Setting up a development environment

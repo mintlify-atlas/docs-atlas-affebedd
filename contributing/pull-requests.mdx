@@ -1,0 +1,344 @@
+---
+title: Contributing & Pull Requests
+description: Guide to contributing code and submitting pull requests to StepMania
+---
+
+StepMania welcomes contributions from the community. This guide covers the process for submitting code changes, from forking the repository to getting your pull request merged.
+
+## Before You Start
+
+### Read the Guidelines
+
+Before contributing, familiarize yourself with:
+
+- [Coding Style Guidelines](/contributing/coding-style) - Code formatting standards
+- [Golden Rules](/contributing/golden-rules) - Development principles
+- [Licensing Terms](#licensing) - What you can and cannot do
+
+### Understand the Philosophy
+
+<Note>
+  If you want something done, you should probably work on it yourself.
+</Note>
+
+StepMania is driven by contributors who care about specific features. While maintainers will help when possible, taking ownership of your contribution is the best path to success.
+
+## Getting Started
+
+### 1. Fork the Repository
+
+Fork the StepMania repository on GitHub:
+
+```bash
+# Clone your fork
+git clone https://github.com/YOUR_USERNAME/stepmania.git
+cd stepmania
+
+# Add upstream remote
+git remote add upstream https://github.com/stepmania/stepmania.git
+```
+
+### 2. Create a Branch
+
+Create a descriptive branch name for your changes:
+
+```bash
+git checkout -b fix-audio-sync-issue
+# or
+git checkout -b add-new-noteskin-feature
+```
+
+Use clear, descriptive names:
+- `fix-memory-leak-in-audio-driver`
+- `add-practice-mode-feature`
+- `update-ffmpeg-version`
+
+### 3. Set Up Your Development Environment
+
+StepMania uses CMake for building. See the platform-specific instructions:
+
+**Linux:**
+```bash
+# Install dependencies (Ubuntu/Debian)
+sudo apt-get update && sudo apt-get install -y \
+  libasound2-dev libgl-dev libglew-dev libgtk-3-dev \
+  libjack-dev libmad0-dev libpulse-dev libudev-dev \
+  libva-dev libvorbis-dev libxinerama-dev libx11-dev \
+  libxrandr-dev libxtst-dev nasm
+
+# Configure and build
+cmake -B build
+cmake --build build
+```
+
+**macOS:**
+```bash
+# Install dependencies
+brew install nasm
+
+# Configure and build
+cmake -B build
+cmake --build build
+```
+
+**Windows:**
+```bash
+# Configure and build
+cmake -B build
+cmake --build build
+```
+
+<Note>
+  For detailed build instructions, see the `Build` directory in the repository.
+</Note>
+
+## Making Changes
+
+### Follow Coding Standards
+
+**Use Tabs for Indentation**
+```cpp
+if( someCondition )
+{
+	dosomething();  // Tab indentation
+	dosomethingelse();
+}
+```
+
+**Remove Trailing Whitespace**
+Before committing, ensure there's no trailing whitespace on any line.
+
+**Use Hungarian Notation**
+```cpp
+float m_fBaseAlpha;  // m_ = member, f = float
+int m_iCurrentFrame; // m_ = member, i = integer
+```
+
+**Add Logging with Context**
+```cpp
+LOG->Info( "[ClassName::FunctionName] Descriptive message..." );
+```
+
+### Test Your Changes
+
+<Warning>
+  All patches must be tested for compatibility and compilability before being accepted.
+</Warning>
+
+**Before Committing:**
+1. Build on all platforms you have access to
+2. Test the specific feature you changed
+3. Test related features that might be affected
+4. Verify no new compiler warnings
+5. Run existing tests: `ctest --test-dir build`
+
+**Common Test Scenarios:**
+- Does the game still launch?
+- Can you play a song?
+- Do existing themes still work?
+- Are save files still compatible?
+
+### Commit Your Changes
+
+Write clear, descriptive commit messages:
+
+```bash
+git add src/SomeFile.cpp src/SomeFile.h
+git commit -m "Fix memory leak in audio driver initialization
+
+The audio driver was not properly releasing buffers when
+reinitialized, causing memory usage to grow over time.
+This adds proper cleanup in the destructor."
+```
+
+**Good Commit Messages:**
+- Explain **what** and **why**, not just what changed
+- Use imperative mood: "Fix bug" not "Fixed bug"
+- Keep first line under 72 characters
+- Add detailed explanation in the body if needed
+
+## Submitting a Pull Request
+
+### 1. Update Your Branch
+
+Before submitting, ensure your branch is up to date:
+
+```bash
+git fetch upstream
+git rebase upstream/5_1-new  # or master, depending on target branch
+```
+
+### 2. Push to Your Fork
+
+```bash
+git push origin fix-audio-sync-issue
+```
+
+### 3. Create the Pull Request
+
+Go to GitHub and create a pull request from your branch to the appropriate StepMania branch (usually `5_1-new` or `master`).
+
+**Write a Clear Description:**
+
+```markdown
+## Summary
+Fixes memory leak in audio driver that caused increasing memory usage
+when reinitializing audio settings.
+
+## Changes
+- Added proper cleanup in RageSound destructor
+- Implemented buffer deallocation before reinitialization
+- Added defensive null checks
+
+## Testing
+- Tested on Windows 10, Ubuntu 22.04
+- Verified memory usage stays stable after multiple audio reinitializations
+- Confirmed existing songs play correctly
+- No new compiler warnings
+
+## Related Issues
+Fixes #1234
+```
+
+### 4. Continuous Integration
+
+Your pull request will automatically trigger CI builds:
+
+- **Ubuntu with bundled libraries**
+- **Ubuntu with system libraries**
+- **macOS with bundled libraries**
+- **Windows with bundled libraries**
+
+All builds must pass before your PR can be merged.
+
+<Note>
+  If CI fails, check the logs, fix the issues, and push updated commits. The CI will automatically re-run.
+</Note>
+
+## Code Review Process
+
+### What to Expect
+
+1. **Initial Review** - Maintainers will review your code
+2. **Feedback** - You may receive requests for changes
+3. **Discussion** - Technical decisions may require discussion
+4. **Approval** - Once approved, a maintainer will merge
+
+### Responding to Feedback
+
+**Be Responsive**
+- Address review comments promptly
+- Ask questions if feedback is unclear
+- Explain your reasoning when you disagree
+
+**Make Requested Changes**
+```bash
+# Make changes based on feedback
+git add modified_files
+git commit -m "Address review feedback: improve error handling"
+git push origin fix-audio-sync-issue
+```
+
+**Be Professional**
+- Accept criticism gracefully
+- Focus on the code, not personal preferences
+- Remember: reviews improve code quality
+
+## Common Issues
+
+### Build Failures
+
+**Compiler Warnings:**
+```
+error: unused variable 'fValue'
+```
+
+Remove unused variables or mark them as intentionally unused:
+```cpp
+void SomeFunction(size_t /*unused*/)
+```
+
+**Missing Headers:**
+```
+error: 'std::vector' was not declared
+```
+
+Add missing includes:
+```cpp
+#include <vector>
+```
+
+### Merge Conflicts
+
+If your branch has conflicts with the main branch:
+
+```bash
+git fetch upstream
+git rebase upstream/5_1-new
+# Resolve conflicts in your editor
+git add resolved_files
+git rebase --continue
+git push --force-with-lease origin fix-audio-sync-issue
+```
+
+### CI Failures
+
+Check the CI logs to identify platform-specific issues:
+
+1. Click "Details" next to the failed check
+2. Review the build log
+3. Fix the platform-specific issue
+4. Push the fix (CI will automatically re-run)
+
+## Licensing
+
+By contributing to StepMania, you agree that your contributions will be licensed under the [MIT License](http://opensource.org/licenses/MIT).
+
+### What You Can Do
+
+- Use StepMania for any purpose
+- Modify the source code
+- Distribute modified versions
+- **Sell products made with StepMania**
+
+### What You Cannot Do
+
+1. **Sell the game with the included songs** (they're under CC-NC)
+2. **Claim to have created the engine** or remove credits
+3. **Distribute builds with MP3 support** without providing source code (GPL requirement)
+
+<Tip>
+  While not required, linking back to https://www.stepmania.com/ is appreciated!
+</Tip>
+
+## Getting Help
+
+### IRC Channel
+
+Join the development discussion:
+- **Server:** `irc.freenode.net`
+- **Channel:** `#stepmania-devs`
+
+### Resources
+
+- [StepMania Website](https://www.stepmania.com/)
+- [Lua for SM5](https://quietly-turning.github.io/Lua-For-SM5/) - Theme scripting guide
+- [Lua API Documentation](https://github.com/stepmania/stepmania/tree/master/Docs) - In the `Docs` folder
+
+## Summary Checklist
+
+Before submitting your pull request:
+
+- [ ] Code follows [coding style guidelines](/contributing/coding-style)
+- [ ] All tests pass locally
+- [ ] No trailing whitespace
+- [ ] Clear commit messages
+- [ ] Branch is up to date with upstream
+- [ ] PR description explains what and why
+- [ ] Tested on multiple platforms (if possible)
+- [ ] No new compiler warnings
+- [ ] Backwards compatible (when applicable)
+
+<Tip>
+  Start small! If you're new to contributing, begin with bug fixes or documentation improvements before tackling large features.
+</Tip>

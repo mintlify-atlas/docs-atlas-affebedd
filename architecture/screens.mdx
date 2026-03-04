@@ -1,0 +1,619 @@
+---
+title: 'Screen System'
+description: 'Screen management, transitions, and navigation in StepMania'
+---
+
+The Screen system manages application state and navigation in StepMania. Each distinct UI state (menu, gameplay, options, etc.) is represented by a Screen.
+
+## Screen Base Class
+
+All screens inherit from `Screen` (Screen.h:41), which itself inherits from `ActorFrame`:
+
+```cpp
+class Screen : public ActorFrame {
+    // Message queue
+    vector<QueuedScreenMessage> m_QueuedMessages;
+    
+    // Navigation
+    RString m_sNextScreen;
+    RString m_sPrevScreen;
+    ScreenMessage m_smSendOnPop;
+    
+    // Input handling
+    InputQueueCodeSet m_Codes;
+    float m_fLockInputSecs;
+    map<callback_key_t, LuaReference> m_InputCallbacks;
+    
+    // State
+    bool m_bRunning;  // Between BeginScreen/EndScreen
+};
+```
+
+### Screen Types
+
+Screens are categorized by type (Screen.h:28):
+
+```cpp
+enum ScreenType {
+    attract,       // Demo/attract mode
+    game_menu,     // Player-facing menus
+    gameplay,      // Actual gameplay
+    system_menu,   // Operator menus
+};
+```
+
+The screen type affects:
+- Whether operator menu button works
+- Input handling behavior
+- Transition animations
+- Screen persistence
+
+## ScreenManager
+
+The `ScreenManager` (ScreenManager.h:14) manages the screen stack and lifecycle:
+
+```cpp
+class ScreenManager {
+    // Main screen stack
+    vector<LoadedScreen> m_ScreenStack;
+    
+    // Delayed operations
+    RString m_sDelayedScreen;
+    RString m_sDelayedConcurrentPrepare;
+    ScreenMessage m_OnDonePreparingScreen;
+    ScreenMessage m_PopTopScreen;
+    
+    // Screen caching
+    set<RString> g_setPersistantScreens;
+    set<RString> g_setGroupedScreens;
+    map<RString, Screen*> g_mapPreparedScreens;
+    
+    // Input redirection
+    vector<bool> m_input_redirected;
+};
+```
+
+Global access:
+
+```cpp
+extern ScreenManager* SCREENMAN;
+```
+
+## Screen Lifecycle
+
+### Creation and Initialization
+
+```
+┌─────────────┐
+│ Constructor │  Called when screen is first created
+└──────┬──────┘
+       │
+       ▼
+┌─────────────┐
+│   Init()    │  Called immediately after construction
+└──────┬──────┘  All derived classes are initialized
+       │
+       ▼
+┌─────────────┐
+│BeginScreen()│  Called when screen becomes active
+└──────┬──────┘  May be called multiple times if screen is reused
+       │
+       ▼
+    [Active]
+```
+
+### Active State
+
+While active, the screen:
+
+1. Receives `Update(fDeltaTime)` calls each frame
+2. Receives `Input(InputEventPlus)` for user input
+3. Processes queued `ScreenMessage` events
+4. Draws itself via `Draw()` (inherited from ActorFrame)
+
+### Destruction
+
+```
+    [Active]
+       │
+       ▼
+┌─────────────┐
+│ EndScreen() │  Called when screen is popped
+└──────┬──────┘  May not be followed by destruction if cached
+       │
+       ▼
+┌─────────────┐
+│ Destructor  │  Only called if screen is deleted
+└─────────────┘
+```
+
+## Screen Navigation
+
+### Setting a New Screen
+
+Replace the entire screen stack:
+
+```cpp
+SCREENMAN->SetNewScreen("ScreenTitleMenu");
+```
+
+Process:
+1. Pop all screens from stack
+2. Clean up prepared screens not in persistence list
+3. Load new screen (or use prepared screen)
+4. Push onto stack
+5. Call `BeginScreen()` on new screen
+
+### Pushing Screens
+
+Add a screen on top of the stack:
+
+```cpp
+SCREENMAN->AddNewScreenToTop("ScreenOptions", SM_BackFromOptions);
+```
+
+Process:
+1. Current screen receives `SM_LoseFocus` message
+2. New screen is loaded
+3. New screen is pushed onto stack
+4. New screen receives `SM_GainFocus` message
+5. When popped, `SM_BackFromOptions` is sent to screen below
+
+### Popping Screens
+
+Remove the top screen:
+
+```cpp
+SCREENMAN->PopTopScreen(SM_GoToNextScreen);
+```
+
+Process:
+1. Top screen receives `SM_LoseFocus` message
+2. Top screen's `EndScreen()` is called
+3. Screen is removed from stack
+4. If screen is persistent, move to prepared cache
+5. Otherwise, delete screen
+6. Screen below receives `SM_GainFocus` message
+7. Specified message is sent to new top screen
+
+## Screen Messages
+
+Screens communicate through `ScreenMessage` events:
+
+```cpp
+// Post a message to be handled after a delay
+screen->PostScreenMessage(SM_GoToNextScreen, 2.0f);
+
+// Send a message immediately
+SCREENMAN->SendMessageToTopScreen(SM_GainFocus);
+```
+
+### Message Queue
+
+Each screen maintains a message queue:
+
+```cpp
+struct QueuedScreenMessage {
+    ScreenMessage SM;         // The message
+    float fDelayRemaining;    // Time until delivery
+};
+```
+
+Messages are:
+- Sorted by delay time
+- Processed each frame in `Update()`
+- Delivered via `HandleScreenMessage()`
+
+### Common Messages
+
+System messages (ScreenMessage.h):
+
+```cpp
+SM_None               // No message
+SM_GainFocus          // Screen became topmost
+SM_LoseFocus          // Screen no longer topmost
+SM_GoToNextScreen     // Transition to next screen
+SM_GoToPrevScreen     // Return to previous screen
+SM_BeginFadingOut     // Start transition out
+SM_FinishFadingOut    // Transition complete
+```
+
+Screens can define custom messages for their own use.
+
+## Screen Registration
+
+Screens register themselves with a macro:
+
+```cpp
+class ScreenGameplay : public Screen {
+    // ... class definition ...
+};
+
+// In .cpp file
+REGISTER_SCREEN_CLASS(ScreenGameplay);
+```
+
+This macro (Screen.h:23):
+
+```cpp
+#define REGISTER_SCREEN_CLASS(className) \
+    static Screen* Create##className(const RString &sName) { \
+        LuaThreadVariable var("LoadingScreen", sName); \
+        Screen *pRet = new className; \
+        pRet->SetName(sName); \
+        Screen::InitScreen(pRet); \
+        return pRet; \
+    } \
+    static RegisterScreenClass register_##className(#className, Create##className)
+```
+
+## Screen Preparation and Caching
+
+### Prepared Screens
+
+Screens can be pre-loaded for instant transitions:
+
+```cpp
+// Prepare a screen in the background
+SCREENMAN->PrepareScreen("ScreenSelectMusic");
+
+// When SetNewScreen is called, uses prepared screen immediately
+SCREENMAN->SetNewScreen("ScreenSelectMusic");
+```
+
+### Persistent Screens
+
+Screens can persist after being popped:
+
+```cpp
+SCREENMAN->PersistantScreen("ScreenSelectMusic");
+```
+
+Behavior:
+- When popped, screen is moved to prepared cache
+- `EndScreen()` is called but screen is not deleted
+- If reused, `BeginScreen()` is called again
+- Screen maintains its state between uses
+
+### Grouped Screens
+
+Screens in the same group can coexist:
+
+```cpp
+SCREENMAN->GroupScreen("ScreenSelectMusic");
+SCREENMAN->GroupScreen("ScreenPlayerOptions");
+```
+
+Behavior:
+- Grouped screens don't trigger cleanup of prepared screens
+- Allows navigating between related screens without reloading
+- Group is reset when a non-grouped screen is loaded
+
+### Example: Screen Group Setup
+
+```cpp
+// ScreenAttract1 initialization
+void ScreenAttract1::Init() {
+    Screen::Init();
+    
+    // This screen is part of attract group
+    SCREENMAN->GroupScreen("ScreenAttract1");
+    SCREENMAN->GroupScreen("ScreenAttract2");
+    SCREENMAN->GroupScreen("ScreenAttract3");
+    
+    // Prepare screens for instant transition
+    SCREENMAN->PrepareScreen("ScreenAttract2");
+    SCREENMAN->PrepareScreen("ScreenAttract3");
+    
+    // Keep this screen loaded when transitioning
+    SCREENMAN->PersistantScreen("ScreenAttract1");
+}
+```
+
+## Input Handling
+
+### Input Pipeline
+
+```
+  Hardware Input
+       │
+       ▼
+  InputMapper  (Maps hardware to game buttons)
+       │
+       ▼
+  InputFilter  (Debouncing, repeat)
+       │
+       ▼
+  ScreenManager
+       │
+       ▼
+   Top Screen.Input()
+       │
+       ├──> Lua Callbacks
+       │
+       └──> Virtual Methods
+            ├─> MenuUp()
+            ├─> MenuDown()
+            ├─> MenuStart()
+            └─> MenuBack()
+```
+
+### Input Handling Methods
+
+```cpp
+virtual bool Input(const InputEventPlus &input) {
+    // Try Lua callbacks first
+    if (PassInputToLua(input))
+        return true;
+    
+    // Handle menu navigation
+    if (input.MenuButton == MENU_BUTTON_UP)
+        return MenuUp(input);
+    // ... other buttons ...
+    
+    return false;
+}
+```
+
+### Input Callbacks
+
+Lua can register input callbacks:
+
+```cpp
+void AddInputCallbackFromStack(lua_State* L);
+void RemoveInputCallback(lua_State* L);
+```
+
+Example Lua usage:
+
+```lua
+local function HandleInput(event)
+    if event.button == "Start" then
+        -- Handle start button
+        return true  -- Consume input
+    end
+    return false  -- Pass to screen
+end
+
+screen:AddInputCallback(HandleInput)
+```
+
+### Input Locking
+
+Temporarily disable input:
+
+```cpp
+screen->SetLockInputSecs(2.0);  // Lock for 2 seconds
+```
+
+Useful during:
+- Screen transitions
+- Loading operations
+- Animation sequences
+
+### Input Redirection
+
+Per-player input redirection:
+
+```cpp
+SCREENMAN->set_input_redirected(PLAYER_1, true);
+```
+
+When redirected:
+- Input is passed to Lua callbacks only
+- Virtual methods (MenuUp, etc.) are not called
+- Allows custom menus without screen modification
+
+## Common Screen Patterns
+
+### Menu Screen
+
+Typical menu implementation:
+
+```cpp
+class ScreenMenu : public Screen {
+    ActorFrame m_framePage;      // Menu content
+    BitmapText m_textTitle;      // Title
+    ActorFrame m_frameItems;     // Menu items
+    int m_iSelection;            // Current selection
+    
+    virtual bool MenuUp(const InputEventPlus &input) {
+        m_iSelection--;
+        if (m_iSelection < 0)
+            m_iSelection = GetNumItems() - 1;
+        UpdateSelection();
+        return true;
+    }
+    
+    virtual bool MenuStart(const InputEventPlus &input) {
+        ExecuteSelection();
+        return true;
+    }
+};
+```
+
+### Options Screen
+
+Options with left/right navigation:
+
+```cpp
+class ScreenOptions : public Screen {
+    vector<OptionRow*> m_Rows;
+    int m_iCurrentRow;
+    
+    virtual bool MenuLeft(const InputEventPlus &input) {
+        m_Rows[m_iCurrentRow]->ChangeFocus(-1);
+        return true;
+    }
+    
+    virtual bool MenuRight(const InputEventPlus &input) {
+        m_Rows[m_iCurrentRow]->ChangeFocus(+1);
+        return true;
+    }
+};
+```
+
+### Gameplay Screen
+
+Core gameplay loop:
+
+```cpp
+class ScreenGameplay : public Screen {
+    SongPosition m_Position;
+    Player m_Player[NUM_PLAYERS];
+    TimingData* m_pTiming;
+    
+    virtual void Update(float fDeltaTime) {
+        Screen::Update(fDeltaTime);
+        
+        // Update song position
+        m_Position.UpdateSongPosition(
+            m_pSoundMusic->GetPositionSeconds(),
+            m_pTiming
+        );
+        
+        // Update players
+        for (auto& player : m_Player)
+            player.Update(fDeltaTime, m_Position);
+        
+        // Check for song end
+        if (m_Position.GetMusicSeconds() >= GetSongLength())
+            PostScreenMessage(SM_BeginFadingOut, 0);
+    }
+};
+```
+
+## Transitions
+
+### Transition Types
+
+Screens can specify transition behavior:
+
+```cpp
+// In metrics.ini
+[ScreenTitleMenu]
+NextScreen = "ScreenSelectMusic"
+PrevScreen = "ScreenLogo"
+
+Class = "ScreenTitleMenu"
+FallbackScreen = "ScreenSelectMusic"
+
+TimerSeconds = 30        // Auto-advance timer
+TimerMetricsGroup = "MenuTimer"
+```
+
+### Transition Sequence
+
+```
+[Current Screen]
+      │
+      ├─> User Action
+      │
+      ├─> Queue SM_BeginFadingOut
+      │
+      ▼
+  HandleScreenMessage(SM_BeginFadingOut)
+      │
+      ├─> PlayCommand("Off")  // Actors animate out
+      │
+      ├─> Queue SM_FinishFadingOut
+      │
+      ▼
+  HandleScreenMessage(SM_FinishFadingOut)
+      │
+      ├─> SetNewScreen(m_sNextScreen)
+      │
+      ▼
+[New Screen]
+      │
+      ├─> PlayCommand("On")   // Actors animate in
+      │
+      ▼
+   [Active]
+```
+
+### Shared Backgrounds
+
+Screens can share background elements:
+
+```cpp
+SCREENMAN->PlaySharedBackgroundOffCommand();
+```
+
+This allows:
+- Smooth background transitions
+- Persistent visual elements
+- Reduced loading times
+
+## Screen Debugging
+
+### System Messages
+
+Display messages to the user:
+
+```cpp
+SCREENMAN->SystemMessage("Loading songs...");
+SCREENMAN->HideSystemMessage();
+```
+
+### Screen Stack Inspection
+
+```cpp
+// Get current screen
+Screen* pScreen = SCREENMAN->GetTopScreen();
+
+// Get screen at position
+Screen* pScreen = SCREENMAN->GetScreen(1);
+
+// Check if screen is stacked
+bool isStacked = SCREENMAN->IsStackedScreen(pScreen);
+```
+
+## Best Practices
+
+1. **Use BeginScreen/EndScreen properly**: Initialize state in `BeginScreen()`, not constructor
+2. **Clean up in EndScreen**: Release resources that should not persist
+3. **Handle SM_GainFocus/SM_LoseFocus**: Don't assume screen always has focus
+4. **Use message delays**: Allow time for transitions
+5. **Prepare related screens**: Improve perceived performance
+6. **Group related screens**: Prevent unwanted cleanup
+7. **Lock input during transitions**: Prevent double-triggering
+8. **Validate screen names**: Use `IsScreenNameValid()` before loading
+
+## Performance Considerations
+
+### Screen Preparation Timing
+
+```cpp
+// Prepare during idle time
+void ScreenSelectMusic::Update(float fDeltaTime) {
+    if (m_fIdleTime > 1.0f && !m_bPreparedNext) {
+        SCREENMAN->PrepareScreen("ScreenPlayerOptions");
+        m_bPreparedNext = true;
+    }
+}
+```
+
+### Memory Management
+
+```cpp
+// Limit persistent screens
+if (SCREENMAN->GetPreparedScreenCount() > MAX_PREPARED)
+    SCREENMAN->PopAllScreens();
+```
+
+### Update Rate Optimization
+
+Reduce update frequency for background screens:
+
+```cpp
+void Screen::Init() {
+    SetUpdateRate(0.5);  // Update at half speed
+}
+```
+
+## Related Documentation
+
+- [Architecture Overview](/architecture/overview)
+- [Actor System](/architecture/actors)
+- [Development Guide](/contributing/coding-style)

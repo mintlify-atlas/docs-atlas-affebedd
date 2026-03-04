@@ -1,0 +1,324 @@
+---
+title: Gameplay Modifiers
+description: Complete reference for StepMania's gameplay modifiers and effects
+---
+
+StepMania features an extensive system of gameplay modifiers (mods) that alter how notes appear and behave. Modifiers can dramatically change the visual presentation and difficulty of any chart.
+
+## Modifier Levels
+
+PlayerOptions are organized by ModsLevel, which determines when and how modifiers are applied:
+
+| ModsLevel | Description |
+|-----------|-------------|
+| `ModsLevel_Preferred` | User-chosen player options (no forced mods) |
+| `ModsLevel_Stage` | Preferred + forced stage mods |
+| `ModsLevel_Song` | Stage + forced attack mods |
+| `ModsLevel_Current` | Approaches Song (active during gameplay) |
+
+### Behavior Notes
+
+- **ModsLevel_Current**: Changes take effect immediately on ScreenGameplay but are quickly nullified as Current tweens toward Song. Changes outside ScreenGameplay have no effect.
+- **ModsLevel_Song**: Changes take effect over time during ScreenGameplay, governed by approach speed. Reset to Preferred when ScreenGameplay starts.
+- **ModsLevel_Stage**: Engine holding area for course/song forced attacks. Should not be used by themes.
+- **ModsLevel_Preferred**: User-chosen options. Use for custom ScreenPlayerOptions. Changes apply to Stage, Song, and Current when ScreenGameplay starts. Approach speeds are ignored.
+
+## Speed Modifiers
+
+Control how fast notes scroll.
+
+### xMod (Multiplier)
+
+Multiplies the base scroll speed.
+
+```
+1x, 1.5x, 2x, 3x, 4x, 5x
+```
+
+### CMod (Constant)
+
+Sets a constant scroll speed in BPM, independent of song BPM.
+
+```
+C450, C600, C800
+```
+
+### MMod (Maximum)
+
+Sets maximum scroll BPM.
+
+```
+M450, M600
+```
+
+## Acceleration Modifiers
+
+Alter note movement speed as they approach the receptors.
+
+| Modifier | Effect |
+|----------|--------|
+| `Boost` | Notes start slow, then zoom toward targets |
+| `Brake` | Notes start fast, then slow down near targets |
+| `Wave` | Periodic wave-based acceleration |
+| `Expand` | Notes expand outward as they approach |
+| `Boomerang` | Notes start above targets, go down, then come back up |
+
+## Effect Modifiers
+
+Complex visual effects that modify note positions.
+
+### Drunk Effects
+
+| Modifier | Description |
+|----------|-------------|
+| `Drunk` | Sine wave horizontal movement |
+| `DrunkSpeed` | Speed of drunk effect |
+| `DrunkOffset` | Offset of drunk pattern |
+| `DrunkPeriod` | Period of drunk wave |
+| `TanDrunk` | Tangent-based drunk effect |
+| `DrunkZ` | Drunk effect on Z-axis |
+| `TanDrunkZ` | Tangent drunk on Z-axis |
+
+### Dizzy
+
+Rotational confusion effect.
+
+```
+Dizzy
+```
+
+### Tornado
+
+Spiral/tornado note movement.
+
+| Modifier | Description |
+|----------|-------------|
+| `Tornado` | Spiral effect on notes |
+| `TornadoPeriod` | Period of tornado rotation |
+| `TornadoOffset` | Offset of tornado pattern |
+| `TanTornado` | Tangent-based tornado |
+| `TornadoZ` | Tornado effect on Z-axis |
+| `TanTornadoZ` | Tangent tornado on Z-axis |
+
+### Tipsy
+
+Gentle swaying effect.
+
+| Modifier | Description |
+|----------|-------------|
+| `Tipsy` | Swaying note movement |
+| `TipsySpeed` | Speed of tipsy effect |
+| `TipsyOffset` | Offset of tipsy pattern |
+| `TanTipsy` | Tangent-based tipsy |
+
+### Bumpy
+
+Vertical bumping effect.
+
+| Modifier | Description |
+|----------|-------------|
+| `Bumpy` | Vertical bumping |
+| `BumpyOffset` | Offset of bump pattern |
+| `BumpyPeriod` | Period of bumps |
+| `TanBumpy` | Tangent-based bumpy |
+| `BumpyX` | Horizontal bumpy |
+| `TanBumpyX` | Tangent horizontal bumpy |
+
+### Beat Effects
+
+Pulse with the music beat.
+
+| Modifier | Description |
+|----------|-------------|
+| `Beat` | Pulsing with beat |
+| `BeatOffset` | Offset of beat effect |
+| `BeatPeriod` | Period override |
+| `BeatMult` | Beat multiplier |
+| `BeatY` | Vertical beat effect |
+| `BeatZ` | Z-axis beat effect |
+
+### Wave Effects
+
+| Modifier | Description |
+|----------|-------------|
+| `Digital` | Stepped/digital wave |
+| `DigitalSteps` | Number of steps |
+| `DigitalPeriod` | Period of digital wave |
+| `DigitalZ` | Digital effect on Z-axis |
+| `Zigzag` | Zigzag pattern |
+| `ZigzagPeriod` | Period of zigzag |
+| `ZigzagZ` | Z-axis zigzag |
+| `Sawtooth` | Sawtooth wave pattern |
+| `SawtoothPeriod` | Period of sawtooth |
+| `SawtoothZ` | Z-axis sawtooth |
+| `Square` | Square wave pattern |
+| `SquarePeriod` | Period of square wave |
+| `SquareZ` | Z-axis square wave |
+
+### Other Effects
+
+| Modifier | Description |
+|----------|-------------|
+| `Mini` | Shrinks note size |
+| `Tiny` | Makes notes very small |
+| `Flip` | Flips note direction |
+| `Invert` | Inverts note positions |
+| `Confusion` | Random position confusion |
+| `Bounce` | Bouncing effect |
+| `Pulse` | Pulsing size effect |
+| `Attenuate` | Reduces movement on axes |
+| `Shrink` | Progressive shrinking |
+| `Xmode` | Extreme effect mode |
+| `Twirl` | Twirling rotation |
+| `Roll` | Rolling effect |
+
+## Appearance Modifiers
+
+Control note visibility and appearance.
+
+| Modifier | Description |
+|----------|-------------|
+| `Hidden` | Notes disappear partway up |
+| `HiddenOffset` | When notes start disappearing |
+| `Sudden` | Notes appear partway up |
+| `SuddenOffset` | When notes start appearing |
+| `Stealth` | Notes completely invisible |
+| `Blink` | Notes blink on and off |
+| `RandomVanish` | Notes randomly vanish and reappear |
+
+## Scroll Direction Modifiers
+
+Change how notes scroll on screen.
+
+| Modifier | Description |
+|----------|-------------|
+| `Reverse` | Notes scroll from top to bottom |
+| `Split` | Columns split (outer reverse, inner normal) |
+| `Alternate` | Alternating columns reverse |
+| `Cross` | Crossed scrolling pattern |
+| `Centered` | All notes converge at center |
+
+## Turn Modifiers
+
+Rearrange note columns.
+
+| Modifier | Description |
+|----------|-------------|
+| `Mirror` | Mirrors notes horizontally |
+| `Backwards` | Turns notes 180 degrees |
+| `Left` | Rotates notes 90° left |
+| `Right` | Rotates notes 90° right |
+| `Shuffle` | Shuffles columns for entire song |
+| `SoftShuffle` | Shuffles symmetrically |
+| `SuperShuffle` | Every note on random column |
+
+## Transform Modifiers
+
+Modify the actual note patterns.
+
+| Modifier | Description |
+|----------|-------------|
+| `NoHolds` | Removes hold notes |
+| `NoRolls` | Removes roll notes |
+| `NoMines` | Removes mines |
+| `NoJumps` | Removes jump notes |
+| `NoHands` | Removes hand notes |
+| `NoLifts` | Removes lift notes |
+| `NoFakes` | Removes fake notes |
+| `NoQuads` | Removes quad notes |
+| `NoStretch` | Removes stretch jumps |
+| `Little` | Converts to 8th and 16th notes |
+| `Wide` | Widens note spacing |
+| `Big` | Makes patterns bigger |
+| `Quick` | Speeds up patterns |
+| `Skippy` | Adds skips to patterns |
+| `Mines` | Adds mines |
+| `AttackMines` | Adds attack mines |
+| `Echo` | Adds echo notes |
+| `Stomp` | Converts to single notes |
+| `Planted` | Removes footswitches |
+| `Floored` | Forces notes to floor |
+| `Twister` | Adds twister patterns |
+| `HoldRolls` | Converts holds to rolls |
+| `BMRize` | Converts to BMS/BMR style |
+
+## Visual Options
+
+| Option | Description |
+|--------|-------------|
+| `Dark` | Darkens the playfield |
+| `Blind` | Covers notes with solid overlay |
+| `Cover` | Hides background per-player |
+| `PerspectiveTilt` | Adjusts perspective (-1=near, 0=overhead, +1=space) |
+| `Skew` | Skews vanish point (0=center of player, 1=center of screen) |
+| `Passmark` | Sets minimum life required to pass |
+
+## Judgment & Gameplay
+
+| Option | Description |
+|--------|-------------|
+| `MuteOnError` | Mutes assist sounds on miss |
+| `FailType` | How player can fail (Immediate, ImmediateContinue, EndOfSong, Off) |
+| `MinTNSToHideNotes` | Minimum judgment to hide notes |
+
+## Life & Drain Options
+
+| Option | Description |
+|--------|-------------|
+| `LifeType` | Bar, Battery, or Time |
+| `DrainType` | Normal, NoRecover, or SuddenDeath |
+| `BatteryLives` | Number of lives in Battery mode |
+
+## Special Options
+
+| Option | Description |
+|--------|-------------|
+| `PlayerAutoPlay` | CPU plays for the player |
+| `RandAttack` | Random attack modifier strength |
+| `NoAttack` | Disables attacks |
+| `RandomSpeed` | Randomizes speed changes |
+| `DizzyHolds` | Holds affected by dizzy |
+| `ZBuffer` | Enable Z-buffering |
+| `Cosecant` | Cosecant-based positioning |
+| `StealthType` | Stealth rendering mode |
+| `StealthPastReceptors` | Hide notes past receptors |
+
+## Using Modifiers
+
+### Via GameCommand
+
+```
+"mod,2x,Reverse,Hidden"
+```
+
+### Via Lua
+
+```lua
+local po = GAMESTATE:GetPlayerState(PLAYER_1):GetPlayerOptions('ModsLevel_Preferred')
+po:FromString('2x,Reverse,Hidden')
+```
+
+### Approach Speed
+
+Every float modifier has a corresponding speed setting that controls how fast it approaches the target value:
+
+```lua
+-- Set reverse to 1.0 with approach speed of 0.5
+po:Reverse(1.0, 0.5)
+```
+
+## Combining Modifiers
+
+Modifiers can be combined for complex effects:
+
+```
+3x, Reverse, Hidden, Drunk, Boost
+```
+
+## Notes
+
+- Most visual modifiers are percentage-based (0.0 to 1.0)
+- Modifiers can be animated and changed during gameplay
+- Some modifiers conflict or override others
+- Transform modifiers permanently alter the chart
+- Turn modifiers change note arrangement for the entire song

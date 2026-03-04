@@ -1,0 +1,600 @@
+---
+title: NoteSkins
+description: Understanding and customizing NoteSkins in StepMania for different game types
+icon: palette
+---
+
+NoteSkins control the visual appearance of notes, receptors, and hold bodies during gameplay. StepMania supports extensive NoteSkin customization for all game types.
+
+## What is a NoteSkin?
+
+A NoteSkin is a collection of graphics and Lua scripts that define how notes appear on screen during gameplay. Each NoteSkin includes:
+
+- **Note graphics**: Visual appearance of tap notes
+- **Receptor graphics**: The targets where notes are judged
+- **Hold/Roll graphics**: Bodies, caps, and heads for long notes
+- **Explosions**: Visual feedback when notes are hit
+- **Configuration files**: Metrics and behavior settings
+
+<Note>
+NoteSkins are game-type specific. A NoteSkin for `dance` (4-panel DDR) won't work for `pump` (5-panel PIU) without modification.
+</Note>
+
+## NoteSkin Directory Structure
+
+NoteSkins are organized by game type:
+
+```
+NoteSkins/
+├── dance/          # Dance Dance Revolution (4-panel)
+│   ├── default/
+│   ├── Delta/
+│   ├── lambda/
+│   ├── midi-note/
+│   └── retro/
+├── pump/           # Pump It Up (5-panel)
+│   ├── simple/
+│   ├── rhythm/
+│   ├── pad/
+│   └── newextra/
+├── kb7/            # Keyboard 7-keys
+├── beat/           # Beatmania
+├── techno/         # TechnoMotion
+└── para/           # Para Para Paradise
+```
+
+## Game Types
+
+From `~/workspace/source/NoteSkins/instructions.txt`, StepMania supports these game types:
+
+<AccordionGroup>
+  <Accordion title="dance - Dance Dance Revolution">
+    **Panels**: 3, 4, 6, and 8 (Double)
+    
+    The most popular game type with extensive NoteSkin support.
+    
+    **Available NoteSkins**:
+    - `default`: Modern StepMania style
+    - `Delta`: Clean geometric design
+    - `lambda`: Minimalist arrows
+    - `exactV2`: Precise timing visual
+    - `easyV2`: Beginner-friendly
+    - `retro`: Classic DDR style
+    - `retrobar`: Bar-style notes
+    - `midi-note`: Piano key style
+    - `midi-note-3d`: 3D piano keys
+    - `midi-vivid`: Colorful piano style
+    - `midi-rainbow`: Rainbow colors
+  </Accordion>
+  
+  <Accordion title="pump - Pump It Up">
+    **Panels**: 5, 3 (Double), 10 (Double)
+    
+    Five diagonal panels in a + configuration.
+    
+    **Available NoteSkins**:
+    - `simple`: Basic 5-panel style
+    - `rhythm`: Rhythm-focused design
+    - `pad`: Physical pad appearance
+    - `newextra`: Enhanced visuals
+    - `frame5p`: Framed 5-panel style
+  </Accordion>
+  
+  <Accordion title="kb7 - DJMax 7 Keys / O2Jam">
+    **Panels**: 6 Keys + 1 Center
+    
+    Keyboard-based gameplay similar to rhythm games like DJMax and O2Jam.
+  </Accordion>
+  
+  <Accordion title="beat - Beatmania">
+    **Panels**: 5, 7, 10 (Double), and 14 (Double) Keys + Scratch
+    
+    DJ simulation game with turntable scratch.
+  </Accordion>
+  
+  <Accordion title="techno - TechnoMotion">
+    **Panels**: 4, 5, 8, 8 (Double), 10 (Double), and 16 (Double)
+    
+    Multiple panel configurations for different play styles.
+  </Accordion>
+  
+  <Accordion title="para - Para Para Paradise">
+    **Panels**: 5 Panels
+    
+    Hand-motion based rhythm game.
+  </Accordion>
+  
+  <Accordion title="Other Game Types">
+    - **ez2**: Ez2Dancer (3-4 panel configurations)
+    - **ds3ddx**: Dance Station 3DDX (4 panels with hands)
+    - **maniax**: Dance Maniax (4 and 8 hand receptors)
+    - **popn**: Pop'n Music (5 and 9 keys)
+    - **lights**: Arcade cabinet lights (unused)
+    - **kickbox**: Kick boxing panels
+  </Accordion>
+</AccordionGroup>
+
+## NoteSkin Components
+
+### Required Files
+
+Each NoteSkin directory must contain:
+
+<Steps>
+  <Step title="Note Graphics">
+    Graphics for each panel direction:
+    ```
+    Down Tap Note.lua
+    Left Tap Note.lua
+    Up Tap Note.lua
+    Right Tap Note.lua
+    ```
+    
+    These can be PNG sprites or Lua scripts for animation.
+  </Step>
+  
+  <Step title="Receptor Graphics">
+    The target areas where notes are judged:
+    ```
+    Down Receptor.lua
+    Left Receptor.lua
+    Up Receptor.lua
+    Right Receptor.lua
+    ```
+  </Step>
+  
+  <Step title="Hold Components">
+    Graphics for hold notes:
+    ```
+    Down Hold Body Active (doubleres).png
+    Down Hold TopCap Active (doubleres).png
+    Down Hold BottomCap Active (doubleres).png
+    Down Hold Body Inactive (doubleres).png
+    Down Hold TopCap Inactive (doubleres).png
+    Down Hold BottomCap Inactive (doubleres).png
+    ```
+  </Step>
+  
+  <Step title="Configuration">
+    Metrics and settings:
+    ```
+    metrics.ini
+    NoteSkin.lua (optional)
+    ```
+  </Step>
+</Steps>
+
+### Optional Components
+
+<CardGroup cols={2}>
+  <Card title="Roll Notes" icon="rotate">
+    Separate graphics for roll notes:
+    ```
+    Down Roll Body Active (doubleres).png
+    Down Roll TopCap Active (doubleres).png
+    Down Roll BottomCap Active (doubleres).png
+    ```
+  </Card>
+  
+  <Card title="Explosions" icon="burst">
+    Hit feedback graphics:
+    ```
+    Down Tap Explosion Bright.redir
+    Down Tap Explosion Dim.redir
+    ```
+  </Card>
+  
+  <Card title="Lifts" icon="arrow-up">
+    Lift note graphics:
+    ```
+    Down Tap Lift.lua
+    ```
+  </Card>
+  
+  <Card title="Shared Resources" icon="share-nodes">
+    Reusable graphics:
+    ```
+    _arrow 1x8 (doubleres).png
+    _circle (doubleres).png
+    _glow (doubleres).png
+    _receptor (doubleres).png
+    ```
+  </Card>
+</CardGroup>
+
+## NoteSkin Configuration
+
+### metrics.ini
+
+The `metrics.ini` file controls NoteSkin behavior. Example from `dance/default`:
+
+```ini
+[Global]
+FallbackNoteSkin=common
+
+[NoteDisplay]
+TapNoteAnimationIsVivid=0
+DrawHoldHeadForTapsOnSameRow=1
+TapNoteAnimationLength=1
+
+# Hold note rendering
+StartDrawingHoldBodyOffsetFromHead=0
+StopDrawingHoldBodyOffsetFromTail=0
+HoldLetGoGrayPercent=.25
+
+# Note ordering
+HoldHeadIsAboveWavyParts=1
+HoldTailIsAboveWavyParts=1
+ReverseDrawOrder=1101
+FlipHeadAndTailWhenReverse=1
+FlipHoldBodyWhenReverse=1
+
+# Texture coordinates for note colors
+TapNoteNoteColorTextureCoordSpacingY=.125
+HoldHeadNoteColorTextureCoordSpacingY=.125
+```
+
+<AccordionGroup>
+  <Accordion title="Animation Settings">
+    ```ini
+    TapNoteAnimationIsVivid=0
+    TapNoteAnimationLength=1
+    TapAdditionAnimationLength=1
+    TapMineAnimationLength=1
+    TapLiftAnimationLength=1
+    ```
+    
+    Control how notes animate. `AnimationLength=1` means no animation (static sprite).
+  </Accordion>
+  
+  <Accordion title="Hold Note Settings">
+    ```ini
+    StartDrawingHoldBodyOffsetFromHead=0
+    StopDrawingHoldBodyOffsetFromTail=0
+    HoldLetGoGrayPercent=.25
+    ```
+    
+    - **Offset values**: Adjust where hold bodies start/end
+    - **LetGoGrayPercent**: How much to gray out dropped holds
+  </Accordion>
+  
+  <Accordion title="Reverse Mode Settings">
+    ```ini
+    ReverseDrawOrder=1101
+    FlipHeadAndTailWhenReverse=1
+    FlipHoldBodyWhenReverse=1
+    ```
+    
+    Control how the NoteSkin appears in Reverse scroll mode.
+  </Accordion>
+  
+  <Accordion title="Color Quantization">
+    ```ini
+    TapNoteNoteColorTextureCoordSpacingY=.125
+    TapFakeNoteColorTextureCoordSpacingY=.125
+    HoldHeadNoteColorTextureCoordSpacingY=.125
+    ```
+    
+    Control color mapping for note quantization (4th, 8th, 16th notes).
+    
+    `.125` = 1/8, allowing for 8 different colors in a vertical sprite sheet.
+  </Accordion>
+</AccordionGroup>
+
+### Receptor Commands
+
+Receptors respond to player input with commands:
+
+```ini
+[ReceptorArrow]
+InitCommand=effectclock,"beat";diffuseramp;effectcolor1,color(".8,.8,.8,1");effectcolor2,color("1,1,1,1");effecttiming,.2,0,.8,0;effectoffset,.05
+NoneCommand=finishtweening;zoom,.85;diffusealpha,.9;linear,.11;diffusealpha,1;zoom,1
+
+[ReceptorOverlay]
+InitCommand=diffusealpha,0
+PressCommand=finishtweening;zoom,1;blend,"BlendMode_Add";diffusealpha,.8;decelerate,0.2;diffusealpha,0.4
+LiftCommand=stoptweening;decelerate,.2;diffusealpha,0;zoom,1.2
+```
+
+<Accordion title="Command Reference">
+**Common receptor commands:**
+
+- **InitCommand**: Runs when receptor is created
+- **NoneCommand**: No button is pressed
+- **PressCommand**: Button is pressed down
+- **LiftCommand**: Button is released
+
+**Effect commands:**
+- `zoom`: Scale the receptor
+- `diffusealpha`: Transparency (0=invisible, 1=opaque)
+- `blend`: Blend mode (Add for glow effects)
+- `effectclock`: Sync effects to beat or music
+- `diffuseramp`: Color ramping effect
+</Accordion>
+
+### Ghost Arrow Commands
+
+Ghost arrows show judgment feedback:
+
+```ini
+[GhostArrowBright]
+W1Command=finishtweening;diffuse,color("1,1,1,1");sleep,.1;decelerate,.5;diffusealpha,0
+W2Command=finishtweening;diffuse,color("1,1,.9,1");sleep,.1;decelerate,.5;diffusealpha,0
+W3Command=finishtweening;diffuse,color(".6,1,.8,1");sleep,.1;decelerate,.5;diffusealpha,0
+W4Command=finishtweening;diffuse,color(".6,1,1,1");sleep,.1;decelerate,.5;diffusealpha,0
+W5Command=finishtweening;diffuse,color("1,.6,1,1");sleep,.1;decelerate,.5;diffusealpha,0
+MissCommand=
+```
+
+Each judgment (W1-W5) triggers a different color and animation.
+
+## Installing NoteSkins
+
+From `~/workspace/source/NoteSkins/instructions.txt`:
+
+<Steps>
+  <Step title="Determine Package Format">
+    Check how the NoteSkin is packaged:
+    
+    | Path in Archive | Extract To |
+    |----------------|------------|
+    | `NoteSkins\dance\MyDance` | StepMania root folder |
+    | `dance\MyDance` | NoteSkins folder |
+    | `MyDance` | Specific game type folder |
+  </Step>
+  
+  <Step title="Identify Game Type">
+    Determine which game type the NoteSkin is for:
+    - `dance`: DDR-style 4-panel
+    - `pump`: PIU-style 5-panel
+    - `kb7`: 7-key keyboard
+    - etc.
+  </Step>
+  
+  <Step title="Extract Files">
+    Place the NoteSkin in the correct location:
+    ```
+    StepMania/NoteSkins/[gametype]/[noteskinname]/
+    ```
+    
+    Example:
+    ```
+    StepMania/NoteSkins/dance/MyCustomSkin/
+    ```
+  </Step>
+  
+  <Step title="Verify Installation">
+    Launch StepMania and check the NoteSkin appears in the options menu under the correct game type.
+  </Step>
+</Steps>
+
+<Warning>
+NoteSkins are not cross-compatible between game types. A `dance` NoteSkin will not work for `pump` without modification.
+</Warning>
+
+## Creating Custom NoteSkins
+
+### Basic Structure
+
+<Steps>
+  <Step title="Create Directory">
+    Create a new folder in the appropriate game type directory:
+    ```
+    NoteSkins/dance/MyNoteSkin/
+    ```
+  </Step>
+  
+  <Step title="Add Required Graphics">
+    Create note graphics for each direction. You can use:
+    - **PNG files**: Static images
+    - **Sprite sheets**: Multiple frames for animation
+    - **Lua scripts**: Programmatic generation
+    
+    Minimum required:
+    ```
+    Down Tap Note 8x1.png
+    Left Tap Note 8x1.png
+    Up Tap Note 8x1.png
+    Right Tap Note 8x1.png
+    ```
+  </Step>
+  
+  <Step title="Add Receptors">
+    Create receptor graphics:
+    ```
+    Down Ready Receptor 3x1.png
+    Left Ready Receptor 3x1.png
+    Up Ready Receptor 3x1.png
+    Right Ready Receptor 3x1.png
+    ```
+    
+    The `3x1` indicates 3 frames: Ready, Press, Lift
+  </Step>
+  
+  <Step title="Add Hold Graphics">
+    Create hold note components:
+    ```
+    Down Hold Body active.png
+    Down Hold TopCap active.png
+    Down Hold BottomCap active.png
+    Down Hold Body inactive.png
+    Down Hold TopCap inactive.png
+    Down Hold BottomCap inactive.png
+    ```
+  </Step>
+  
+  <Step title="Configure metrics.ini">
+    Create a `metrics.ini` file with your settings:
+    ```ini
+    [Global]
+    FallbackNoteSkin=default
+    
+    [NoteDisplay]
+    TapNoteAnimationIsVivid=0
+    DrawHoldHeadForTapsOnSameRow=1
+    ```
+  </Step>
+  
+  <Step title="Test Your NoteSkin">
+    Launch StepMania and select your NoteSkin in the options menu. Test with various songs to ensure everything renders correctly.
+  </Step>
+</Steps>
+
+### Using Lua for Animation
+
+NoteSkins can use Lua scripts for advanced effects:
+
+```lua
+-- Down Tap Note.lua
+local t = Def.Sprite {
+    Texture="_arrow 1x8 (doubleres)",
+    InitCommand=function(self)
+        self:rotationz(0)  -- Down arrow
+    end,
+    NoteCommand=function(self)
+        -- Animation when note appears
+    end,
+}
+return t
+```
+
+<Accordion title="Lua NoteSkin Functions">
+**Common Lua commands for NoteSkins:**
+
+```lua
+-- Rotation
+self:rotationz(angle)  -- Rotate note
+
+-- Color
+self:diffuse(color("1,1,1,1"))  -- RGBA color
+
+-- Animation
+self:effectclock("beat")  -- Sync to beat
+self:spin()  -- Continuous rotation
+self:pulse()  -- Pulsing effect
+
+-- Visibility
+self:diffusealpha(0.5)  -- 50% transparent
+self:visible(true)  -- Show/hide
+
+-- Position
+self:x(offset)
+self:y(offset)
+self:zoom(scale)
+```
+</Accordion>
+
+## Fallback NoteSkins
+
+NoteSkins can inherit from other NoteSkins:
+
+```ini
+[Global]
+FallbackNoteSkin=common
+```
+
+This allows your NoteSkin to use graphics from another NoteSkin for any files you don't provide. The `common` NoteSkin contains shared resources.
+
+### Redirect Files
+
+Use `.redir` files to point to graphics in other NoteSkins:
+
+```
+# Center Outline Receptor.redir
+_common/Center Outline Receptor
+```
+
+This references the receptor from the `common` NoteSkin.
+
+## Resolution Support
+
+### High-Resolution Graphics
+
+NoteSkins should support high-resolution displays:
+
+```
+Down Tap Note (doubleres).png      # High-res version
+Down Tap Note.png                  # Standard version
+```
+
+The `(doubleres)` suffix indicates 2x resolution graphics. StepMania automatically selects the appropriate version based on screen resolution.
+
+<Note>
+For best results, provide both standard and double-resolution graphics. The engine will scale appropriately.
+</Note>
+
+## Examples from StepMania
+
+### dance/default NoteSkin
+
+The default NoteSkin is a good reference:
+
+<CardGroup cols={2}>
+  <Card title="Features" icon="star">
+    - Lua-based animation
+    - High-resolution support
+    - Full hold note support
+    - Receptor effects
+    - Ghost arrow feedback
+  </Card>
+  
+  <Card title="Files" icon="folder">
+    - 24 PNG graphics files
+    - 8 Lua scripts for notes
+    - 4 Lua scripts for receptors
+    - 1 metrics.ini config
+    - 1 NoteSkin.lua master script
+  </Card>
+</CardGroup>
+
+### pump/rhythm NoteSkin
+
+5-panel NoteSkin for Pump It Up:
+
+- Uses quantization colors
+- Lua-generated tap notes
+- Custom receptor graphics for diagonal panels
+- metrics.ini for 5-panel layout
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Design" icon="paintbrush">
+    - Keep notes readable at all scroll speeds
+    - Use distinct colors for quantizations
+    - Ensure receptors are clearly visible
+    - Test with various song patterns
+  </Card>
+  
+  <Card title="Technical" icon="code">
+    - Provide high-resolution graphics
+    - Optimize file sizes for performance
+    - Use fallback NoteSkins for shared resources
+    - Test with different themes and mods
+  </Card>
+  
+  <Card title="Compatibility" icon="check">
+    - Follow naming conventions exactly
+    - Include all required graphics
+    - Test with both normal and reverse scroll
+    - Verify hold notes render correctly
+  </Card>
+  
+  <Card title="Organization" icon="folder-tree">
+    - Use consistent naming
+    - Group related files together
+    - Document custom features
+    - Include a readme if using special settings
+  </Card>
+</CardGroup>
+
+## Related Files
+
+- **NoteSkins Directory**: `~/workspace/source/NoteSkins/`
+- **Installation Guide**: `~/workspace/source/NoteSkins/instructions.txt`
+- **Default Dance NoteSkin**: `~/workspace/source/NoteSkins/dance/default/`
+- **Metrics Reference**: `~/workspace/source/NoteSkins/dance/default/metrics.ini`
+
+<Note>
+For more examples, explore the built-in NoteSkins in the NoteSkins directory. Each game type has multiple NoteSkins demonstrating different techniques.
+</Note>

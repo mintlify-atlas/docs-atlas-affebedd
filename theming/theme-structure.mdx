@@ -1,0 +1,349 @@
+---
+title: Theme Structure
+description: Understanding the directory structure and organization of StepMania themes
+---
+
+StepMania themes follow a specific directory structure. Understanding this organization is essential for creating and maintaining themes.
+
+## Directory Layout
+
+A complete theme directory contains:
+
+```
+Themes/YourTheme/
+├── ThemeInfo.ini          # Theme metadata
+├── metrics.ini            # Screen and actor configuration
+├── BGAnimations/          # Lua-based screen decorations
+├── Fonts/                 # Font files and configurations
+├── Graphics/              # Image assets
+├── Languages/             # Localization files
+├── Scripts/               # Startup Lua scripts
+├── Sounds/                # Audio files
+└── Other/                 # Miscellaneous files
+```
+
+## ThemeInfo.ini
+
+Contains basic metadata about your theme:
+
+```ini
+[ThemeInfo]
+DisplayName=Default
+Author=The Lambda Project
+```
+
+**Properties:**
+- `DisplayName` - Name shown in theme selection menu
+- `Author` - Theme creator's name
+
+## metrics.ini
+
+The core configuration file that defines screen layouts, actor properties, and game behavior.
+
+```ini
+[Global]
+FallbackTheme=_fallback
+
+[Common]
+ScreenWidth=1
+ScreenHeight=720
+AutoSetStyle=ThemePrefs.Get("AutoSetStyle")
+
+[ScreenTitleMenu]
+ShowHeader=true
+ShowFooter=true
+```
+
+**Structure:**
+- `[Global]` - Theme-wide settings
+- `[Common]` - Shared configuration
+- `[ScreenName]` - Screen-specific settings
+- `[ActorName]` - Actor properties
+
+## BGAnimations Directory
+
+Contains Lua scripts that create screen decorations and animations.
+
+### Naming Conventions
+
+BGAnimation files follow specific naming patterns:
+
+```
+ScreenExample in.lua           # Transition in
+ScreenExample background.lua   # Screen background
+ScreenExample underlay.lua     # Under decorations
+ScreenExample decorations.lua  # Main decorations
+ScreenExample overlay.lua      # Over everything
+ScreenExample out.lua          # Transition out
+ScreenExample cancel.lua       # Cancel transition
+```
+
+### Layer Order
+
+From bottom to top:
+1. **background** - Behind everything
+2. **underlay** - Over background, under content
+3. **decorations** - Main screen content
+4. **overlay** - Over everything
+
+### Example Structure
+
+```
+BGAnimations/
+├── ScreenDemonstration overlay.lua
+├── ScreenEdit background.lua
+├── ScreenEditMenu in.lua
+├── ScreenEvaluation underlay/
+│   ├── default.lua
+│   └── grades.lua
+├── ScreenGameplay decorations/
+│   ├── default.lua
+│   ├── combo.lua
+│   └── lifebar.lua
+└── Screen out.lua             # Applies to all screens
+```
+
+## Graphics Directory
+
+Contains image files referenced by metrics and BGAnimations.
+
+### Common Files
+
+```
+Graphics/
+├── Common fallback background.png
+├── Common window icon.png
+├── Banner AllCourses.png
+├── Banner all music.png
+├── CombinedLifeMeterTug frame.lua
+├── Combo 1000milestone/
+└── ScreenTitleMenu background.png
+```
+
+### File Types
+
+- **PNG** - Standard images
+- **JPG** - Backgrounds and photos
+- **Lua** - Dynamic graphics (can replace image files)
+- **Directories** - Frame-based animations
+
+### Naming Convention
+
+Graphics files use a pattern: `[Element] [variant].ext`
+
+```
+Common fallback background.png
+CombinedLifeMeterTug stream p1.png
+Banner mode.png
+```
+
+## Fonts Directory
+
+Contains font files in StepMania's custom format.
+
+### Font Components
+
+```
+Fonts/
+├── Common Normal.ini          # Font configuration
+├── Common Normal [main].png   # Main character page
+├── Common Normal [stroke].png # Stroke/outline page
+├── Common Large.redir         # Redirects to another font
+└── CourseEntryDisplay difficulty.redir
+```
+
+### Font Types
+
+- **Bitmap fonts** - Custom image-based fonts (`.png` + `.ini`)
+- **Redirects** - Point to another font (`.redir`)
+
+### Font INI Structure
+
+```ini
+[common]
+CapitalsOnly=0
+DefaultStrokeColor=#00000000
+
+[main]
+DrawExtraPixelsLeft=0
+DrawExtraPixelsRight=0
+Baseline=13
+Top=0
+LineSpacing=14
+DefaultWidth=10
+
+Line 0=0123456789
+Line 1=ABCDEFGHIJ
+```
+
+## Languages Directory
+
+Contains localization files for different languages.
+
+```
+Languages/
+├── en.ini     # English (default)
+├── es.ini     # Spanish
+├── fr.ini     # French
+├── it.ini     # Italian
+├── de.ini     # German
+└── ko.ini     # Korean
+```
+
+### Language File Format
+
+```ini
+[ScreenTitleMenu]
+EnterCredits=Insert Coin
+PressStart=Press Start
+
+[ScreenSelectMusic]
+Difficulty=Difficulty
+Length=Length
+```
+
+**Fallback Behavior:**
+If a key is missing from a language file, StepMania falls back to `en.ini`.
+
+## Scripts Directory
+
+Contains Lua scripts loaded at startup.
+
+### Script Loading Order
+
+Scripts are loaded alphabetically:
+
+```
+Scripts/
+├── 02 BranchOverrides.lua
+├── 02 Colors.lua
+├── 02 ThemePrefs.lua
+├── 02 Utilities.lua
+├── 03 Gameplay.lua
+├── 04 Other.lua
+└── 04 item_scroller.lua
+```
+
+<Note>
+  Script filenames with number prefixes control loading order. Lower numbers load first.
+</Note>
+
+### Script Purpose
+
+**ThemePrefs.lua** - Define theme preferences:
+```lua
+local Prefs = {
+  AutoSetStyle = {
+    Default = true,
+    Choices = { "Off", "On" },
+    Values = { false, true }
+  }
+}
+```
+
+**Gameplay.lua** - Gameplay helper functions:
+```lua:Themes/default/Scripts/03 Gameplay.lua
+function GetTapPosition(sType)
+  local bCategory = (sType == 'Standard') and 1 or 2
+  local bPreference = ThemePrefs.Get("NotePosition") and "Normal" or "Lower"
+  local tNotePos = tNotePositions[bPreference]
+  return tNotePos[bCategory]
+end
+```
+
+**Colors.lua** - Color definitions:
+```lua:Themes/default/Scripts/02 Colors.lua
+ScreenColors = {
+  Style = color("#882D47"),
+  PlayMode = color("#882D47"),
+  Music = color("#882D47"),
+  Evaluation = color("#882D47"),
+  Default = color("#882D47"),
+}
+```
+
+## Sounds Directory
+
+Contains audio files for UI feedback and music.
+
+```
+Sounds/
+├── Common start.ogg
+├── Common cancel.ogg
+├── ScreenSelectMusic change.ogg
+├── ScreenGameplay combo splash.ogg
+└── _silent.ogg
+```
+
+### Supported Formats
+
+- **OGG** - Recommended
+- **MP3** - Supported
+- **WAV** - Supported
+- **Lua** - Conditional music (advanced)
+
+## Other Directory
+
+Contains miscellaneous files:
+
+```
+Other/
+├── SongManager include list.txt
+└── SongManager exclude list.txt
+```
+
+## File Redirects
+
+Redirect files (`.redir`) point to another file:
+
+```
+# Fonts/Common Large.redir
+Common Normal
+```
+
+This makes `Common Large` use the same font as `Common Normal`.
+
+## Best Practices
+
+<Steps>
+  <Step title="Use consistent naming">
+    Follow StepMania's naming conventions for automatic file discovery.
+  </Step>
+  
+  <Step title="Organize by screen">
+    Group related BGAnimations and graphics by screen name.
+  </Step>
+  
+  <Step title="Leverage fallbacks">
+    Only override what you need - let the fallback theme handle the rest.
+  </Step>
+  
+  <Step title="Use redirects">
+    Avoid duplicating files by using `.redir` files where appropriate.
+  </Step>
+</Steps>
+
+## Example: Real Theme Structure
+
+From the default theme:
+
+```bash
+Themes/default/
+├── ThemeInfo.ini
+├── metrics.ini (55KB)
+├── BGAnimations/ (32 screens)
+│   ├── ScreenDemonstration overlay.lua
+│   ├── ScreenGameplay decorations/
+│   └── ScreenEvaluation overlay.lua
+├── Fonts/ (100+ fonts)
+├── Graphics/ (500+ files)
+├── Languages/ (6 languages)
+├── Scripts/ (7 scripts)
+└── Sounds/ (100+ audio files)
+```
+
+## Next Steps
+
+- Configure screens with [metrics.ini](/theming/metrics)
+- Create animated content with [BGAnimations](/theming/bganimations)
+- Add dynamic behavior with [Lua scripting](/theming/lua-scripting)

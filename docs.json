@@ -1,122 +1,133 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "StepMania",
+  "theme": "almond",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#b1a334",
+    "light": "#265ba6",
+    "dark": "#50a2ce"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "https://media.brand.dev/0800f473-0e84-46d8-b63f-d81122dfed6d.png",
+  "logo": {
+    "light": "https://media.brand.dev/0800f473-0e84-46d8-b63f-d81122dfed6d.png",
+    "dark": "https://media.brand.dev/de24bfb4-1ba6-4b64-8c73-ed520d36a8e1.png"
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/stepmania/stepmania"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/stepmania/stepmania"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "installation",
+              "quickstart"
             ]
           },
           {
-            "group": "Customization",
+            "group": "User Guide",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "user-guide/game-modes",
+              "user-guide/gameplay-basics",
+              "user-guide/noteskins",
+              "user-guide/profiles-scoring"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Simfiles",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "simfiles/overview",
+              "simfiles/sm-format",
+              "simfiles/ssc-format",
+              "simfiles/supported-formats"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Theming",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "theming/introduction",
+              "theming/theme-structure",
+              "theming/metrics",
+              "theming/bganimations",
+              "theming/lua-scripting"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/command-line",
+              "advanced/preferences",
+              "advanced/game-commands",
+              "advanced/modifiers"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "Developer Guide",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Building",
             "pages": [
-              "api-reference/introduction"
+              "building/overview",
+              "building/windows",
+              "building/macos",
+              "building/linux"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Architecture",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "architecture/overview",
+              "architecture/actors",
+              "architecture/screens",
+              "architecture/timing-system"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "contributing/coding-style",
+              "contributing/golden-rules",
+              "contributing/pull-requests"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Lua API",
+        "groups": [
+          {
+            "group": "Core",
+            "pages": [
+              "lua-api/overview",
+              "lua-api/actors",
+              "lua-api/game-state",
+              "lua-api/song-manager"
+            ]
+          },
+          {
+            "group": "UI Components",
+            "pages": [
+              "lua-api/screens",
+              "lua-api/player-options",
+              "lua-api/themes"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

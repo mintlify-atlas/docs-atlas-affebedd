@@ -1,0 +1,256 @@
+---
+title: Screen Classes
+description: Screen management and screen messages in StepMania's Lua API
+---
+
+## Overview
+
+Screens are the core UI components in StepMania, representing different game states like music selection, gameplay, evaluation, and menus. The `Screen` class provides methods for navigation, message handling, and input management.
+
+## Getting the Current Screen
+
+Access the current screen through the global `SCREENMAN` singleton:
+
+```lua
+local screen = SCREENMAN:GetTopScreen()
+```
+
+## Screen Methods
+
+### Navigation
+
+<ParamField path="GetNextScreenName" type="string">
+  Returns the name of the next screen to transition to.
+  
+  ```lua
+  local nextScreen = screen:GetNextScreenName()
+  ```
+</ParamField>
+
+<ParamField path="SetNextScreenName" type="self" params="name: string">
+  Sets the next screen to transition to. Returns self for chaining.
+  
+  ```lua
+  screen:SetNextScreenName("ScreenSelectMusic")
+  ```
+</ParamField>
+
+<ParamField path="GetPrevScreenName" type="string">
+  Returns the name of the previous screen.
+  
+  ```lua
+  local prevScreen = screen:GetPrevScreenName()
+  ```
+</ParamField>
+
+<ParamField path="SetPrevScreenName" type="self" params="name: string">
+  Sets the previous screen name. Returns self for chaining.
+  
+  ```lua
+  screen:SetPrevScreenName("ScreenTitleMenu")
+  ```
+</ParamField>
+
+### Screen Messages
+
+<ParamField path="PostScreenMessage" type="self" params="message: string, delay: number">
+  Posts a screen message to be handled after the specified delay in seconds.
+  
+  ```lua
+  -- Transition to next screen after 3 seconds
+  screen:PostScreenMessage('SM_GoToNextScreen', 3)
+  
+  -- Start fadeout immediately
+  screen:PostScreenMessage('SM_BeginFadingOut', 0)
+  ```
+</ParamField>
+
+### Input Control
+
+<ParamField path="lockinput" type="self" params="seconds: number">
+  Locks input for the specified number of seconds. Returns self for chaining.
+  
+  ```lua
+  -- Lock input for 2 seconds
+  screen:lockinput(2)
+  ```
+</ParamField>
+
+<ParamField path="AddInputCallback" type="self" params="callback: function">
+  Adds a function to be called when input events occur. The callback receives an input event table.
+  
+  ```lua
+  local function handleInput(event)
+    if event.type == "InputEventType_Release" then return false end
+    if event.GameButton == "Start" then
+      -- Handle start button
+      return true
+    end
+    return false
+  end
+  
+  screen:AddInputCallback(handleInput)
+  ```
+</ParamField>
+
+<ParamField path="RemoveInputCallback" type="self" params="callback: function">
+  Removes a previously added input callback. Pass the same function reference used in AddInputCallback.
+  
+  ```lua
+  screen:RemoveInputCallback(handleInput)
+  ```
+</ParamField>
+
+### Screen Properties
+
+<ParamField path="GetScreenType" type="ScreenType">
+  Returns the screen type (attract, game_menu, gameplay, or system_menu).
+  
+  ```lua
+  local screenType = screen:GetScreenType()
+  ```
+</ParamField>
+
+## Screen Messages Reference
+
+Screen messages are used to trigger actions and transitions. Post them using `PostScreenMessage()`.
+
+### Common Messages
+
+| Message | Description |
+|---------|-------------|
+| `SM_GoToNextScreen` | Transitions to the next screen |
+| `SM_GoToPrevScreen` | Returns to the previous screen |
+| `SM_BeginFadingOut` | Begins screen fadeout transition |
+| `SM_DoneFadingIn` | Triggered after screen fade-in completes |
+| `SM_MenuTimer` | Timer reached zero |
+| `SM_GainFocus` | Screen gained focus |
+| `SM_LoseFocus` | Screen lost focus |
+| `SM_Pause` | Pause gameplay |
+
+### Gameplay Messages
+
+| Message | Description |
+|---------|-------------|
+| `SM_NotesEnded` | All notes have been judged |
+| `SM_BeginFailed` | Player has failed |
+| `SM_LeaveGameplay` | Exit gameplay screen |
+| `SM_PlayGo` | Play the "Go!" sound |
+| `SM_StartHereWeGo` | Start "Here we go!" animation |
+| `SM_StopHereWeGo` | Stop "Here we go!" animation |
+
+### Combo Messages
+
+| Message | Description |
+|---------|-------------|
+| `SM_100Combo` | Player reached 100 combo |
+| `SM_200Combo` | Player reached 200 combo |
+| `SM_300Combo` | Player reached 300 combo |
+| `SM_400Combo` | Player reached 400 combo |
+| `SM_500Combo` | Player reached 500 combo |
+| `SM_600Combo` | Player reached 600 combo |
+| `SM_700Combo` | Player reached 700 combo |
+| `SM_800Combo` | Player reached 800 combo |
+| `SM_900Combo` | Player reached 900 combo |
+| `SM_1000Combo` | Player reached 1000 combo |
+| `SM_ComboStopped` | Combo was broken |
+| `SM_ComboContinuing` | Combo continues |
+
+### Music Wheel Messages
+
+| Message | Description |
+|---------|-------------|
+| `SM_SongChanged` | Selected song changed |
+| `SM_SortOrderChanging` | Sort order is changing |
+| `SM_SortOrderChanged` | Sort order changed |
+
+### Edit Mode Messages
+
+| Message | Description |
+|---------|-------------|
+| `SM_DoSaveAndExit` | Save and exit editor |
+| `SM_DoExit` | Exit without saving |
+| `SM_SaveSuccessful` | Save completed successfully |
+| `SM_SaveFailed` | Save failed |
+| `SM_BackFromMainMenu` | Returned from main menu |
+
+## Examples
+
+### Timed Screen Transition
+
+```lua
+-- From ScreenCredits overlay.lua
+local creditScroller = Def.ActorScroller {
+  SecondsPerItem = 0.5,
+  NumItemsToDraw = 40,
+}
+
+creditScroller.BeginCommand = function(self)
+  local screen = SCREENMAN:GetTopScreen()
+  local totalTime = creditScroller.SecondsPerItem * (#creditScroller + 4) + 10
+  screen:PostScreenMessage('SM_MenuTimer', totalTime)
+end
+```
+
+### Custom Input Handler
+
+```lua
+local function handleInput(event)
+  local pn = event.PlayerNumber
+  if not pn then return false end
+  if event.type == "InputEventType_Release" then return false end
+  
+  local button = event.GameButton
+  if button == "Start" then
+    SCREENMAN:GetTopScreen():StartTransitioningScreen("SM_GoToNextScreen")
+    SOUND:PlayOnce(THEME:GetPathS("Common", "Start"))
+    return true
+  elseif button == "Back" then
+    SCREENMAN:GetTopScreen():StartTransitioningScreen("SM_GoToPrevScreen")
+    return true
+  end
+  
+  return false
+end
+
+return Def.Actor {
+  OnCommand = function(self)
+    SCREENMAN:GetTopScreen():AddInputCallback(handleInput)
+  end
+}
+```
+
+### Screen Navigation
+
+```lua
+local screen = SCREENMAN:GetTopScreen()
+
+-- Check current navigation
+local nextScreen = screen:GetNextScreenName()
+local prevScreen = screen:GetPrevScreenName()
+
+-- Override next screen
+if someCondition then
+  screen:SetNextScreenName("ScreenCustom")
+else
+  screen:SetNextScreenName("ScreenSelectMusic")
+end
+
+-- Trigger transition
+screen:PostScreenMessage('SM_GoToNextScreen', 0)
+```
+
+## Screen Types
+
+The `ScreenType` enum defines different categories of screens:
+
+- `attract` - Attract/demo mode screens
+- `game_menu` - Menu screens for options and selection
+- `gameplay` - Active gameplay screens
+- `system_menu` - System/operator menu screens
+
+## See Also
+
+- [Actor Fundamentals](/lua-api/actors) - Screen inherits from ActorFrame
+- [SCREENMAN Singleton](/lua-api/game-state#screenman) - Screen manager functions
+- [Input Handling](/lua-api/screens) - Detailed input event information

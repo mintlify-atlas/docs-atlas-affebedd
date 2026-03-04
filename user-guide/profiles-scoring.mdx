@@ -1,0 +1,764 @@
+---
+title: Profiles & Scoring
+description: Understanding StepMania's profile system, score tracking, and statistics
+icon: user
+---
+
+StepMania's profile system tracks your progress, statistics, and high scores across sessions. Understanding how profiles work helps you monitor improvement and preserve your achievements.
+
+## Profile System Overview
+
+Profiles store player data persistently between play sessions, including:
+
+<CardGroup cols={2}>
+  <Card title="Performance Data" icon="chart-line">
+    - High scores per song
+    - Judgment statistics
+    - Full combos achieved
+    - Course completions
+  </Card>
+  
+  <Card title="Play Statistics" icon="gamepad">
+    - Total songs played
+    - Songs by difficulty/mode
+    - Total gameplay time
+    - Stage progression
+  </Card>
+  
+  <Card title="Personal Info" icon="id-card">
+    - Display name
+    - Character selection
+    - Weight/age (for calorie tracking)
+    - Last high score name
+  </Card>
+  
+  <Card title="Preferences" icon="sliders">
+    - Default modifiers
+    - Sort preferences
+    - Last played song/course
+    - Custom settings
+  </Card>
+</CardGroup>
+
+## Profile Types
+
+From `~/workspace/source/src/Profile.h:66-74`:
+
+```cpp
+enum ProfileType
+{
+    ProfileType_Guest,   // Guest profiles (top of list)
+    ProfileType_Normal,  // Regular player profiles
+    ProfileType_Test,    // Test profiles (bottom of list)
+    NUM_ProfileType,
+    ProfileType_Invalid
+};
+```
+
+<AccordionGroup>
+  <Accordion title="Normal Profiles">
+    **Standard player profiles** for regular use:
+    
+    - Stored in `Save/LocalProfiles/[ProfileName]/`
+    - Full feature set
+    - Persistent across sessions
+    - Can be backed up and transferred
+    - Support memory card storage (arcade mode)
+  </Accordion>
+  
+  <Accordion title="Guest Profiles">
+    **Temporary profiles** for one-time players:
+    
+    - Appear at top of profile list
+    - May be deleted automatically
+    - Limited feature set
+    - Useful for arcade environments
+  </Accordion>
+  
+  <Accordion title="Test Profiles">
+    **Development and testing profiles**:
+    
+    - Appear at bottom of profile list
+    - Used for debugging
+    - Can be reset frequently
+    - Development purposes
+  </Accordion>
+</AccordionGroup>
+
+## Profile Storage
+
+### Profile Directory Structure
+
+```
+Save/LocalProfiles/[ProfileName]/
+├── Stats.xml                    # Main statistics file
+├── Editable.ini                 # User-editable settings
+├── DontShare.sig               # Private signature
+├── Stats.xml.sig               # Stats signature
+├── PublicKey.txt               # Public key for verification
+├── Screenshots/                # Screenshot storage
+├── EditSteps/                  # Custom step edits
+└── EditCourses/                # Custom course edits
+```
+
+<Note>
+From `Profile.h`, the profile system uses multiple files:
+- **Stats.xml**: Main data (can be shared)
+- **Editable.ini**: User preferences (easy to edit)
+- **DontShare.sig**: Private authentication (never share)
+</Note>
+
+### Profile Files
+
+<Accordion title="Stats.xml">
+**Main profile statistics file**:
+
+```cpp
+// From Profile.h:24
+extern const RString STATS_XML;
+```
+
+Contains:
+- High scores for songs and courses
+- Play statistics
+- Judgment counts
+- Unlocks and achievements
+- Screenshot metadata
+
+**Can be shared** with signature for verification.
+</Accordion>
+
+<Accordion title="Editable.ini">
+**User-configurable profile settings**:
+
+```cpp
+// From Profile.h:33
+extern const RString EDITABLE_INI;
+```
+
+Contains:
+- Display name
+- Character ID
+- Weight and age (for calories)
+- Default modifiers
+- Sort order preferences
+
+**INI format** for easy manual editing in text editors.
+</Accordion>
+
+<Accordion title="Signature Files">
+**Authentication and verification**:
+
+```cpp
+// From Profile.h:45
+extern const RString DONT_SHARE_SIG;  // Private signature
+// Stats.xml.sig - Public signature
+// PublicKey.txt - Public verification key
+```
+
+Signatures prevent:
+- Score tampering
+- Profile copying
+- Unauthorized modifications
+
+**Never share** the DontShare.sig file!
+</Accordion>
+
+## Profile Statistics
+
+### Play Counts
+
+From `~/workspace/source/src/Profile.h:122-129`:
+
+```cpp
+int m_iNumSongsPlayedByPlayMode[NUM_PlayMode];
+int m_iNumSongsPlayedByDifficulty[NUM_Difficulty];
+int m_iNumSongsPlayedByMeter[MAX_METER+1];
+int m_iNumStagesPassedByPlayMode[NUM_PlayMode];
+int m_iNumStagesPassedByGrade[NUM_Grade];
+```
+
+<CardGroup cols={2}>
+  <Card title="By Play Mode" icon="gamepad">
+    Songs played in each mode:
+    - Regular
+    - Nonstop
+    - Oni
+    - Endless
+    - Battle
+    - Rave
+  </Card>
+  
+  <Card title="By Difficulty" icon="signal">
+    Songs played at each level:
+    - Beginner
+    - Easy
+    - Medium
+    - Hard
+    - Challenge
+    - Edit
+  </Card>
+  
+  <Card title="By Meter" icon="gauge">
+    Songs played at each difficulty meter (1-20).
+  </Card>
+  
+  <Card title="By Grade" icon="trophy">
+    Stages passed with each grade (AAAA, AAA, AA, etc.).
+  </Card>
+</CardGroup>
+
+### Note Statistics
+
+Detailed note type tracking:
+
+```cpp
+// From Profile.h:108-110
+int m_iTotalTapsAndHolds;
+int m_iTotalJumps;
+int m_iTotalHolds;
+int m_iTotalRolls;
+int m_iTotalMines;
+int m_iTotalHands;
+int m_iTotalLifts;
+```
+
+<Accordion title="Note Type Definitions">
+- **Taps**: Standard single notes
+- **Jumps**: Two simultaneous notes
+- **Hands**: Three simultaneous notes
+- **Holds**: Long notes held down
+- **Rolls**: Long notes requiring repeated tapping
+- **Mines**: Notes to avoid
+- **Lifts**: Notes requiring release
+</Accordion>
+
+### Session Statistics
+
+```cpp
+// From Profile.h:103-105
+int m_iTotalSessions;
+int m_iTotalSessionSeconds;
+int m_iTotalGameplaySeconds;
+```
+
+- **Total Sessions**: Number of times profile was loaded
+- **Session Seconds**: Total time with profile loaded
+- **Gameplay Seconds**: Actual time playing songs
+
+### Achievement Tracking
+
+```cpp
+// From Profile.h:106-108
+int m_iTotalDancePoints;
+int m_iNumExtraStagesPassed;
+int m_iNumExtraStagesFailed;
+int m_iNumToasties;  // Perfect timing achievements
+```
+
+<Note>
+**Toasties** are special achievements awarded for exceptional timing. The exact criteria varies by theme.
+</Note>
+
+## High Score System
+
+### HighScore Structure
+
+From `~/workspace/source/src/HighScore.h:14-63`:
+
+```cpp
+struct HighScore
+{
+    RString GetName() const;
+    Grade GetGrade() const;
+    unsigned int GetScore() const;
+    float GetPercentDP() const;
+    float GetSurviveSeconds() const;
+    unsigned int GetMaxCombo() const;
+    StageAward GetStageAward() const;
+    PeakComboAward GetPeakComboAward() const;
+    RString GetModifiers() const;
+    DateTime GetDateTime() const;
+    int GetTapNoteScore(TapNoteScore tns) const;
+    int GetHoldNoteScore(HoldNoteScore tns) const;
+    const RadarValues &GetRadarValues() const;
+    float GetLifeRemainingSeconds() const;
+    bool GetDisqualified() const;
+};
+```
+
+<AccordionGroup>
+  <Accordion title="Basic Score Data">
+    **Essential information**:
+    
+    - **Name**: Player who achieved the score
+    - **Score**: Total points earned
+    - **Grade**: Letter grade (AAAA to E)
+    - **Percent DP**: Dance Points percentage
+    - **Max Combo**: Longest combo in the play
+    - **Date/Time**: When score was achieved
+  </Accordion>
+  
+  <Accordion title="Judgment Counts">
+    **Detailed hit statistics**:
+    
+    ```cpp
+    int GetTapNoteScore(TapNoteScore tns) const;
+    ```
+    
+    Stores count for each judgment:
+    - W1 (Flawless)
+    - W2 (Perfect)
+    - W3 (Great)
+    - W4 (Good)
+    - W5 (Boo)
+    - Miss
+    
+    ```cpp
+    int GetHoldNoteScore(HoldNoteScore tns) const;
+    ```
+    
+    Stores hold statistics:
+    - Held (completed)
+    - LetGo (dropped)
+    - Missed (never started)
+  </Accordion>
+  
+  <Accordion title="Modifiers & Settings">
+    **Configuration used**:
+    
+    - Speed modifiers (e.g., "C450", "1.5x")
+    - Visual modifiers (Hidden, Sudden, etc.)
+    - Turn modifiers (Mirror, Shuffle, etc.)
+    - Other gameplay modifiers
+    
+    Modifiers are stored as a string for historical reference.
+  </Accordion>
+  
+  <Accordion title="Survival Data">
+    **Mode-specific information**:
+    
+    - **Survive Seconds**: Time remaining in Oni/Survival
+    - **Life Remaining**: Final life bar percentage
+    - **Stage Award**: Special achievements
+    - **Peak Combo Award**: Combo milestones
+  </Accordion>
+  
+  <Accordion title="Verification Data">
+    **Authentication fields**:
+    
+    - **Player GUID**: Unique player identifier
+    - **Machine GUID**: Machine that generated score
+    - **Product ID**: StepMania version/build
+    - **Disqualified**: Whether score used disqualifying mods
+    
+    Used to verify score authenticity.
+  </Accordion>
+</AccordionGroup>
+
+### HighScoreList
+
+From `~/workspace/source/src/HighScore.h:110-153`:
+
+```cpp
+struct HighScoreList
+{
+    vector<HighScore> vHighScores;  // List of scores
+    Grade HighGrade;                // Best grade achieved
+    int iNumTimesPlayed;            // Play count
+    DateTime dtLastPlayed;          // Last play date
+};
+```
+
+Each song/difficulty combination maintains:
+
+<Steps>
+  <Step title="Score List">
+    Vector of high scores, typically storing top 5-10 scores per song.
+  </Step>
+  
+  <Step title="Best Grade">
+    The highest grade ever achieved on this song/difficulty.
+  </Step>
+  
+  <Step title="Play Statistics">
+    Number of times played and last play date for that chart.
+  </Step>
+  
+  <Step title="Automatic Management">
+    Scores are automatically sorted and managed by the engine.
+  </Step>
+</Steps>
+
+<Note>
+High score lists are clamped to a maximum size. By default, StepMania stores the top 5 scores per song locally, and more on the machine profile.
+</Note>
+
+## Score Calculation
+
+### ScoreKeeper System
+
+From `~/workspace/source/src/ScoreKeeper.h:15-21`:
+
+```cpp
+/**
+ * @brief Abstract class to handle scorekeeping, stat-taking, etc.
+ * 
+ * Stat handling differs between games; for example, some games 
+ * count double taps as a single note in scoring and some count 
+ * per-tap. Results are injected directly into the PlayerStageStats.
+ */
+class ScoreKeeper
+```
+
+<CardGroup cols={2}>
+  <Card title="ScoreKeeperNormal" icon="calculator">
+    Default scoring system:
+    - Used in Regular/Nonstop/Oni/Endless modes
+    - Point-based scoring
+    - Judgment weights
+    - Combo multipliers
+  </Card>
+  
+  <Card title="ScoreKeeperRave" icon="bolt">
+    Battle/Rave mode scoring:
+    - Attack-based scoring
+    - Opponent interaction
+    - Special modifiers
+    - See `ScoreKeeperRave.h`
+  </Card>
+</CardGroup>
+
+### Score Components
+
+Scores are calculated based on:
+
+<AccordionGroup>
+  <Accordion title="Tap Note Points">
+    Each tap note judgment awards points:
+    
+    **Typical point values** (theme-dependent):
+    - **W1 (Flawless)**: 100% of max points
+    - **W2 (Perfect)**: 90-100% of max points
+    - **W3 (Great)**: 70-80% of max points
+    - **W4 (Good)**: 40-60% of max points
+    - **W5 (Boo)**: 10-20% of max points
+    - **Miss**: 0 points
+    
+    Points per note may increase as the song progresses.
+  </Accordion>
+  
+  <Accordion title="Hold Note Points">
+    Hold notes award points based on:
+    
+    - **Initial step**: Points for starting the hold
+    - **Checkpoints**: Points for each checkpoint held
+    - **Completion**: Bonus for completing the hold
+    - **Duration**: Longer holds = more points
+    
+    Dropped holds receive partial credit.
+  </Accordion>
+  
+  <Accordion title="Combo Bonuses">
+    Some scoring systems include combo multipliers:
+    
+    - Combo increases score per note
+    - Higher combos = higher multipliers
+    - Breaking combo resets multiplier
+    - Full combo achievements tracked separately
+  </Accordion>
+  
+  <Accordion title="Percentage Score (DP)">
+    Dance Points percentage:
+    
+    ```
+    Percent DP = (Points Earned / Maximum Possible Points) × 100
+    ```
+    
+    - Independent of point-based score
+    - Used for grade calculation
+    - More consistent across songs
+    - Preferred for comparing performance
+  </Accordion>
+</AccordionGroup>
+
+## Grade Calculation
+
+Grades are awarded based on percentage:
+
+```cpp
+// From Grade.h:12-36
+enum Grade 
+{
+    Grade_Tier01,  // Usually AAAA (99.5%+)
+    Grade_Tier02,  // Usually AAA  (93-99%)
+    Grade_Tier03,  // Usually AA   (80-93%)
+    Grade_Tier04,  // Usually A    (65-80%)
+    Grade_Tier05,  // Usually B    (55-65%)
+    Grade_Tier06,  // Usually C    (45-55%)
+    Grade_Tier07,  // Usually D    (25-45%)
+    // ... up to Tier20 (configurable)
+    Grade_Failed,  // E (life bar depleted)
+};
+```
+
+<Accordion title="Grade Thresholds">
+**Default grade ranges** (theme-configurable):
+
+| Grade | Percentage Range | Description |
+|-------|-----------------|-------------|
+| AAAA (Tier 01) | 99.5% - 100% | Near-perfect or perfect |
+| AAA (Tier 02) | 93% - 99.5% | Excellent |
+| AA (Tier 03) | 80% - 93% | Very good |
+| A (Tier 04) | 65% - 80% | Good |
+| B (Tier 05) | 55% - 65% | Decent |
+| C (Tier 06) | 45% - 55% | Passing |
+| D (Tier 07) | 25% - 45% | Barely passing |
+| E (Failed) | 0% - 25% or depleted life | Failed |
+
+<Note>
+Themes can define up to 20 grade tiers. Check your theme's metrics for exact thresholds.
+</Note>
+</Accordion>
+
+## Profile Management
+
+### Creating Profiles
+
+<Steps>
+  <Step title="Profile Menu">
+    Access the profile menu from the main screen (typically under Options or Player Settings).
+  </Step>
+  
+  <Step title="Create New Profile">
+    Select "Create New Profile" and enter a display name.
+  </Step>
+  
+  <Step title="Configure Settings">
+    Set optional information:
+    - Weight (for calorie tracking)
+    - Birth year (for age)
+    - Gender (for calorie calculations)
+    - Character selection
+  </Step>
+  
+  <Step title="Start Playing">
+    Your profile is now active and will track all your plays.
+  </Step>
+</Steps>
+
+### Profile Slots
+
+```cpp
+// From GameConstantsAndTypes.h:339-347
+enum ProfileSlot
+{
+    ProfileSlot_Player1,  // Player 1's profile
+    ProfileSlot_Player2,  // Player 2's profile
+    ProfileSlot_Machine,  // Machine/arcade profile
+    NUM_ProfileSlot,
+};
+```
+
+<CardGroup cols={2}>
+  <Card title="Player Profiles" icon="user">
+    Individual player profiles:
+    - One per player in versus mode
+    - Stores personal statistics
+    - Portable via memory card
+  </Card>
+  
+  <Card title="Machine Profile" icon="desktop">
+    System-wide profile:
+    - Tracks all plays on the machine
+    - Popular songs/courses
+    - Global high scores
+    - Arcade mode statistics
+  </Card>
+</CardGroup>
+
+### Merging Scores
+
+Profiles can merge scores from other sources:
+
+```cpp
+// From HighScore.h:138
+void MergeFromOtherHSL(HighScoreList& other, bool is_machine);
+```
+
+Useful for:
+- Combining memory card data
+- Restoring backups
+- Consolidating profiles
+- Synchronizing across machines
+
+<Warning>
+When merging profiles, signatures may become invalid. Back up your profile before merging!
+</Warning>
+
+## Calorie Tracking
+
+Profiles can track calories burned:
+
+```cpp
+// From Profile.h:105-106
+float m_fTotalCaloriesBurned;
+GoalType m_GoalType;  // Calories, Time, or None
+int m_iGoalCalories;
+int m_iGoalSeconds;
+```
+
+<Accordion title="Calorie Calculation">
+**Factors in calorie calculation**:
+
+- Player weight
+- Player age  
+- Gender
+- Song difficulty
+- Note density
+- Gameplay duration
+- Activity level
+
+The calculation uses standard exercise metabolic equations adjusted for rhythm game play.
+</Accordion>
+
+<Accordion title="Goal Setting">
+**Workout goals**:
+
+```cpp
+enum GoalType
+{
+    GoalType_Calories,  // Calorie target
+    GoalType_Time,      // Time target
+    GoalType_None,      // No goal
+};
+```
+
+Set goals to:
+- Track daily calorie targets
+- Monitor exercise time
+- Create workout routines
+- Use with Endless/Nonstop modes
+</Accordion>
+
+## Machine Profile vs. Player Profile
+
+<CardGroup cols={2}>
+  <Card title="Player Profile" icon="user">
+    **Personal statistics**:
+    
+    - Stored in `LocalProfiles/`
+    - Tracks individual progress
+    - Portable to other machines
+    - Memory card support
+    - Personal high scores
+    - Custom modifiers
+  </Card>
+  
+  <Card title="Machine Profile" icon="server">
+    **System statistics**:
+    
+    - Stored in `MachineProfile/`
+    - Tracks all plays
+    - Popular songs list
+    - Global high scores
+    - Arcade mode data
+    - Non-portable
+  </Card>
+</CardGroup>
+
+## Profile Security
+
+### Signature System
+
+Profiles use cryptographic signatures:
+
+<Steps>
+  <Step title="Private Key Generation">
+    When created, each profile generates a private key stored in `DontShare.sig`.
+  </Step>
+  
+  <Step title="Data Signing">
+    When Stats.xml is saved, it's signed with the private key, creating `Stats.xml.sig`.
+  </Step>
+  
+  <Step title="Public Key Export">
+    A public key is exported to `PublicKey.txt` for verification.
+  </Step>
+  
+  <Step title="Verification">
+    When loading, StepMania verifies the signature matches the data.
+  </Step>
+</Steps>
+
+<Warning>
+**Never share your DontShare.sig file!** This allows others to generate valid signatures for modified scores.
+</Warning>
+
+### Disqualification
+
+Certain modifiers disqualify scores:
+
+```cpp
+// From HighScore.h:62
+bool GetDisqualified() const;
+```
+
+Disqualifying modifiers typically include:
+- Assisted claps/hits
+- Auto-play modes
+- Unlimited life
+- Extreme visual simplifications
+- Practice modes
+
+<Note>
+Disqualified scores are still saved but marked as non-competitive.
+</Note>
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="For Players" icon="user">
+    - Create a profile to track progress
+    - Back up your profile regularly
+    - Never share DontShare.sig
+    - Set goals for motivation
+    - Review statistics to identify weaknesses
+  </Card>
+  
+  <Card title="For Arcade Operators" icon="building">
+    - Use machine profile for global stats
+    - Enable memory card support
+    - Regular profile backups
+    - Monitor popular songs
+    - Consider guest profile limits
+  </Card>
+  
+  <Card title="For Developers" icon="code">
+    - Respect profile signatures
+    - Use proper API for score submission
+    - Handle merge conflicts gracefully
+    - Test with various profile states
+    - Document custom profile fields
+  </Card>
+  
+  <Card title="For Tournament Organizers" icon="trophy">
+    - Create fresh profiles for events
+    - Verify signature validity
+    - Check for disqualified scores
+    - Export and archive results
+    - Use machine profile for brackets
+  </Card>
+</CardGroup>
+
+## Related Files
+
+- **Profile System**: `~/workspace/source/src/Profile.h`
+- **High Scores**: `~/workspace/source/src/HighScore.h`
+- **Score Keeping**: `~/workspace/source/src/ScoreKeeper.h`
+- **Grade System**: `~/workspace/source/src/Grade.h`
+- **Game Constants**: `~/workspace/source/src/GameConstantsAndTypes.h`
+
+<Note>
+Profile structure and scoring systems are highly theme-dependent. Check your theme's metrics and Lua code for specific implementations.
+</Note>

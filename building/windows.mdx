@@ -1,0 +1,240 @@
+---
+title: Building on Windows
+description: Step-by-step guide to building StepMania on Windows with Visual Studio
+---
+
+This guide covers building StepMania on Windows using Visual Studio and CMake.
+
+## Prerequisites
+
+### Required Software
+
+<Steps>
+  <Step title="Install Visual Studio">
+    Download and install Visual Studio 2015 or newer. Visual Studio Community Edition is sufficient.
+    
+    Ensure you install the C++ development tools during setup.
+  </Step>
+  
+  <Step title="Install CMake">
+    Download CMake from the [official website](http://www.cmake.org/download/) or use Chocolatey:
+    ```bash
+    choco install cmake
+    ```
+    
+    The GUI version is recommended for Windows users.
+  </Step>
+  
+  <Step title="Install Microsoft Visual C++ Redistributable">
+    Download and install the [Microsoft Visual C++ x86 Redistributable for Visual Studio 2015](http://www.microsoft.com/en-us/download/details.aspx?id=48145).
+    
+    For 64-bit systems, also install the x64 redistributable.
+  </Step>
+</Steps>
+
+<Warning>
+Windows 7 is the minimum supported version for running StepMania.
+</Warning>
+
+## Build Configuration
+
+### Using CMake GUI
+
+<Steps>
+  <Step title="Set Source and Build Directories">
+    1. Open CMake GUI
+    2. Set "Where is the source code" to the StepMania root directory (the parent of the `Build` folder)
+    3. Set "Where to build the binaries" to the `Build` directory
+    
+    <Note>
+    The source directory should contain `CMakeLists.txt`, not the `Build` subdirectory.
+    </Note>
+  </Step>
+  
+  <Step title="Configure the Project">
+    1. Click **Configure**
+    2. Select your Visual Studio version as the generator
+    3. Choose the platform (Win32 or x64)
+    4. Wait for configuration to complete
+    
+    If you see red entries in the CMake GUI, review them and configure again.
+  </Step>
+  
+  <Step title="Windows XP Support (Optional)">
+    If targeting Windows XP, select the appropriate platform toolset:
+    - Visual Studio 2015: Use `-T "v140_xp"`
+    - Visual Studio 2013: Use `-T "v120_xp"`
+    
+    For CMake command line:
+    ```bash
+    cmake -G "Visual Studio 14 2015" -T "v140_xp" ..
+    ```
+  </Step>
+  
+  <Step title="Generate Build Files">
+    Click **Generate** to create the Visual Studio solution files.
+    
+    Keep clicking Configure and Generate until no entries are red.
+  </Step>
+</Steps>
+
+### Using CMake Command Line
+
+Navigate to the `Build` directory and run:
+
+<CodeGroup>
+```bash Visual Studio 2019 (64-bit)
+cmake -G "Visual Studio 16 2019" -A x64 .. && cmake ..
+```
+
+```bash Visual Studio 2017 (64-bit)
+cmake -G "Visual Studio 15 2017" -A x64 .. && cmake ..
+```
+
+```bash Visual Studio 2015 (64-bit)
+cmake -G "Visual Studio 14 2015" -A x64 .. && cmake ..
+```
+
+```bash Visual Studio 2015 (32-bit)
+cmake -G "Visual Studio 14 2015" .. && cmake ..
+```
+</CodeGroup>
+
+<Info>
+The command is run twice (`&& cmake ..`) to ensure all variables are set up appropriately.
+</Info>
+
+## Building the Project
+
+### Using Visual Studio
+
+<Steps>
+  <Step title="Open the Solution">
+    Open `StepMania.sln` from the `Build` directory in Visual Studio.
+  </Step>
+  
+  <Step title="Select Build Configuration">
+    Choose your desired build configuration from the dropdown:
+    - **Debug**: For development with debugging symbols
+    - **Release**: Optimized build for distribution
+    - **RelWithDebInfo**: Release with debug symbols
+    - **MinSizeRel**: Minimum size release
+  </Step>
+  
+  <Step title="Build the Solution">
+    - Press **F7** or select **Build > Build Solution**
+    - The executable will be placed in the `Program` directory
+  </Step>
+</Steps>
+
+### Build Output
+
+After a successful build, you'll find:
+
+- `Program/StepMania.exe` (Release build)
+- `Program/StepMania-debug.exe` (Debug build)
+- Required DLL files in the `Program` directory:
+  - `avcodec-55.dll`
+  - `avformat-55.dll`
+  - `avutil-52.dll`
+  - `swscale-2.dll`
+
+## Build Options
+
+### MSVC-Specific Options
+
+Set these in CMake before generating:
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `WITH_STATIC_LINKING` | ON | Use static linking instead of dynamic |
+| `WITH_TEXTURE_GENERATOR` | OFF | Build Texture Font Generator (requires MFC) |
+| `WITH_IRC_POST_HOOK` | OFF | Report build results via IRC (build servers only) |
+| `WITH_MINIMAID` | OFF | Enable Minimaid lights support |
+
+### Precompiled Headers
+
+The MSVC build uses precompiled headers for faster compilation:
+
+- Header file: `global.h`
+- Most source files use `/Yuglobal.h` (use precompiled header)
+- The global.cpp file uses `/Ycglobal.h` (create precompiled header)
+
+From `src/CMakeLists.txt:84`:
+```cmake
+set_source_files_properties("${sm_src_raw}.cpp"
+  PROPERTIES COMPILE_FLAGS "/Ycglobal.h")
+```
+
+## Clean Build
+
+If you need to perform a clean build:
+
+<Steps>
+  <Step title="In Visual Studio">
+    Select **Build > Clean Solution**
+  </Step>
+  
+  <Step title="Clean CMake Cache">
+    If CMake configuration is problematic:
+    1. Close Visual Studio
+    2. Delete these files/folders from the `Build` directory:
+       - `CMakeCache.txt`
+       - `CMakeScripts/`
+       - `CMakeFiles/`
+       - `cmake_install.txt`
+    3. Re-run CMake configuration
+  </Step>
+</Steps>
+
+## Installation
+
+### Default Install Location
+
+The default Windows installation directory is:
+```
+C:\Program Files (x86)\Stepmania 5
+```
+
+To change this, set `CMAKE_INSTALL_PREFIX` during configuration:
+```bash
+cmake -DCMAKE_INSTALL_PREFIX="C:/Games/StepMania" ..
+```
+
+### Install Command
+
+After building, install StepMania by building the INSTALL target in Visual Studio or running:
+```bash
+cmake --build . --target INSTALL --config Release
+```
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="CMake cannot find Visual Studio">
+    Ensure you have the C++ development tools installed. Re-run the Visual Studio installer and verify C++ support is enabled.
+  </Accordion>
+  
+  <Accordion title="FFmpeg libraries not found">
+    StepMania includes pre-built FFmpeg libraries in `extern/ffmpeg/`. Ensure this directory exists and contains the correct architecture (x86 or x64).
+  </Accordion>
+  
+  <Accordion title="LNK2001: unresolved external symbol errors">
+    This often indicates missing libraries. Verify all external dependencies are properly configured in the `extern` directory.
+  </Accordion>
+  
+  <Accordion title="Build succeeds but executable won't run">
+    Ensure the Microsoft Visual C++ Redistributable is installed. Also verify all DLL files are present in the `Program` directory.
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Build Options" icon="gear" href="/building/overview#build-configuration">
+    Configure build options
+  </Card>
+  <Card title="Contributing" icon="code" href="/contributing/coding-style">
+    Learn about coding standards and contributing
+  </Card>
+</CardGroup>

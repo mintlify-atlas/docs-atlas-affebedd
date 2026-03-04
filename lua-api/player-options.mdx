@@ -1,0 +1,476 @@
+---
+title: PlayerOptions
+description: Player modifiers and visual effects in StepMania's Lua API
+---
+
+## Overview
+
+The `PlayerOptions` class controls per-player gameplay modifiers including scroll speed, visual effects, appearance changes, and note transformations. These options are not saved between sessions unless explicitly managed by the theme.
+
+## Getting PlayerOptions
+
+```lua
+-- Get player options for a specific player
+local pOptions = GAMESTATE:GetPlayerState(PLAYER_1):GetPlayerOptions('ModsLevel_Preferred')
+
+-- Or during gameplay
+local pOptions = GAMESTATE:GetPlayerState(PLAYER_1):GetCurrentPlayerOptions()
+```
+
+## Scroll Speed
+
+### Speed Modifiers
+
+<ParamField path="ScrollSpeed" type="number">
+  Sets the scroll speed multiplier (xMod). Default is 1.0.
+  
+  ```lua
+  pOptions:ScrollSpeed(2.5)  -- 2.5x speed
+  ```
+</ParamField>
+
+<ParamField path="ScrollBPM" type="number">
+  Sets constant BPM scroll speed (CMod). Overrides xMod when TimeSpacing is enabled.
+  
+  ```lua
+  pOptions:TimeSpacing(1)     -- Enable CMod
+  pOptions:ScrollBPM(200)     -- C200
+  ```
+</ParamField>
+
+<ParamField path="TimeSpacing" type="number">
+  Enables constant BPM spacing (CMod) when set to 1. Set to 0 for xMod.
+  
+  ```lua
+  pOptions:TimeSpacing(1)  -- Enable CMod
+  pOptions:TimeSpacing(0)  -- Use xMod
+  ```
+</ParamField>
+
+<ParamField path="MaxScrollBPM" type="number">
+  Sets the maximum scroll BPM (MMod).
+  
+  ```lua
+  pOptions:MaxScrollBPM(600)  -- M600
+  ```
+</ParamField>
+
+## Acceleration Effects
+
+<ParamField path="Boost" type="number">
+  Arrows start slow and accelerate toward the targets.
+  
+  ```lua
+  pOptions:Boost(1)  -- Full boost effect
+  ```
+</ParamField>
+
+<ParamField path="Brake" type="number">
+  Arrows start fast and decelerate as they approach.
+  
+  ```lua
+  pOptions:Brake(1)  -- Full brake effect
+  ```
+</ParamField>
+
+<ParamField path="Wave" type="number">
+  Creates a wave pattern in note acceleration.
+  
+  ```lua
+  pOptions:Wave(1)
+  pOptions:WavePeriod(2)  -- Control wave frequency
+  ```
+</ParamField>
+
+<ParamField path="Boomerang" type="number">
+  Arrows start above targets, go down, then come back up.
+  
+  ```lua
+  pOptions:Boomerang(1)
+  ```
+</ParamField>
+
+## Visual Effects
+
+### Perspective Mods
+
+<ParamField path="Drunk" type="number">
+  Adds sine wave distortion to note positions.
+  
+  ```lua
+  pOptions:Drunk(1)
+  pOptions:DrunkSpeed(2)    -- How fast the wave moves
+  pOptions:DrunkPeriod(1)   -- Wave frequency
+  pOptions:DrunkOffset(0.5) -- Wave phase offset
+  ```
+</ParamField>
+
+<ParamField path="Dizzy" type="number">
+  Rotates the playfield.
+  
+  ```lua
+  pOptions:Dizzy(1)
+  ```
+</ParamField>
+
+<ParamField path="Tornado" type="number">
+  Twists notes in a tornado pattern.
+  
+  ```lua
+  pOptions:Tornado(1)
+  pOptions:TornadoPeriod(1)
+  pOptions:TornadoOffset(0)
+  ```
+</ParamField>
+
+<ParamField path="Tipsy" type="number">
+  Adds horizontal wave motion to columns.
+  
+  ```lua
+  pOptions:Tipsy(1)
+  pOptions:TipsySpeed(1)
+  pOptions:TipsyOffset(0)
+  ```
+</ParamField>
+
+<ParamField path="Bumpy" type="number">
+  Creates vertical wave patterns.
+  
+  ```lua
+  pOptions:Bumpy(1)
+  pOptions:BumpyOffset(0)
+  pOptions:BumpyPeriod(1)
+  ```
+</ParamField>
+
+<ParamField path="Beat" type="number">
+  Notes pulse to the beat.
+  
+  ```lua
+  pOptions:Beat(1)
+  pOptions:BeatOffset(0)
+  pOptions:BeatPeriod(1)
+  pOptions:BeatMult(1)
+  ```
+</ParamField>
+
+### Size and Scale
+
+<ParamField path="Mini" type="number">
+  Shrinks note size. 1 = 50% size, higher values shrink more.
+  
+  ```lua
+  pOptions:Mini(1)  -- 50% size
+  ```
+</ParamField>
+
+<ParamField path="Tiny" type="number">
+  Similar to Mini but with different scaling.
+  
+  ```lua
+  pOptions:Tiny(1)
+  ```
+</ParamField>
+
+<ParamField path="Flip" type="number">
+  Flips the playfield vertically.
+  
+  ```lua
+  pOptions:Flip(1)
+  ```
+</ParamField>
+
+<ParamField path="Invert" type="number">
+  Inverts note positions.
+  
+  ```lua
+  pOptions:Invert(1)
+  ```
+</ParamField>
+
+## Appearance Modifiers
+
+<ParamField path="Hidden" type="number">
+  Notes disappear partway up the screen.
+  
+  ```lua
+  pOptions:Hidden(1)
+  pOptions:HiddenOffset(0.5)  -- Adjust where notes disappear
+  ```
+</ParamField>
+
+<ParamField path="Sudden" type="number">
+  Notes appear partway up the screen.
+  
+  ```lua
+  pOptions:Sudden(1)
+  pOptions:SuddenOffset(0.5)  -- Adjust where notes appear
+  ```
+</ParamField>
+
+<ParamField path="Stealth" type="number">
+  Makes notes invisible.
+  
+  ```lua
+  pOptions:Stealth(1)  -- Completely invisible notes
+  ```
+</ParamField>
+
+<ParamField path="Blink" type="number">
+  Makes notes blink on and off.
+  
+  ```lua
+  pOptions:Blink(1)
+  ```
+</ParamField>
+
+<ParamField path="Dark" type="number">
+  Darkens or hides the background.
+  
+  ```lua
+  pOptions:Dark(1)  -- Completely dark background
+  ```
+</ParamField>
+
+<ParamField path="Blind" type="number">
+  Covers the playfield with a blind effect.
+  
+  ```lua
+  pOptions:Blind(1)
+  ```
+</ParamField>
+
+<ParamField path="Cover" type="number">
+  Hides the background per-player.
+  
+  ```lua
+  pOptions:Cover(1)
+  ```
+</ParamField>
+
+## Scroll Direction
+
+<ParamField path="Reverse" type="number">
+  Reverses scroll direction (notes come from bottom).
+  
+  ```lua
+  pOptions:Reverse(1)  -- Full reverse
+  pOptions:Reverse(0.5)  -- 50% reverse (split)
+  ```
+</ParamField>
+
+<ParamField path="Split" type="number">
+  Splits the playfield with notes coming from both directions.
+  
+  ```lua
+  pOptions:Split(1)
+  ```
+</ParamField>
+
+<ParamField path="Alternate" type="number">
+  Alternates scroll direction by column.
+  
+  ```lua
+  pOptions:Alternate(1)
+  ```
+</ParamField>
+
+<ParamField path="Cross" type="number">
+  Crosses scroll directions.
+  
+  ```lua
+  pOptions:Cross(1)
+  ```
+</ParamField>
+
+<ParamField path="Centered" type="number">
+  Centers the receptors on screen.
+  
+  ```lua
+  pOptions:Centered(1)
+  ```
+</ParamField>
+
+## Perspective Controls
+
+<ParamField path="Tilt" type="number">
+  Adjusts perspective tilt. -1 = near, 0 = overhead, +1 = space.
+  
+  ```lua
+  pOptions:Tilt(0.5)  -- Moderate space view
+  ```
+</ParamField>
+
+<ParamField path="Skew" type="number">
+  Adjusts vanish point. 0 = center of player, 1 = center of screen.
+  
+  ```lua
+  pOptions:Skew(0.5)
+  ```
+</ParamField>
+
+## Column-Specific Modifiers
+
+Many modifiers support per-column control by appending the column number (1-16):
+
+```lua
+-- Move individual columns
+pOptions:MoveX1(50)   -- Move column 1 right 50 pixels
+pOptions:MoveY2(-100) -- Move column 2 up 100 pixels
+pOptions:MoveZ3(25)   -- Move column 3 toward camera
+
+-- Per-column reverse
+pOptions:Reverse1(1)  -- Reverse only column 1
+pOptions:Reverse2(0)  -- Normal scroll for column 2
+
+-- Per-column stealth
+pOptions:Stealth1(1)  -- Hide column 1 notes
+pOptions:Stealth2(0.5) -- Semi-transparent column 2
+
+-- Per-column dark
+pOptions:Dark1(1)     -- Darken column 1
+
+-- Per-column tiny
+pOptions:Tiny1(1)     -- Shrink column 1 notes
+```
+
+## Life and Drain Settings
+
+<ParamField path="LifeSetting" type="LifeType">
+  Sets the life bar type: `'LifeType_Bar'`, `'LifeType_Battery'`, or `'LifeType_Time'`.
+  
+  ```lua
+  pOptions:LifeSetting('LifeType_Battery')
+  ```
+</ParamField>
+
+<ParamField path="DrainSetting" type="DrainType">
+  Sets drain type: `'DrainType_Normal'`, `'DrainType_NoRecover'`, or `'DrainType_SuddenDeath'`.
+  
+  ```lua
+  pOptions:DrainSetting('DrainType_NoRecover')
+  ```
+</ParamField>
+
+<ParamField path="BatteryLives" type="number">
+  Sets number of lives in battery mode.
+  
+  ```lua
+  pOptions:BatteryLives(4)
+  ```
+</ParamField>
+
+## Advanced Options
+
+<ParamField path="NoteSkin" type="string">
+  Sets the noteskin to use. Returns the noteskin name.
+  
+  ```lua
+  local noteskin = pOptions:NoteSkin()
+  ```
+</ParamField>
+
+<ParamField path="RandomSpeed" type="number">
+  Randomizes scroll speed variations.
+  
+  ```lua
+  pOptions:RandomSpeed(1)
+  ```
+</ParamField>
+
+<ParamField path="Passmark" type="number">
+  Sets minimum life percentage required to pass (0-1).
+  
+  ```lua
+  pOptions:Passmark(0.8)  -- Must have 80% life to pass
+  ```
+</ParamField>
+
+<ParamField path="DrawSize" type="number">
+  Adjusts note draw size.
+  
+  ```lua
+  pOptions:DrawSize(1.5)  -- 150% size
+  ```
+</ParamField>
+
+## Examples
+
+### Setting Basic Speed Mod
+
+```lua
+local pOptions = GAMESTATE:GetPlayerState(PLAYER_1):GetPlayerOptions('ModsLevel_Preferred')
+
+-- Set xMod (multiplier-based speed)
+pOptions:ScrollSpeed(3.0)  -- 3x speed
+
+-- Or use CMod (constant BPM)
+pOptions:TimeSpacing(1)    -- Enable CMod
+pOptions:ScrollBPM(450)    -- C450
+```
+
+### Applying Multiple Effects
+
+```lua
+local pOptions = GAMESTATE:GetPlayerState(PLAYER_1):GetPlayerOptions('ModsLevel_Song')
+
+-- Combine multiple visual effects
+pOptions:Drunk(0.5)     -- Half drunk
+pOptions:Tornado(0.3)   -- Slight tornado
+pOptions:Mini(0.5)      -- 75% size
+pOptions:Dark(0.7)      -- Mostly dark background
+```
+
+### Custom Column Layout
+
+```lua
+local pOptions = GAMESTATE:GetPlayerState(PLAYER_1):GetPlayerOptions('ModsLevel_Current')
+
+-- Spread columns out horizontally
+for col = 1, 4 do
+  pOptions['MoveX' .. col](col * 30)
+end
+
+-- Reverse outer columns
+pOptions:Reverse1(1)
+pOptions:Reverse4(1)
+```
+
+### Reading Current Modifiers
+
+```lua
+local pOptions = GAMESTATE:GetPlayerState(PLAYER_1):GetCurrentPlayerOptions()
+
+local speed = pOptions:ScrollSpeed()
+local usingCMod = pOptions:TimeSpacing() > 0
+local cmod = pOptions:ScrollBPM()
+
+if usingCMod then
+  Trace("Using C" .. cmod)
+else
+  Trace("Using " .. speed .. "x")
+end
+```
+
+## Modifier Levels
+
+When getting PlayerOptions, specify the modifier level:
+
+- `'ModsLevel_Preferred'` - Player's saved preferences
+- `'ModsLevel_Stage'` - Stage-specific mods
+- `'ModsLevel_Song'` - Song-specific mods (usually for attacks)
+- `'ModsLevel_Current'` - The current combined mods
+
+```lua
+-- Preferred mods (what the player has set)
+local preferred = GAMESTATE:GetPlayerState(pn):GetPlayerOptions('ModsLevel_Preferred')
+
+-- Current active mods (combination of all levels)
+local current = GAMESTATE:GetPlayerState(pn):GetCurrentPlayerOptions()
+```
+
+## See Also
+
+- [GAMESTATE Singleton](/lua-api/game-state#gamestate) - Accessing player state
+- [Gameplay](/lua-api/game-state) - Gameplay-specific functions
+- [Song Options](/lua-api/player-options) - Song-wide modifier options

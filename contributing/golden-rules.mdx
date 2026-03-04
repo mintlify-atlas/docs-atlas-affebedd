@@ -1,0 +1,183 @@
+---
+title: Golden Rules for Development
+description: Core principles and best practices for StepMania development
+---
+
+The Golden Rules establish the fundamental principles for developing StepMania. These guidelines help maintain a healthy development environment and sustainable pace.
+
+## Rule 1: Take Ownership
+
+<Note>
+  If you want something done, you should probably work on it yourself.
+</Note>
+
+StepMania development is driven by contributors who care about specific features or improvements. While team members will help when their expertise aligns with the problem domain (and life permits), the best way to ensure something gets done is to implement it yourself.
+
+### When to Expect Help
+
+- Your problem overlaps with a team member's area of expertise
+- You've made a genuine effort to solve the issue
+- You've clearly documented the problem and what you've tried
+
+### How to Get Started
+
+1. Review the [coding style guidelines](/contributing/coding-style)
+2. Explore the relevant code in the codebase
+3. Ask questions in the development IRC channel: `irc.freenode.net/#stepmania-devs`
+4. Start with small, focused changes
+
+## Rule 2: Know Your Priorities
+
+<Warning>
+  StepMania is not your life.
+</Warning>
+
+Sustainable open-source development requires balance. Burning out helps no one.
+
+### Best Practices for Sustainability
+
+**Take Regular Breaks**
+Step away from the code regularly. Fresh eyes catch bugs faster.
+
+**Work on Other Things**
+Diversity in your activities prevents tunnel vision and maintains creativity.
+
+**Set Boundaries**
+It's okay to:
+- Take weeks or months away from development
+- Say no to feature requests
+- Focus on areas that interest you
+- Ignore issues outside your expertise
+
+**Recognize Burnout Signs**
+- Development stops being fun
+- You're forcing yourself to work on it
+- Other life areas are suffering
+- You resent feature requests
+
+If you're experiencing burnout, **take a break**. The project will be here when you're ready to return.
+
+## Rule 3: Test Before Merging
+
+<Note>
+  Patches should be checked for compatibility and compilability before being accepted and integrated.
+</Note>
+
+This seems like common sense, but it's important enough to be a golden rule.
+
+### Pre-Merge Checklist
+
+**Build Verification**
+- [ ] Code compiles on all target platforms
+- [ ] No new compiler warnings introduced
+- [ ] All tests pass
+
+**Compatibility Testing**
+- [ ] Doesn't break existing themes
+- [ ] Backwards compatible with save data (when applicable)
+- [ ] Works with existing song packs
+
+**Code Quality**
+- [ ] Follows [coding style guidelines](/contributing/coding-style)
+- [ ] Includes appropriate comments
+- [ ] No unnecessary whitespace
+
+### Continuous Integration
+
+StepMania uses GitHub Actions to automatically test builds:
+
+- **Ubuntu**: Tests with both bundled and system libraries
+- **macOS**: Tests with bundled libraries
+- **Windows**: Tests with bundled libraries
+
+All pull requests must pass CI checks before merging. See the [Pull Request guide](/contributing/pull-requests) for more details.
+
+## Rule 4: Embrace Change (Theming)
+
+<Note>
+  Anyone who decides to theme during development accepts that occasionally, changes to the default and/or fallback theme will break things.
+</Note>
+
+### For Theme Developers
+
+If you're creating themes during active StepMania development:
+
+**Expect Breaking Changes**
+- API changes may occur between releases
+- Default theme structure may change
+- New features may require theme updates
+
+**Stay Informed**
+- Monitor the development IRC channel
+- Watch the GitHub repository for changes
+- Test your themes with development builds
+- Read commit messages for API changes
+
+**Version Pin When Needed**
+- Target specific StepMania versions for stability
+- Document which version your theme requires
+- Consider maintaining branches for different versions
+
+### For Core Developers
+
+When making changes that affect themes:
+
+**Document Breaking Changes**
+- Note API changes in commit messages
+- Update theme documentation
+- Provide migration guides when possible
+
+**Update Default Theme**
+- Ensure default theme demonstrates new features
+- Fix any breakage immediately
+- Test fallback theme compatibility
+
+**Communicate Early**
+- Discuss major changes before implementation
+- Give advance warning for deprecations
+- Consider deprecation periods for major APIs
+
+## Additional Best Practices
+
+While not official "golden rules," these practices help maintain code quality:
+
+### Communication
+
+- **Ask questions** before making large architectural changes
+- **Explain your reasoning** in commit messages and pull requests
+- **Be respectful** of different approaches and opinions
+- **Document complex code** with comments explaining the "why"
+
+### Code Reviews
+
+- **Review others' code** when you have expertise in that area
+- **Accept feedback gracefully** - reviews improve code quality
+- **Provide constructive criticism** with suggestions for improvement
+- **Approve quickly** when code meets standards
+
+### Git Hygiene
+
+- **Write clear commit messages** explaining what and why
+- **Keep commits focused** - one logical change per commit
+- **Test before pushing** - don't push broken code
+- **Pull before pushing** - stay up to date with main branch
+
+## Summary
+
+The Golden Rules in brief:
+
+1. **Take Ownership** - Work on what you care about
+2. **Know Your Priorities** - StepMania is not your life
+3. **Test Before Merging** - Verify compatibility and compilation
+4. **Embrace Change** - Theme development during active dev may break things
+
+<Tip>
+  These rules exist to create a healthy, sustainable development environment. Follow them not just in letter, but in spirit.
+</Tip>
+
+## Resources
+
+- [Coding Style Guidelines](/contributing/coding-style) - Code formatting standards
+- [Pull Request Guide](/contributing/pull-requests) - How to contribute code
+- IRC: `irc.freenode.net/#stepmania-devs` - Development discussion
+- [Lua for SM5](https://quietly-turning.github.io/Lua-For-SM5/) - Theme scripting guide

@@ -1,0 +1,277 @@
+---
+title: Lua API Overview
+description: Getting started with StepMania's Lua scripting API
+---
+
+## Introduction
+
+StepMania's Lua API provides extensive control over the game's behavior, appearance, and functionality through Lua scripting. Themes use Lua to create custom screens, actors, and gameplay modifications.
+
+## Basic Concepts
+
+### Actors
+
+Actors are the fundamental building blocks of StepMania's visual system. Everything you see on screen—sprites, text, animations—is an Actor or derived from the Actor class.
+
+```lua
+local mySprite = Def.Sprite {
+  Texture="MyImage.png",
+  OnCommand=function(self)
+    self:Center():zoom(0.5)
+  end
+}
+```
+
+### Singletons
+
+StepMania provides several global singleton objects that expose game state and functionality:
+
+- `GAMESTATE` - Current game state, song selection, player info
+- `SONGMAN` - Song and course management
+- `SCREENMAN` - Screen navigation and management
+- `PREFSMAN` - User preferences and settings
+- `PROFILEMAN` - Player profile data
+
+### Commands
+
+Commands are the primary way to control actors. They can be defined in actor definitions or triggered dynamically:
+
+```lua
+Def.Actor {
+  InitCommand=function(self)
+    -- Runs when actor is created
+  end,
+  OnCommand=function(self)
+    -- Runs after screen loads
+    self:linear(0.5):diffusealpha(1)
+  end
+}
+```
+
+## Loading Actors
+
+### LoadActor
+
+The `LoadActor` function loads actors from files or creates them from definitions:
+
+```lua
+-- Load from file
+LoadActor("MyActor.lua")
+
+-- Load with parameters
+LoadActor("MyActor.lua", { color=color("#FF0000") })
+```
+
+### Def Tables
+
+Actors are typically defined using `Def` tables:
+
+```lua
+Def.ActorFrame {
+  Def.BitmapText {
+    Font="Common Normal",
+    Text="Hello World",
+    InitCommand=function(self)
+      self:Center()
+    end
+  }
+}
+```
+
+## Tweening
+
+Tweening creates smooth animations between states:
+
+```lua
+self:linear(1)  -- Linear tween over 1 second
+  :x(100)       -- Move to x=100
+  :diffusealpha(0.5)  -- Fade to 50% opacity
+  :sleep(0.5)   -- Wait 0.5 seconds
+  :accelerate(0.5)  -- Accelerate tween over 0.5 seconds
+  :zoom(2)      -- Scale to 2x size
+```
+
+### Tween Types
+
+- `linear(time)` - Constant speed
+- `accelerate(time)` - Start slow, end fast
+- `decelerate(time)` - Start fast, end slow
+- `spring(time)` - Bouncy spring effect
+- `smooth(time)` - Smooth bezier curve
+- `bouncebegin(time)` - Bounce at start
+- `bounceend(time)` - Bounce at end
+
+## Position and Transform
+
+### Position Methods
+
+<ParamField path="x" type="number">
+  Set the actor's X position in pixels
+</ParamField>
+
+<ParamField path="y" type="number">
+  Set the actor's Y position in pixels
+</ParamField>
+
+<ParamField path="z" type="number">
+  Set the actor's Z position (depth)
+</ParamField>
+
+```lua
+self:x(SCREEN_CENTER_X)
+  :y(SCREEN_CENTER_Y)
+  :Center()  -- Shortcut for centering
+```
+
+### Scale and Zoom
+
+<ParamField path="zoom" type="number">
+  Set uniform scale factor
+</ParamField>
+
+<ParamField path="zoomx" type="number">
+  Set X-axis scale
+</ParamField>
+
+<ParamField path="zoomy" type="number">
+  Set Y-axis scale
+</ParamField>
+
+```lua
+self:zoom(1.5)  -- Scale to 150%
+  :zoomx(2)     -- Double width
+  :zoomy(0.5)   -- Half height
+```
+
+### Rotation
+
+<ParamField path="rotationx" type="number">
+  Rotation around X axis in degrees
+</ParamField>
+
+<ParamField path="rotationy" type="number">
+  Rotation around Y axis in degrees
+</ParamField>
+
+<ParamField path="rotationz" type="number">
+  Rotation around Z axis in degrees
+</ParamField>
+
+```lua
+self:rotationz(45)  -- Rotate 45 degrees
+  :spin()           -- Continuous spin effect
+```
+
+## Color and Effects
+
+### Diffuse Color
+
+```lua
+-- Set color
+self:diffuse(color("#FF0000"))  -- Red
+
+-- Set alpha
+self:diffusealpha(0.5)  -- 50% transparent
+
+-- Individual corners
+self:diffuseupperleft(color("#FF0000"))
+  :diffuselowerright(color("#0000FF"))
+```
+
+### Effects
+
+```lua
+-- Rainbow effect
+self:rainbow():effectperiod(2)
+
+-- Pulse effect
+self:pulse():effectmagnitude(1, 1.2, 1)
+
+-- Diffuse shift
+self:diffuseshift():effectcolor1(color("#FF0000"))
+  :effectcolor2(color("#0000FF"))
+```
+
+## Constants
+
+StepMania provides many useful constants:
+
+```lua
+SCREEN_WIDTH   -- Screen width in pixels
+SCREEN_HEIGHT  -- Screen height in pixels
+SCREEN_CENTER_X  -- Horizontal center
+SCREEN_CENTER_Y  -- Vertical center
+
+PLAYER_1  -- Player 1 enum
+PLAYER_2  -- Player 2 enum
+```
+
+## File Structure
+
+Typical theme structure:
+
+```
+Themes/YourTheme/
+  Scripts/
+    01 base.lua        -- Core functions
+    02 Actor.lua       -- Actor extensions
+  BGAnimations/
+    ScreenTitleMenu background/
+      default.lua
+  Fonts/
+    Common Normal.ini
+  Graphics/
+    ScreenTitleMenu background.png
+  Sounds/
+    Common start.ogg
+  metrics.ini
+```
+
+## Best Practices
+
+### Use Local Variables
+
+```lua
+-- Good
+local myValue = 100
+
+-- Bad - pollutes global namespace
+myValue = 100
+```
+
+### Chain Commands
+
+Actor methods return `self`, allowing method chaining:
+
+```lua
+self:Center()
+  :zoom(1.5)
+  :diffuse(color("#FF0000"))
+  :linear(1):diffusealpha(0)
+```
+
+### Performance
+
+Avoid unnecessary updates in per-frame callbacks:
+
+```lua
+-- Cache values outside update functions
+local centerX = SCREEN_CENTER_X
+
+UpdateCommand=function(self)
+  -- Use cached values
+  self:x(centerX)
+end
+```
+
+## Next Steps
+
+- [Actor Classes](/lua-api/actors) - Detailed actor reference
+- [GAMESTATE Singleton](/lua-api/game-state) - Game state methods
+- [SONGMAN Singleton](/lua-api/song-manager) - Song management
+
+## Additional Resources
+
+- Browse the `Themes/_fallback/Scripts/` directory for helper functions
+- Examine `Themes/_fallback/BGAnimations/` for usage examples
+- Check the Lua documentation XML files in `Docs/Luadoc/`

@@ -1,0 +1,314 @@
+---
+title: Game Modes
+description: Understanding StepMania's different play modes including Regular, Nonstop, Oni, Endless, Battle, and Rave
+icon: gamepad-2
+---
+
+StepMania offers six distinct game modes, each providing a unique gameplay experience. These modes are controlled by the `playmode` GameCommand and are defined in the engine's core gameplay systems.
+
+## Available Play Modes
+
+<CardGroup cols={2}>
+  <Card title="Regular" icon="play">
+    The standard game mode with a set number of stages. Perfect for casual play and practicing individual songs.
+  </Card>
+  
+  <Card title="Nonstop" icon="forward">
+    Play a set of songs without stopping between them. Tests your stamina and consistency across multiple tracks.
+  </Card>
+  
+  <Card title="Oni" icon="heart">
+    Similar to Nonstop mode, but with lives or a time limit. Missing too many notes will cause a game over.
+  </Card>
+  
+  <Card title="Endless" icon="infinity">
+    Keep playing until you get a game over. The ultimate endurance challenge.
+  </Card>
+  
+  <Card title="Battle" icon="swords">
+    Competitive mode where you choose when to send attacks to your opponent during gameplay.
+  </Card>
+  
+  <Card title="Rave" icon="zap">
+    Like Battle mode, but attacks are launched automatically during play based on your performance.
+  </Card>
+</CardGroup>
+
+## Regular Mode
+
+Regular mode (`PLAY_MODE_REGULAR`) is the standard way to play StepMania. In this mode:
+
+- Players typically have 3-5 stages to complete
+- Each song is selected individually
+- The life bar refills between songs
+- Failing a song may end your game (depending on settings)
+- High scores are saved for each individual song
+
+<Note>
+Regular mode is the default mode when starting StepMania. Most themes and configurations are optimized for this mode.
+</Note>
+
+## Course-Based Modes
+
+### Nonstop Mode
+
+Nonstop mode (`PLAY_MODE_NONSTOP`) plays through a predefined course without breaks:
+
+```cpp
+// From GameConstantsAndTypes.h:121-130
+PLAY_MODE_NONSTOP, // Play a set of songs without stopping
+```
+
+<Accordion title="Course Format Example">
+Courses are defined in `.crs` files with the following structure:
+
+```
+#COURSE:My Awesome Course - The Revenge;
+#METER:Medium:8;
+
+#MODS:
+    TIME:1.00:END:50.00:MODS:C150;
+#SONG:In The Groove/Dawn:Overhead;
+#SONG:In The Groove/Mouth:;
+#SONG:In The Groove 2/Funk Factory:;
+#SONG:In The Groove 3/Disconnected Zeo:;
+```
+
+See `~/workspace/source/Docs/CourseFormat.txt` for complete course creation documentation.
+</Accordion>
+
+**Key Features:**
+- No breaks between songs
+- Life bar carries over from song to song
+- Tests stamina and consistency
+- Course selection instead of individual songs
+
+### Oni Mode
+
+Oni mode (`PLAY_MODE_ONI`) adds life management to the Nonstop format:
+
+```
+#LIVES:4;
+```
+
+When you add the `#LIVES` parameter to a course file, it automatically becomes an Oni course. Players start with a limited number of lives, and missing notes depletes them.
+
+<Warning>
+In Oni mode, the game ends immediately when you run out of lives or time. There's no recovery between songs.
+</Warning>
+
+**Scoring Differences:**
+- Profile tracks Oni completions separately: `m_iNumStagesPassedByPlayMode[PLAY_MODE_ONI]`
+- Special high score displays (see `ScoreDisplayOni.h`)
+- Stricter failure conditions
+
+### Endless Mode
+
+Endless mode (`PLAY_MODE_ENDLESS`) continues until the player fails:
+
+```
+#REPEAT:YES;
+```
+
+Add the `#REPEAT` parameter to a course file to create an Endless course. The course loops indefinitely until game over.
+
+**Characteristics:**
+- No defined end point
+- Ultimate endurance test
+- Profile tracks as a separate play mode
+- Often used for workout modes
+
+<Note>
+Endless mode can be combined with `#GAINSECONDS` for Survival-style gameplay where you earn time by playing well.
+</Note>
+
+## Battle Modes
+
+### Battle Mode
+
+Battle mode (`PLAY_MODE_BATTLE`) is a competitive two-player mode where players send attacks to each other:
+
+```cpp
+// From ScreenGameplay.cpp:636-640
+switch( GAMESTATE->m_PlayMode )
+{
+    case PLAY_MODE_BATTLE:
+    case PLAY_MODE_RAVE:
+        // Special inventory and attack systems
+```
+
+**Battle Mode Features:**
+- Players earn attack items by playing well
+- Choose when to launch attacks with designated buttons
+- Attacks modify opponent's gameplay (speed changes, modifiers, etc.)
+- Inventory system manages available attacks (see `Inventory.h`)
+- Winner determined by score or by causing opponent to fail
+
+<Accordion title="Attack System">
+The attack system uses the `Inventory` class to manage power-ups:
+
+- Attacks are earned through good performance
+- Players hold attacks in an inventory
+- Attacks can be used strategically
+- Various attack types affect opponent differently
+
+See `~/workspace/source/src/Inventory.h` for implementation details.
+</Accordion>
+
+### Rave Mode
+
+Rave mode (`PLAY_MODE_RAVE`) features automatic attack launching:
+
+```cpp
+// From ScoreKeeperRave.h:7
+// Launches attacks in PLAY_MODE_RAVE
+```
+
+**Rave Mode Characteristics:**
+- Attacks launch automatically based on performance
+- More fast-paced than Battle mode
+- Less strategic, more reaction-based
+- Special score keeper: `ScoreKeeperRave`
+- Unique score display: `ScoreDisplayRave`
+
+<Note>
+Rave mode uses specialized scoring systems. The score may not be displayed in all themes (controlled by `SHOW_SCORE_IN_RAVE` metric).
+</Note>
+
+## Setting Play Modes
+
+### Via GameCommand
+
+Play modes are set using the `playmode` GameCommand:
+
+```
+"playmode,Regular"
+"playmode,Nonstop"
+"playmode,Oni"
+"playmode,Endless"
+"playmode,Battle"
+"playmode,Rave"
+```
+
+<Accordion title="GameCommand Reference">
+From `gamecommands.txt`:
+
+```
+"playmode"
+The "playmode" game command controls what mode of play the game is in.
+This is a choice between the normal play mode and the various course 
+or battle modes. The normal effects of the different playmodes are 
+described in playmods.txt, though a theme can check the current 
+playmode and do anything it pleases with that information.
+Acceptable args are:
+Regular, Nonstop, Oni, Endless, Battle, Rave
+```
+</Accordion>
+
+### In Lua
+
+Themes can check and set the current play mode:
+
+```lua
+-- Get current play mode
+local playMode = GAMESTATE:GetPlayMode()
+
+-- Check specific mode
+if GAMESTATE:GetPlayMode() == 'PlayMode_Nonstop' then
+    -- Nonstop-specific logic
+end
+
+-- Set play mode (usually done through GameCommands)
+GAMESTATE:SetPlayMode('PlayMode_Regular')
+```
+
+## Profile Statistics
+
+StepMania tracks statistics separately for each play mode:
+
+```cpp
+// From Profile.h:122-123, 242
+int m_iNumSongsPlayedByPlayMode[NUM_PlayMode];
+int m_iNumStagesPassedByPlayMode[NUM_PlayMode];
+```
+
+Each profile maintains:
+- Songs played per mode
+- Stages passed per mode  
+- High scores per mode
+- Course completions (for Nonstop/Oni/Endless)
+
+## Mode-Specific Behavior
+
+<AccordionGroup>
+  <Accordion title="LifeMeter Behavior">
+    Different modes use different life meter configurations:
+    
+    - **Regular**: Standard life bar, refills between songs
+    - **Nonstop**: Life bar carries over between songs
+    - **Oni**: Battery life meter with fixed lives
+    - **Endless**: Continuous life bar
+    - **Battle/Rave**: Special life meters affected by attacks
+    
+    See `LifeMeterBattery.cpp` for Oni mode implementation.
+  </Accordion>
+  
+  <Accordion title="Stage Progression">
+    Mode determines how the game progresses:
+    
+    ```cpp
+    // From ScreenGameplay.cpp:2004-2023
+    PlayMode mode = GAMESTATE->m_PlayMode;
+    switch(mode) {
+        case PLAY_MODE_REGULAR:
+        case PLAY_MODE_BATTLE:
+        case PLAY_MODE_RAVE:
+            // Single song progression
+            break;
+        case PLAY_MODE_NONSTOP:
+        case PLAY_MODE_ONI:
+        case PLAY_MODE_ENDLESS:
+            // Course progression
+            break;
+    }
+    ```
+  </Accordion>
+  
+  <Accordion title="Score Display">
+    Each mode may use a different score display implementation:
+    
+    - **Regular/Nonstop/Endless**: `ScoreDisplayNormal`
+    - **Oni**: `ScoreDisplayOni`
+    - **Battle**: `ScoreDisplayBattle`
+    - **Rave**: `ScoreDisplayRave`
+  </Accordion>
+</AccordionGroup>
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="For Players" icon="user">
+    - Start with Regular mode to learn songs
+    - Progress to Nonstop for stamina training
+    - Try Oni when you want a challenge
+    - Use Endless for long practice sessions
+  </Card>
+  
+  <Card title="For Theme Developers" icon="code">
+    - Always check `GAMESTATE:GetPlayMode()` for mode-specific UI
+    - Respect mode-specific metrics and behaviors
+    - Test all modes when creating new screens
+    - Use appropriate score displays for each mode
+  </Card>
+</CardGroup>
+
+## Related Files
+
+- **Source**: `~/workspace/source/src/GameConstantsAndTypes.h:121-130`
+- **GameCommand Docs**: `~/workspace/source/Docs/Themerdocs/gamecommands.txt`
+- **Course Format**: `~/workspace/source/Docs/CourseFormat.txt`
+- **Gameplay Screen**: `~/workspace/source/src/ScreenGameplay.cpp`
+
+<Note>
+For information about creating courses for Nonstop, Oni, and Endless modes, see the [Course Format documentation](https://github.com/stepmania/stepmania/blob/master/Docs/CourseFormat.txt).
+</Note>

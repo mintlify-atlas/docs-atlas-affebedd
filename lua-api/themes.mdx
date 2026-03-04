@@ -1,0 +1,432 @@
+---
+title: Theme Management
+description: THEME singleton and theme resource management in StepMania's Lua API
+---
+
+## Overview
+
+The `THEME` singleton provides access to theme resources, metrics, strings, and paths. It's the primary interface for loading theme-specific assets and configuration values.
+
+## Theme Paths
+
+Theme paths follow a fallback system where resources are searched in the current theme first, then fallback themes.
+
+### Getting Asset Paths
+
+<ParamField path="GetPathG" type="string" params="metricsGroup: string, element: string, optional?: boolean">
+  Gets the path to a graphics file.
+  
+  ```lua
+  local path = THEME:GetPathG('ScreenSelectMusic', 'background')
+  -- Returns: "Themes/default/Graphics/ScreenSelectMusic background.png"
+  ```
+</ParamField>
+
+<ParamField path="GetPathB" type="string" params="metricsGroup: string, element: string, optional?: boolean">
+  Gets the path to a BGAnimation (folder or Lua file).
+  
+  ```lua
+  local path = THEME:GetPathB('ScreenGameplay', 'overlay')
+  -- Returns: "Themes/default/BGAnimations/ScreenGameplay overlay/"
+  ```
+</ParamField>
+
+<ParamField path="GetPathF" type="string" params="metricsGroup: string, element: string, optional?: boolean">
+  Gets the path to a font.
+  
+  ```lua
+  local font = THEME:GetPathF('Common', 'Normal')
+  -- Returns: "Themes/default/Fonts/Common Normal"
+  ```
+</ParamField>
+
+<ParamField path="GetPathS" type="string" params="metricsGroup: string, element: string, optional?: boolean">
+  Gets the path to a sound file.
+  
+  ```lua
+  local sound = THEME:GetPathS('Common', 'Start')
+  -- Returns: "Themes/default/Sounds/Common start.ogg"
+  
+  -- Used with LoadActor
+  return LoadActor(THEME:GetPathS("", "_toasty"))
+  ```
+</ParamField>
+
+<ParamField path="GetPathO" type="string" params="metricsGroup: string, element: string, optional?: boolean">
+  Gets the path to other theme files (scripts, XML, etc.).
+  
+  ```lua
+  local script = THEME:GetPathO('', 'Scripts/Branches.lua')
+  ```
+</ParamField>
+
+### Path Info
+
+<ParamField path="GetPathInfoB" type="table" params="metricsGroup: string, element: string">
+  Returns detailed path information including resolved path, matching metrics group, and matching element.
+  
+  ```lua
+  local resolvedPath, metricsGroup, element = THEME:GetPathInfoB('ScreenGameplay', 'overlay')
+  -- resolvedPath: full path to the asset
+  -- metricsGroup: which metrics group matched
+  -- element: which element name matched
+  ```
+</ParamField>
+
+## Metrics
+
+Metrics are configuration values defined in theme INI files. They control layout, timing, colors, and behavior.
+
+### Reading Metrics
+
+<ParamField path="GetMetric" type="any" params="metricsGroup: string, valueName: string">
+  Gets a metric value. Returns the appropriate type (string, number, boolean, table, etc.).
+  
+  ```lua
+  local nextScreen = THEME:GetMetric('ScreenSelectMusic', 'NextScreen')
+  local scrollSpeed = THEME:GetMetric('ScreenGameplay', 'ScrollSpeed')
+  local color = THEME:GetMetric('ScreenTitleMenu', 'HeaderColor')
+  ```
+</ParamField>
+
+<ParamField path="HasMetric" type="boolean" params="metricsGroup: string, valueName: string">
+  Checks if a metric exists.
+  
+  ```lua
+  if THEME:HasMetric('ScreenGameplay', 'CustomMetric') then
+    local value = THEME:GetMetric('ScreenGameplay', 'CustomMetric')
+  end
+  ```
+</ParamField>
+
+<ParamField path="GetMetricNamesInGroup" type="table" params="groupName: string">
+  Returns a table of all metric names in a group.
+  
+  ```lua
+  local metrics = THEME:GetMetricNamesInGroup('ScreenSelectMusic')
+  for i, metricName in ipairs(metrics) do
+    Trace(metricName .. " = " .. tostring(THEME:GetMetric('ScreenSelectMusic', metricName)))
+  end
+  ```
+</ParamField>
+
+## Localization Strings
+
+Theme strings are localized text values that change based on the selected language.
+
+<ParamField path="GetString" type="string" params="metricsGroup: string, valueName: string">
+  Gets a localized string.
+  
+  ```lua
+  local text = THEME:GetString('ScreenSelectMusic', 'SongChoiceLabel')
+  -- Returns localized text like "Select Song" or "曲を選択"
+  ```
+</ParamField>
+
+<ParamField path="HasString" type="boolean" params="metricsGroup: string, valueName: string">
+  Checks if a localized string exists.
+  
+  ```lua
+  if THEME:HasString('ScreenOptionsCustomizeProfile', 'weight') then
+    local label = THEME:GetString('ScreenOptionsCustomizeProfile', 'weight')
+  end
+  ```
+</ParamField>
+
+<ParamField path="GetStringNamesInGroup" type="table" params="groupName: string">
+  Returns all string names in a localization group.
+  
+  ```lua
+  local strings = THEME:GetStringNamesInGroup('ScreenSelectMusic')
+  ```
+</ParamField>
+
+## Theme Information
+
+<ParamField path="GetCurThemeName" type="string">
+  Returns the current theme's name.
+  
+  ```lua
+  local themeName = THEME:GetCurThemeName()
+  -- Returns: "default" or "MyCustomTheme"
+  ```
+</ParamField>
+
+<ParamField path="GetCurrentThemeDirectory" type="string">
+  Returns the current theme's directory path.
+  
+  ```lua
+  local themeDir = THEME:GetCurrentThemeDirectory()
+  -- Returns: "Themes/default/"
+  ```
+</ParamField>
+
+<ParamField path="GetThemeDisplayName" type="string">
+  Returns the display name of the current theme.
+  
+  ```lua
+  local displayName = THEME:GetThemeDisplayName()
+  -- Returns: "Default Theme" (from ThemeInfo.ini)
+  ```
+</ParamField>
+
+<ParamField path="GetThemeAuthor" type="string">
+  Returns the current theme's author.
+  
+  ```lua
+  local author = THEME:GetThemeAuthor()
+  -- Returns: "StepMania Team"
+  ```
+</ParamField>
+
+<ParamField path="GetCurLanguage" type="string">
+  Returns the current language code.
+  
+  ```lua
+  local lang = THEME:GetCurLanguage()
+  -- Returns: "en", "ja", "es", etc.
+  ```
+</ParamField>
+
+## Theme Management
+
+<ParamField path="GetSelectableThemeNames" type="table">
+  Returns a table of all selectable theme names.
+  
+  ```lua
+  local themes = THEME:GetSelectableThemeNames()
+  for i, themeName in ipairs(themes) do
+    Trace(themeName)
+  end
+  ```
+</ParamField>
+
+<ParamField path="GetNumSelectableThemes" type="number">
+  Returns the number of selectable themes.
+  
+  ```lua
+  local count = THEME:GetNumSelectableThemes()
+  ```
+</ParamField>
+
+<ParamField path="DoesThemeExist" type="boolean" params="themeName: string">
+  Checks if a theme exists.
+  
+  ```lua
+  if THEME:DoesThemeExist('MyTheme') then
+    -- Theme is installed
+  end
+  ```
+</ParamField>
+
+<ParamField path="IsThemeSelectable" type="boolean" params="themeName: string">
+  Checks if a theme can be selected.
+  
+  ```lua
+  if THEME:IsThemeSelectable('MyTheme') then
+    -- Can switch to this theme
+  end
+  ```
+</ParamField>
+
+<ParamField path="SetTheme" type="void" params="themeName: string">
+  Changes to a different theme. Theme must be selectable.
+  
+  ```lua
+  if THEME:IsThemeSelectable('NewTheme') then
+    THEME:SetTheme('NewTheme')
+  end
+  ```
+</ParamField>
+
+<ParamField path="DoesLanguageExist" type="boolean" params="language: string">
+  Checks if a language exists for the current theme.
+  
+  ```lua
+  if THEME:DoesLanguageExist('ja') then
+    -- Japanese language files exist
+  end
+  ```
+</ParamField>
+
+<ParamField path="ReloadMetrics" type="void">
+  Reloads all theme metrics and strings from disk.
+  
+  ```lua
+  THEME:ReloadMetrics()
+  ```
+</ParamField>
+
+## Advanced Features
+
+<ParamField path="RunLuaScripts" type="void" params="mask: string, useThemeDir?: boolean">
+  Runs Lua scripts matching the specified pattern.
+  
+  ```lua
+  -- Load all scripts in the Scripts folder
+  THEME:RunLuaScripts('Scripts/*.lua')
+  
+  -- Load custom initialization scripts
+  THEME:RunLuaScripts('Scripts/Init/*.lua', true)
+  ```
+</ParamField>
+
+<ParamField path="get_theme_fallback_list" type="table">
+  Returns the list of themes in the fallback chain.
+  
+  ```lua
+  local fallbacks = THEME:get_theme_fallback_list()
+  -- Returns: {"MyTheme", "_fallback"}
+  ```
+</ParamField>
+
+## Examples
+
+### Loading Theme Assets
+
+```lua
+-- Load a background graphic
+return Def.Sprite {
+  Texture = THEME:GetPathG('ScreenSelectMusic', 'background'),
+  InitCommand = function(self)
+    self:Center()
+  end
+}
+
+-- Load a sound
+return LoadActor(THEME:GetPathS('Common', 'Start')) .. {
+  StartTransitioningCommand = function(self)
+    self:play()
+  end
+}
+
+-- Load a BGAnimation
+return LoadActor(THEME:GetPathB('ScreenGameplay', 'overlay'))
+```
+
+### Using Metrics for Layout
+
+```lua
+-- From metrics.ini:
+-- [ScreenSelectMusic]
+-- TitleX = 640
+-- TitleY = 100
+-- TitleZoom = 1.5
+
+return Def.BitmapText {
+  Font = THEME:GetPathF('Common', 'Normal'),
+  Text = THEME:GetString('ScreenSelectMusic', 'Title'),
+  InitCommand = function(self)
+    local x = THEME:GetMetric('ScreenSelectMusic', 'TitleX')
+    local y = THEME:GetMetric('ScreenSelectMusic', 'TitleY')
+    local zoom = THEME:GetMetric('ScreenSelectMusic', 'TitleZoom')
+    self:xy(x, y):zoom(zoom)
+  end
+}
+```
+
+### Localized Text
+
+```lua
+-- In en.ini:
+-- [ScreenOptionsCustomizeProfile]
+-- weight = Weight
+-- male = Male
+-- female = Female
+
+-- In ja.ini:
+-- [ScreenOptionsCustomizeProfile]
+-- weight = 体重
+-- male = 男性
+-- female = 女性
+
+return Def.BitmapText {
+  Font = 'Common Normal',
+  InitCommand = function(self)
+    local label = THEME:GetString('ScreenOptionsCustomizeProfile', 'weight')
+    self:settext(label)  -- Shows "Weight" in English, "体重" in Japanese
+  end
+}
+```
+
+### Conditional Theme Features
+
+```lua
+local elements = {}
+
+-- Add standard elements
+elements[#elements+1] = Def.Sprite { Texture = THEME:GetPathG('', 'background') }
+
+-- Add optional custom element if it exists
+if THEME:HasMetric('ScreenGameplay', 'ShowCustomOverlay') then
+  if THEME:GetMetric('ScreenGameplay', 'ShowCustomOverlay') then
+    local overlayPath = THEME:GetPathB('ScreenGameplay', 'custom overlay')
+    elements[#elements+1] = LoadActor(overlayPath)
+  end
+end
+
+return Def.ActorFrame(elements)
+```
+
+### Theme Fallback Chain
+
+```lua
+-- Understand which themes are providing resources
+local fallbacks = THEME:get_theme_fallback_list()
+Trace('Theme fallback chain:')
+for i, themeName in ipairs(fallbacks) do
+  Trace(i .. ': ' .. themeName)
+end
+-- Output might be:
+-- 1: MyCustomTheme
+-- 2: default
+-- 3: _fallback
+```
+
+### Dynamic Theme Switching
+
+```lua
+-- Let player choose theme
+local themes = THEME:GetSelectableThemeNames()
+
+for i, themeName in ipairs(themes) do
+  if themeName == desiredTheme then
+    if THEME:IsThemeSelectable(themeName) then
+      THEME:SetTheme(themeName)
+      break
+    end
+  end
+end
+```
+
+## Theme Resource Structure
+
+Theme folders are organized by resource type:
+
+```
+Themes/
+  MyTheme/
+    BGAnimations/        -- Lua actor scripts and folders
+      ScreenSelectMusic overlay.lua
+      ScreenGameplay toasty/
+    Fonts/               -- Font definitions
+      Common Normal/
+    Graphics/            -- Images and sprites
+      ScreenSelectMusic background.png
+    Sounds/              -- Audio files
+      Common start.ogg
+    Scripts/             -- Lua helper scripts
+      01 helpers.lua
+    Languages/           -- Localization files
+      en.ini
+      ja.ini
+    metrics.ini          -- Layout and configuration
+    ThemeInfo.ini        -- Theme metadata
+```
+
+## See Also
+
+- [Actors](/lua-api/actors) - Using LoadActor with theme paths
+- [Screens](/lua-api/screens) - Screen metrics and navigation
+- [Localization](/theming/theme-structure) - Multi-language support
+- [Metrics Reference](/theming/metrics) - Common metric values

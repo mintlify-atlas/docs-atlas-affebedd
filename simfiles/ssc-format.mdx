@@ -1,0 +1,778 @@
+---
+title: '.SSC Format Specification'
+description: 'Complete reference for the StepMania .SSC format with advanced features'
+---
+
+## Overview
+
+The `.SSC` (StepMania Song/Step Chart) format is the modern simfile format introduced in StepMania 5.0. It extends the .SM format with advanced features and per-chart timing data.
+
+### Key Features
+
+- **Per-chart timing** - Each chart can have its own BPMs, stops, and timing
+- **Advanced gimmicks** - Warps, speed changes, fakes, scrolls
+- **Extended metadata** - More media files, better organization
+- **Split timing** - Separate timing data for different difficulties
+- **Version tracking** - Format version for compatibility
+
+<Warning>
+The .SSC format is not finalized and may change in future StepMania versions. There are plans for a potential JSON-based format.
+</Warning>
+
+## Format Comparison
+
+| Feature | .SM | .SSC |
+|---------|-----|------|
+| Per-chart timing | No | Yes |
+| Warps | No | Yes |
+| Speed changes | No | Yes |
+| Fakes | No | Yes |
+| Scrolls | No | Yes |
+| Labels | No | Yes |
+| Chart names | No | Yes |
+| Chart styles | No | Yes |
+| Extended metadata | Limited | Full |
+
+## File Structure
+
+A .SSC file has this structure:
+
+```ssc
+#VERSION:0.83;
+// Song-level metadata
+#TITLE:Song Title;
+#ARTIST:Artist Name;
+// ... more song tags ...
+
+// Song-level timing (optional if charts have own timing)
+#OFFSET:0.000;
+#BPMS:0.000=140.000;
+
+// First chart
+#NOTEDATA:;
+#CHARTNAME:Chart Name;
+#STEPSTYPE:dance-single;
+#DESCRIPTION:;
+#DIFFICULTY:Easy;
+#METER:5;
+// Chart-specific timing (optional)
+#OFFSET:0.000;
+#BPMS:0.000=140.000;
+#NOTES:
+0000
+1000
+;
+
+// Second chart
+#NOTEDATA:;
+// ... more charts ...
+```
+
+## Version Tag
+
+```ssc
+#VERSION:0.83;
+```
+
+The version tag should be the **first line** of the file. Current version is 0.83.
+
+### Version History
+
+- **0.83** - Latest version
+- **0.81** - Added #JACKET, #CDIMAGE, #DISCIMAGE
+- **0.7** - Split timing officially implemented
+- **0.6** - Added warps
+- **0.5** - Initial MSD-based version
+
+## Song-Level Tags
+
+### Basic Metadata
+
+<AccordionGroup>
+  <Accordion title="#TITLE, #SUBTITLE, #ARTIST">
+    Same as .SM format:
+    
+    ```ssc
+    #TITLE:Song Title;
+    #SUBTITLE:Remix Name;
+    #ARTIST:Artist Name;
+    ```
+  </Accordion>
+  
+  <Accordion title="#TITLETRANSLIT, #SUBTITLETRANSLIT, #ARTISTTRANSLIT">
+    Romanized versions for non-Latin text:
+    
+    ```ssc
+    #TITLETRANSLIT:Sakura;
+    ```
+  </Accordion>
+  
+  <Accordion title="#GENRE and #ORIGIN">
+    Genre and origin information:
+    
+    ```ssc
+    #GENRE:J-Pop;
+    #ORIGIN:DDR SuperNOVA;
+    ```
+    
+    `#ORIGIN` is .SSC-specific and identifies the game or pack.
+  </Accordion>
+  
+  <Accordion title="#CREDIT">
+    Chart author credits:
+    
+    ```ssc
+    #CREDIT:Stepped by Username;
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### Media Files
+
+<AccordionGroup>
+  <Accordion title="#MUSIC">
+    Main audio file:
+    
+    ```ssc
+    #MUSIC:song.ogg;
+    ```
+  </Accordion>
+  
+  <Accordion title="#BANNER, #BACKGROUND">
+    Banner and background images:
+    
+    ```ssc
+    #BANNER:banner.png;
+    #BACKGROUND:bg.jpg;
+    ```
+  </Accordion>
+  
+  <Accordion title="#JACKET (SSC-specific)">
+    Jacket/album art image:
+    
+    ```ssc
+    #JACKET:jacket.png;
+    ```
+    
+    Added in version 0.81.
+  </Accordion>
+  
+  <Accordion title="#CDIMAGE, #DISCIMAGE (SSC-specific)">
+    CD and disc images:
+    
+    ```ssc
+    #CDIMAGE:cd.png;
+    #DISCIMAGE:disc.png;
+    ```
+    
+    Added in version 0.81.
+  </Accordion>
+  
+  <Accordion title="#CDTITLE">
+    CD title graphic:
+    
+    ```ssc
+    #CDTITLE:cdtitle.png;
+    ```
+  </Accordion>
+  
+  <Accordion title="#PREVIEW, #PREVIEWVID">
+    Preview audio and video:
+    
+    ```ssc
+    #PREVIEW:preview.ogg;
+    #PREVIEWVID:preview.avi;
+    ```
+    
+    `#PREVIEWVID` added in version 0.82.
+  </Accordion>
+  
+  <Accordion title="#LYRICSPATH">
+    Lyrics file:
+    
+    ```ssc
+    #LYRICSPATH:lyrics.lrc;
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### Song-Level Timing
+
+<Info>
+Song-level timing tags are optional if all charts define their own timing (split timing).
+</Info>
+
+<AccordionGroup>
+  <Accordion title="#OFFSET">
+    Audio offset in seconds:
+    
+    ```ssc
+    #OFFSET:0.250;
+    ```
+  </Accordion>
+  
+  <Accordion title="#BPMS">
+    BPM changes:
+    
+    ```ssc
+    #BPMS:0.000=140.000,64.000=180.000;
+    ```
+  </Accordion>
+  
+  <Accordion title="#STOPS">
+    Stops/freezes:
+    
+    ```ssc
+    #STOPS:64.000=0.500,128.000=1.000;
+    ```
+  </Accordion>
+  
+  <Accordion title="#DELAYS">
+    Delays (pause music and scrolling):
+    
+    ```ssc
+    #DELAYS:96.000=0.250;
+    ```
+  </Accordion>
+  
+  <Accordion title="#WARPS (SSC-specific)">
+    **Format**: `#WARPS:beat=warpLength,...;`
+    
+    Warps skip ahead in the chart without displaying notes.
+    
+    ```ssc
+    #WARPS:64.000=4.000;
+    ```
+    
+    This warps from beat 64 to beat 68 (skips 4 beats).
+    
+    <Note>
+    Warps replace negative BPM gimmicks from older formats.
+    </Note>
+  </Accordion>
+  
+  <Accordion title="#TIMESIGNATURES">
+    Time signature changes:
+    
+    ```ssc
+    #TIMESIGNATURES:0.000=4=4,64.000=3=4;
+    ```
+  </Accordion>
+  
+  <Accordion title="#TICKCOUNTS">
+    Ticks per beat for holds:
+    
+    ```ssc
+    #TICKCOUNTS:0.000=4;
+    ```
+  </Accordion>
+  
+  <Accordion title="#COMBOS (SSC-specific)">
+    **Format**: `#COMBOS:beat=hitCombo=missCombo,...;`
+    
+    Custom combo multipliers:
+    
+    ```ssc
+    #COMBOS:0.000=1=1,64.000=2=1;
+    ```
+    
+    Doubles combo gain starting at beat 64.
+  </Accordion>
+  
+  <Accordion title="#SPEEDS (SSC-specific)">
+    **Format**: `#SPEEDS:beat=ratio=delay=unit,...;`
+    
+    Scroll speed multiplier changes:
+    
+    ```ssc
+    #SPEEDS:0.000=1.000=0.000=0,
+    64.000=2.000=1.000=0;
+    ```
+    
+    Parameters:
+    - `beat` - When to change
+    - `ratio` - Speed multiplier
+    - `delay` - Delay before change
+    - `unit` - Unit type (0=beats, 1=seconds)
+  </Accordion>
+  
+  <Accordion title="#SCROLLS (SSC-specific)">
+    **Format**: `#SCROLLS:beat=ratio,...;`
+    
+    Visual scroll rate changes (doesn't affect timing):
+    
+    ```ssc
+    #SCROLLS:0.000=1.000,64.000=0.500;
+    ```
+    
+    A ratio of 0 stops scrolling, negative values scroll backwards.
+  </Accordion>
+  
+  <Accordion title="#FAKES (SSC-specific)">
+    **Format**: `#FAKES:beat=length,...;`
+    
+    Fake note regions (notes that don't judge):
+    
+    ```ssc
+    #FAKES:64.000=4.000;
+    ```
+    
+    Notes between beat 64 and 68 don't count as hits or misses.
+  </Accordion>
+  
+  <Accordion title="#LABELS (SSC-specific)">
+    **Format**: `#LABELS:beat=label,...;`
+    
+    Named markers for sections:
+    
+    ```ssc
+    #LABELS:0.000=Intro,64.000=Verse,128.000=Chorus;
+    ```
+    
+    Useful for editor and Rock Band-style section names.
+  </Accordion>
+</AccordionGroup>
+
+### Display Options
+
+<AccordionGroup>
+  <Accordion title="#DISPLAYBPM">
+    BPM display:
+    
+    ```ssc
+    #DISPLAYBPM:140.000;           // Single value
+    #DISPLAYBPM:120.000:180.000;   // Range
+    #DISPLAYBPM:*;                 // Random
+    ```
+  </Accordion>
+  
+  <Accordion title="#SAMPLESTART, #SAMPLELENGTH">
+    Preview timing:
+    
+    ```ssc
+    #SAMPLESTART:45.000;
+    #SAMPLELENGTH:12.000;
+    ```
+  </Accordion>
+  
+  <Accordion title="#SELECTABLE">
+    Selection availability:
+    
+    ```ssc
+    #SELECTABLE:YES;
+    ```
+  </Accordion>
+  
+  <Accordion title="#LASTSECONDHINT">
+    Hint for song length:
+    
+    ```ssc
+    #LASTSECONDHINT:120.500;
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### Advanced Tags
+
+<AccordionGroup>
+  <Accordion title="#BGCHANGES, #FGCHANGES">
+    Background and foreground changes:
+    
+    ```ssc
+    #BGCHANGES:0.000=bg1.png=1.000=0=0=0,
+    64.000=bg2.png=1.000=1=StretchNoLoop=1;
+    ```
+  </Accordion>
+  
+  <Accordion title="#KEYSOUNDS">
+    Keysound file list:
+    
+    ```ssc
+    #KEYSOUNDS:kick.ogg,snare.ogg,hat.ogg;
+    ```
+  </Accordion>
+  
+  <Accordion title="#ATTACKS">
+    Course mode attacks:
+    
+    ```ssc
+    #ATTACKS:TIME=10.0:LEN=5.0:MODS=2x;
+    ```
+  </Accordion>
+  
+  <Accordion title="#INSTRUMENTTRACK">
+    Additional audio tracks:
+    
+    ```ssc
+    #INSTRUMENTTRACK:guitar.ogg,bass.ogg;
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Chart-Level Tags (#NOTEDATA)
+
+Each chart begins with `#NOTEDATA:;` and can include:
+
+### Chart Metadata
+
+<AccordionGroup>
+  <Accordion title="#CHARTNAME (SSC-specific)">
+    **Format**: `#CHARTNAME:text;`
+    
+    Display name for the chart:
+    
+    ```ssc
+    #CHARTNAME:Stamina Chart;
+    ```
+    
+    Added in version 0.74. Older files copy `#DESCRIPTION` to this.
+  </Accordion>
+  
+  <Accordion title="#STEPSTYPE">
+    Game mode/style:
+    
+    ```ssc
+    #STEPSTYPE:dance-single;
+    ```
+    
+    Same values as .SM format.
+  </Accordion>
+  
+  <Accordion title="#DESCRIPTION">
+    Chart description/author:
+    
+    ```ssc
+    #DESCRIPTION:Chart by Username;
+    ```
+  </Accordion>
+  
+  <Accordion title="#CHARTSTYLE (SSC-specific)">
+    **Format**: `#CHARTSTYLE:style;`
+    
+    Chart style categorization:
+    
+    ```ssc
+    #CHARTSTYLE:Stamina;
+    #CHARTSTYLE:Technical;
+    ```
+    
+    Added in version 0.52.
+  </Accordion>
+  
+  <Accordion title="#DIFFICULTY">
+    Difficulty slot:
+    
+    ```ssc
+    #DIFFICULTY:Easy;
+    ```
+    
+    Values: `Beginner`, `Easy`, `Medium`, `Hard`, `Challenge`, `Edit`
+  </Accordion>
+  
+  <Accordion title="#METER">
+    Numeric difficulty:
+    
+    ```ssc
+    #METER:10;
+    ```
+  </Accordion>
+  
+  <Accordion title="#RADARVALUES">
+    Radar values (auto-calculated):
+    
+    ```ssc
+    #RADARVALUES:0.200,0.150,0.100,0.000,0.100;
+    ```
+  </Accordion>
+  
+  <Accordion title="#CREDIT">
+    Chart-specific credit:
+    
+    ```ssc
+    #CREDIT:Chart by Username;
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### Chart-Level Timing (Split Timing)
+
+<Info>
+Including ANY timing tag at the chart level enables split timing - the chart uses its own timing data instead of song-level timing.
+</Info>
+
+All song-level timing tags can be used at chart level:
+
+```ssc
+#NOTEDATA:;
+#STEPSTYPE:dance-single;
+#DIFFICULTY:Hard;
+#METER:12;
+
+// This chart has different timing than the song
+#OFFSET:0.100;  // Enables split timing!
+#BPMS:0.000=160.000,64.000=200.000;
+#STOPS:96.000=0.500;
+#WARPS:128.000=4.000;
+#SPEEDS:0.000=1.000=0.000=0,64.000=2.000=0.500=0;
+#SCROLLS:80.000=0.500;
+#FAKES:100.000=2.000;
+#LABELS:0.000=Intro,64.000=Speedup;
+
+#NOTES:
+0000
+1000
+;
+```
+
+<Warning>
+If even ONE timing tag is present at chart level, ALL timing must be defined at chart level. The chart won't inherit song-level timing.
+</Warning>
+
+### Chart-Level Display
+
+<AccordionGroup>
+  <Accordion title="#DISPLAYBPM (Chart-level)">
+    Chart-specific BPM display:
+    
+    ```ssc
+    #DISPLAYBPM:180.000;
+    ```
+    
+    Added in version 0.75 for songs with varied chart timing.
+  </Accordion>
+  
+  <Accordion title="#ATTACKS (Chart-level)">
+    Chart-specific attacks:
+    
+    ```ssc
+    #ATTACKS:TIME=15.0:LEN=5.0:MODS=Drunk;
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### #NOTES Section
+
+The actual note data, same format as .SM:
+
+```ssc
+#NOTES:
+0000
+1000
+0100
+0010
+,
+0001
+1001
+0110
+1111
+;
+```
+
+Note characters are identical to .SM format:
+- `0` - No note
+- `1` - Normal note
+- `2` - Hold head
+- `3` - Hold tail
+- `4` - Roll head
+- `M` - Mine
+- `K` - Keysound
+- `L` - Lift
+- `F` - Fake
+
+## Complete Example
+
+```ssc
+#VERSION:0.83;
+#TITLE:Example Song;
+#SUBTITLE:;
+#ARTIST:Example Artist;
+#TITLETRANSLIT:;
+#SUBTITLETRANSLIT:;
+#ARTISTTRANSLIT:;
+#GENRE:Dance;
+#ORIGIN:In The Groove;
+#CREDIT:Stepped by Charter;
+#BANNER:banner.png;
+#BACKGROUND:bg.jpg;
+#JACKET:jacket.png;
+#CDTITLE:;
+#MUSIC:song.ogg;
+#OFFSET:0.000;
+#SAMPLESTART:45.000;
+#SAMPLELENGTH:12.000;
+#SELECTABLE:YES;
+#BPMS:0.000=140.000,64.000=180.000;
+#STOPS:96.000=0.500;
+#DELAYS:;
+#WARPS:;
+#TIMESIGNATURES:0.000=4=4;
+#TICKCOUNTS:0.000=4;
+#LABELS:0.000=Intro,64.000=Speedup,128.000=Finish;
+#DISPLAYBPM:140.000:180.000;
+#BGCHANGES:0.000=bg.jpg=1.000=0=0=0;
+
+//---------------dance-single - Easy----------------
+#NOTEDATA:;
+#CHARTNAME:Easy Chart;
+#STEPSTYPE:dance-single;
+#DESCRIPTION:;
+#CHARTSTYLE:;
+#DIFFICULTY:Easy;
+#METER:5;
+#RADARVALUES:0.200,0.150,0.100,0.000,0.100;
+#CREDIT:;
+#NOTES:
+1000
+0000
+0100
+0000
+,
+0010
+0000
+0001
+0000
+;
+
+//---------------dance-single - Hard (Split Timing)----------------
+#NOTEDATA:;
+#CHARTNAME:Hard Chart;
+#STEPSTYPE:dance-single;
+#DESCRIPTION:Different timing;
+#CHARTSTYLE:Technical;
+#DIFFICULTY:Hard;
+#METER:12;
+#RADARVALUES:0.300,0.250,0.150,0.000,0.200;
+#CREDIT:;
+// Split timing - this chart uses different timing
+#OFFSET:0.050;
+#BPMS:0.000=160.000,64.000=200.000;
+#STOPS:80.000=0.250;
+#WARPS:100.000=4.000;
+#SPEEDS:0.000=1.000=0.000=0,64.000=2.000=1.000=0;
+#SCROLLS:96.000=0.500;
+#FAKES:110.000=2.000;
+#DISPLAYBPM:160.000:200.000;
+#NOTES:
+1000
+0100
+0010
+0001
+,
+1000
+0000
+0100
+0000
+0010
+0000
+0001
+0000
+;
+```
+
+## Advanced Gimmicks
+
+### Warps
+
+Warps instantly skip forward in the chart:
+
+```ssc
+#WARPS:64.000=8.000;
+```
+
+- Chart warps from beat 64 to beat 72
+- Notes in the warp range aren't displayed
+- Music continues normally
+
+### Speed Changes
+
+Change scroll speed mid-chart:
+
+```ssc
+#SPEEDS:0.000=1.000=0.000=0,    // Normal speed, instant change
+64.000=2.000=2.000=0,            // 2x speed, 2-beat transition
+128.000=0.5=1.000=1;             // 0.5x speed, 1-second transition
+```
+
+### Scrolls
+
+Change visual scroll rate:
+
+```ssc
+#SCROLLS:0.000=1.000,    // Normal
+64.000=0.000,            // Stop scrolling
+96.000=-1.000,           // Reverse
+128.000=1.000;           // Normal again
+```
+
+### Fakes
+
+Regions where notes don't judge:
+
+```ssc
+#FAKES:64.000=4.000,128.000=8.000;
+```
+
+Notes between beats 64-68 and 128-136 are fake.
+
+## Split Timing Best Practices
+
+<Tip>
+- Only use split timing when charts genuinely need different timing
+- Keep song-level timing as the "default" for most charts
+- Use split timing for:
+  - Charts with different sync
+  - Gimmick charts with unique timing
+  - Charts using advanced features
+</Tip>
+
+<Warning>
+- Including ANY timing tag enables split timing
+- ALL timing must be redefined at chart level
+- No inheritance from song-level timing
+- More maintenance when updating timing
+</Warning>
+
+## Converting .SM to .SSC
+
+StepMania automatically converts .SM to .SSC:
+
+1. Open song in Edit Mode
+2. Make any edit
+3. Save
+4. A .SSC file is created
+
+The .SSC includes:
+- All .SM data
+- Version tag
+- Extended structure
+- No per-chart timing (unless you add it)
+
+## Tips and Best Practices
+
+<Tip>
+- Always include `#VERSION:0.83;` as the first line
+- Use `#CHARTNAME` for descriptive chart names
+- Use `#LABELS` to mark song sections in editor
+- Test split timing charts thoroughly
+- Use warps instead of negative BPMs
+- Document custom gimmicks in descriptions
+</Tip>
+
+<Warning>
+- Format may change in future versions
+- Not all StepMania forks support .SSC
+- Complex gimmicks may not work in older versions
+- Always back up original .SM files
+</Warning>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="SM Format" icon="arrow-left" href="/simfiles/sm-format">
+    Learn about the classic .SM format
+  </Card>
+  
+  <Card title="Other Formats" icon="files" href="/simfiles/supported-formats">
+    Explore legacy simfile formats
+  </Card>
+</CardGroup>

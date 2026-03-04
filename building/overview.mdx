@@ -1,0 +1,158 @@
+---
+title: Build System Overview
+description: Overview of StepMania's CMake-based build system
+---
+
+StepMania uses [CMake](http://www.cmake.org/) as its build system across all supported platforms. CMake generates platform-specific build files for Visual Studio on Windows, Xcode on macOS, and Makefiles on Linux.
+
+## CMake Requirements
+
+### Minimum Version
+
+StepMania requires CMake 2.8.12 or higher. The recommended versions are 3.2.3 or newer.
+
+### Installation
+
+<Tabs>
+  <Tab title="Windows">
+    Download from [CMake's download page](http://www.cmake.org/download/) or use Chocolatey:
+    ```bash
+    choco install cmake
+    ```
+  </Tab>
+  <Tab title="macOS">
+    Use Homebrew or MacPorts:
+    ```bash
+    brew install cmake
+    # or
+    port install cmake
+    ```
+  </Tab>
+  <Tab title="Linux">
+    Use your distribution's package manager:
+    ```bash
+    # Debian/Ubuntu
+    sudo apt-get install cmake
+    
+    # Fedora
+    sudo dnf install cmake
+    
+    # Arch
+    sudo pacman -S cmake
+    ```
+  </Tab>
+</Tabs>
+
+## Build Configuration
+
+### CMake Variables
+
+StepMania's build system supports numerous configuration options defined in `CMake/DefineOptions.cmake`:
+
+#### Core Options
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `WITH_NETWORKING` | ON | Build with networking support |
+| `WITH_SSE2` | ON | Enable SSE2 optimizations |
+| `WITH_JPEG` | ON | Enable JPEG image support |
+| `WITH_FULL_RELEASE` | OFF | Build as a full release |
+
+#### Media Format Support
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `WITH_GPL_LIBS` | ON | Include GPL-licensed libraries (required for MP3) |
+| `WITH_WAV` | ON | Enable WAV audio support |
+| `WITH_MP3` | ON | Enable MP3 audio support (requires GPL libs) |
+| `WITH_OGG` | ON | Enable OGG/Vorbis support |
+| `WITH_FFMPEG` | ON | Enable FFmpeg for video support (non-MSVC) |
+
+#### System Library Options
+
+You can choose to use system-provided libraries instead of bundled ones:
+
+- `WITH_SYSTEM_PNG`
+- `WITH_SYSTEM_OGG`
+- `WITH_SYSTEM_GLEW`
+- `WITH_SYSTEM_FFMPEG` (Linux only)
+- `WITH_SYSTEM_JPEG`
+- `WITH_SYSTEM_ZLIB`
+
+### Build Types
+
+For Makefile generators, you must specify a build type:
+
+<CodeGroup>
+```bash Debug Build
+cmake -DCMAKE_BUILD_TYPE=Debug ..
+```
+
+```bash Release Build
+cmake -DCMAKE_BUILD_TYPE=Release ..
+```
+
+```bash Other Build Types
+cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo ..
+cmake -DCMAKE_BUILD_TYPE=MinSizeRel ..
+```
+</CodeGroup>
+
+<Note>
+IDE-based generators (Visual Studio, Xcode) do not require build type specification at configure time. You can select the build configuration directly in the IDE.
+</Note>
+
+## Project Structure
+
+The CMake build system is organized as follows:
+
+```
+StepMania/
+├── CMakeLists.txt           # Root CMake configuration
+├── StepmaniaCore.cmake      # Core build setup and platform detection
+├── Build/                   # Build directory (recommended workspace)
+│   ├── README.md           # CMake usage instructions
+│   └── INSTALL.md          # Installation instructions
+├── CMake/
+│   ├── DefineOptions.cmake # Build option definitions
+│   ├── SMDefs.cmake        # Version and timestamp configuration
+│   ├── CMakeMacros.cmake   # Helper macros
+│   └── Modules/            # Custom find modules
+├── src/
+│   └── CMakeLists.txt      # Main executable configuration
+└── extern/                  # External library projects
+```
+
+## Version Information
+
+StepMania's version is defined in `CMake/SMDefs.cmake`:
+
+```cmake
+SM_VERSION_MAJOR: 5
+SM_VERSION_MINOR: 1
+SM_VERSION_PATCH: 0
+```
+
+The build system automatically retrieves the Git commit hash to create version strings like `5.1-git-abc1234`.
+
+## Platform Detection
+
+`StepmaniaCore.cmake` automatically detects the platform and sets:
+
+- **Linux**: `LINUX=TRUE`, C++ standard: `gnu++11`
+- **macOS**: `MACOSX=TRUE`, C++ standard: `gnu++14`, Deployment target: `10.9`
+- **BSD**: `BSD=TRUE`, C++ standard: `gnu++11`
+
+## Next Steps
+
+<CardGroup cols={3}>
+  <Card title="Windows Build" icon="windows" href="/building/windows">
+    Build with Visual Studio
+  </Card>
+  <Card title="macOS Build" icon="apple" href="/building/macos">
+    Build with Xcode
+  </Card>
+  <Card title="Linux Build" icon="linux" href="/building/linux">
+    Build with Make
+  </Card>
+</CardGroup>

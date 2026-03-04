@@ -1,80 +1,310 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: 'Quick Start'
+description: 'Get up and running with StepMania in minutes'
 ---
 
-## Get started in three steps
+## Welcome to StepMania
 
-Get your documentation site running locally and make your first customization.
-
-### Step 1: Set up your local environment
-
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
-
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
-
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+StepMania is an advanced cross-platform rhythm game for home and arcade use. This guide will help you get started playing your first song.
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  If you haven't installed StepMania yet, check out the [Installation Guide](/installation) first.
 </Note>
+
+## First Launch
+
+When you first launch StepMania, you'll be greeted with the main menu. Here's what to expect:
+
+<Steps>
+  <Step title="Launch StepMania">
+    <Tabs>
+      <Tab title="Windows">
+        - Navigate to your installation directory (default: `C:\Program Files (x86)\Stepmania 5`)
+        - Double-click `StepMania.exe` to launch
+      </Tab>
+      <Tab title="macOS">
+        - Open your Applications folder
+        - Double-click `StepMania.app`
+      </Tab>
+      <Tab title="Linux">
+        - Launch from your application menu, or
+        - Run `stepmania` from the terminal
+        ```bash
+        stepmania
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+  <Step title="Navigate the Main Menu">
+    Use the arrow keys or dance pad to navigate:
+    - **Arrow Keys** - Navigate menu options
+    - **Enter** - Select an option
+    - **Escape** - Go back to the previous screen
+  </Step>
+  <Step title="Select Game Mode">
+    From the main menu, choose a game mode:
+    - **Solo** - Single player mode
+    - **Versus** - Two player competitive mode
+    - **Double** - Play with two dance pads
+  </Step>
+</Steps>
+
+## Playing Your First Song
+
+<Steps>
+  <Step title="Choose a Song">
+    Browse through the available songs using the arrow keys:
+    - **Up/Down Arrows** - Navigate through songs
+    - **Left/Right Arrows** - Navigate between song groups
+    - **Enter** - Select a song
+  </Step>
+  <Step title="Select Difficulty">
+    Choose your difficulty level:
+    - **Beginner** - For first-time players (3-5 arrows)
+    - **Easy** - Simple patterns (5-7 arrows)
+    - **Medium** - Moderate challenge (7-9 arrows)
+    - **Hard** - Advanced patterns (9+ arrows)
+    - **Expert** - Maximum difficulty (10+ arrows)
+
+    <Info>
+      Start with Beginner or Easy difficulty if you're new to rhythm games!
+    </Info>
+  </Step>
+  <Step title="Play the Song">
+    Once the song starts:
+    - Watch the arrows scroll upward on the screen
+    - Press the corresponding arrow key when the arrow reaches the target zone
+    - Time your steps to the beat of the music
+
+    **Basic Scoring:**
+    - **Marvelous** - Perfect timing
+    - **Perfect** - Excellent timing
+    - **Great** - Good timing
+    - **Good** - Acceptable timing
+    - **Boo** - Poor timing (breaks combo)
+    - **Miss** - No input or too far off (breaks combo)
+  </Step>
+  <Step title="View Your Results">
+    After completing the song, you'll see:
+    - Your grade (SSS, SS, S, A, B, C, D, or F)
+    - Accuracy percentage
+    - Max combo achieved
+    - Detailed breakdown of your timing
+  </Step>
+</Steps>
+
+## Command Line Options
+
+StepMania supports various command line arguments for advanced configuration:
+
+<Tabs>
+  <Tab title="Game Options">
+    ```bash
+    # Join player(s) automatically
+    stepmania --player=1
+    stepmania --player=1 --player=2
+
+    # Set game mode
+    stepmania --mode=<mode>
+
+    # Connect to online server
+    stepmania --netip=localhost
+    ```
+  </Tab>
+  <Tab title="Appearance">
+    ```bash
+    # Set theme
+    stepmania --theme=default
+    stepmania --theme="theme with spaces"
+
+    # Set language
+    stepmania --language=en
+    ```
+  </Tab>
+  <Tab title="Preferences">
+    ```bash
+    # Load arcade preferences
+    stepmania --Type=arcade
+
+    # Set custom metrics
+    stepmania --metric=Element::Metric=Value
+    ```
+  </Tab>
+  <Tab title="Utilities">
+    ```bash
+    # Display version information
+    stepmania --version
+
+    # Install package file
+    stepmania moonlight.smzip
+
+    # Export Lua documentation
+    stepmania --ExportLuaInformation
+    ```
+  </Tab>
+</Tabs>
+
+<Note>
+  All arguments use double dashes (`--`). For example: `stepmania --version`
+</Note>
+
+## Default Controls
+
+### Keyboard Controls (4-Panel Dance Mode)
+
+<Tabs>
+  <Tab title="Player 1">
+    | Action | Key |
+    |--------|-----|
+    | Left Arrow | Left Arrow Key |
+    | Down Arrow | Down Arrow Key |
+    | Up Arrow | Up Arrow Key |
+    | Right Arrow | Right Arrow Key |
+  </Tab>
+  <Tab title="Player 2">
+    | Action | Key |
+    |--------|-----|
+    | Left Arrow | Z |
+    | Down Arrow | X |
+    | Up Arrow | C |
+    | Right Arrow | V |
+  </Tab>
+  <Tab title="Menu Controls">
+    | Action | Key |
+    |--------|-----|
+    | Navigate | Arrow Keys |
+    | Select/Confirm | Enter |
+    | Back/Cancel | Escape |
+    | Start | Enter |
+  </Tab>
+</Tabs>
+
+<Info>
+  You can customize controls in the Options menu under Input Settings.
+</Info>
+
+## Adding Custom Songs
+
+StepMania supports custom song packs in various formats:
+
+<Steps>
+  <Step title="Download Song Packs">
+    Download song packs from the StepMania community:
+    - Files typically end in `.smzip` or are in folders
+    - Ensure songs are in `.sm` or `.ssc` format
+  </Step>
+  <Step title="Install Song Packs">
+    <Tabs>
+      <Tab title="SMZIP Files">
+        Install package files via command line:
+        ```bash
+        stepmania moonlight.smzip
+        ```
+        Or simply double-click the `.smzip` file if StepMania is set as the default handler.
+      </Tab>
+      <Tab title="Manual Installation">
+        Copy song folders to the Songs directory:
+
+        **Windows:**
+        ```
+        C:\Program Files (x86)\Stepmania 5\Songs\
+        ```
+
+        **macOS:**
+        ```
+        /Applications/StepMania.app/Contents/Resources/Songs/
+        ```
+
+        **Linux:**
+        ```
+        /usr/local/stepmania-5.1/Songs/
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+  <Step title="Reload Songs">
+    Press **F2** while on the song selection screen to reload all songs.
+  </Step>
+</Steps>
+
+## Tips for New Players
+
+<AccordionGroup>
+  <Accordion title="Practice Mode" icon="dumbbell">
+    - Slow down songs to practice difficult sections
+    - Found in the modifiers menu before starting a song
+    - Gradually increase speed as you improve
+  </Accordion>
+  <Accordion title="Calibration" icon="sliders">
+    - If arrows seem mistimed, you may need to calibrate
+    - Go to Options → Calibrate Audio Sync
+    - Follow the on-screen instructions
+  </Accordion>
+  <Accordion title="Watch Your Timing" icon="clock">
+    - Focus on hitting notes at the right time, not just hitting them
+    - Watch the judgment text (Marvelous, Perfect, etc.)
+    - Aim for consistency over speed
+  </Accordion>
+  <Accordion title="Use Life Gauge Modifiers" icon="heart">
+    - Different life gauge types affect difficulty
+    - **Bar**: Standard life bar (default)
+    - **Battery**: Limited number of misses (challenge mode)
+    - **Time**: Time-based survival
+  </Accordion>
+</AccordionGroup>
+
+## Common Issues
+
+<AccordionGroup>
+  <Accordion title="Songs Not Appearing">
+    - Press **F2** on the song selection screen to reload
+    - Verify songs are in the correct directory
+    - Check that song files include `.sm` or `.ssc` files
+  </Accordion>
+  <Accordion title="Audio Sync Issues">
+    - Calibrate your audio sync in Options
+    - Some songs may have individual timing adjustments needed
+    - Check your audio device settings in Options
+  </Accordion>
+  <Accordion title="Controller Not Working">
+    - Navigate to Options → Input Settings
+    - Map your controller buttons
+    - Test inputs before starting a song
+  </Accordion>
+</AccordionGroup>
+
+## What's Next?
+
+Now that you've played your first song, here are some ways to enhance your experience:
+
+<CardGroup cols={2}>
+  <Card title="Explore Themes" icon="palette">
+    Customize the look and feel of StepMania with different themes
+  </Card>
+  <Card title="Join the Community" icon="users">
+    Connect with other players online and share scores
+  </Card>
+  <Card title="Create Content" icon="wand-magic-sparkles">
+    Learn to create your own step charts and themes
+  </Card>
+  <Card title="Advanced Settings" icon="gears">
+    Dive into the configuration options to fine-tune your experience
+  </Card>
+</CardGroup>
+
+## Resources
+
+<CardGroup cols={2}>
+  <Card title="Official Website" icon="globe" href="https://www.stepmania.com/">
+    Visit the official StepMania website
+  </Card>
+  <Card title="Lua API Documentation" icon="code" href="https://quietly-turning.github.io/Lua-For-SM5/">
+    Learn to script and theme with Lua
+  </Card>
+  <Card title="GitHub Repository" icon="github" href="https://github.com/stepmania/stepmania">
+    View source code and report issues
+  </Card>
+  <Card title="IRC Chat" icon="comments" href="irc://irc.freenode.net/#stepmania-devs">
+    Join the developer community on IRC
+  </Card>
+</CardGroup>

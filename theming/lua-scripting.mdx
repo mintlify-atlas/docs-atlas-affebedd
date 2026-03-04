@@ -1,0 +1,591 @@
+---
+title: Lua Scripting for Themes
+description: Write Lua scripts to add dynamic behavior and helper functions to your theme
+---
+
+Lua scripts in the `Scripts/` directory are loaded at theme startup and provide reusable functions, theme preferences, and dynamic behavior throughout your theme.
+
+## What are Theme Scripts?
+
+Theme scripts are Lua files in the `Scripts/` directory that:
+
+- Define helper functions used in metrics and BGAnimations
+- Store theme preferences and configuration
+- Calculate dynamic values based on game state
+- Provide color schemes and styling functions
+
+## Script Loading
+
+Scripts are loaded alphabetically at theme startup:
+
+```
+Scripts/
+├── 02 BranchOverrides.lua
+├── 02 Colors.lua
+├── 02 ThemePrefs.lua
+├── 02 Utilities.lua
+├── 03 Gameplay.lua
+├── 04 Other.lua
+└── 04 item_scroller.lua
+```
+
+<Note>
+  Number prefixes (01, 02, 03...) control load order. Scripts with lower numbers load first.
+</Note>
+
+This is important because later scripts can use functions defined in earlier scripts.
+
+## Script Types
+
+### Theme Preferences
+
+Define user-configurable theme options.
+
+```lua:Themes/default/Scripts/02 ThemePrefs.lua
+local function OptionNameString(str)
+  return THEME:GetString('OptionNames',str)
+end
+
+local Prefs = {
+  AutoSetStyle = {
+    Default = true,
+    Choices = { OptionNameString('Off'), OptionNameString('On') },
+    Values = { false, true }
+  },
+  
+  GameplayShowStepsDisplay = {
+    Default = true,
+    Choices = { OptionNameString('Off'), OptionNameString('On') },
+    Values = { false, true }
+  },
+  
+  NotePosition = {
+    Default = true,
+    Choices = { OptionNameString('Normal'), OptionNameString('Lower') },
+    Values = { true, false }
+  },
+  
+  ComboOnRolls = {
+    Default = false,
+    Choices = { OptionNameString('Off'), OptionNameString('On') },
+    Values = { false, true }
+  },
+  
+  ComboUnderField = {
+    Default = true,
+    Choices = { OptionNameString('Off'), OptionNameString('On') },
+    Values = { false, true }
+  },
+}
+```
+
+**Structure:**
+- `Default` - Initial value
+- `Choices` - Display names for options
+- `Values` - Actual values (must match Choices length)
+
+**Usage in Metrics:**
+```ini
+AutoSetStyle=ThemePrefs.Get("AutoSetStyle")
+ComboUnderField=ComboUnderField()
+```
+
+### Color Schemes
+
+Define color palettes for consistent theming.
+
+```lua:Themes/default/Scripts/02 Colors.lua
+function ScreenColor(screen)
+  local colors = {
+    ["ScreenSelectStyle"]       = ScreenColors.Style,
+    ["ScreenSelectPlayMode"]    = ScreenColors.PlayMode,
+    ["ScreenSelectMusic"]       = ScreenColors.Music,
+    ["ScreenPlayerOptions"]     = ScreenColors.PlayerOptions,
+    ["ScreenEvaluationNormal"]  = ScreenColors.Evaluation,
+    ["Default"]                 = ScreenColors.Default,
+  }
+  
+  if colors[screen] then
+    return colors[screen]
+  else
+    return colors["Default"]
+  end
+end
+
+ScreenColors = {
+  Style           = color("#882D47"),
+  PlayMode        = color("#882D47"),
+  Music           = color("#882D47"),
+  PlayerOptions   = color("#882D47"),
+  Evaluation      = color("#882D47"),
+  StageInformation = color("#D05722"),
+  Edit            = color("#B34754"),
+  Default         = color("#882D47"),
+}
+
+ModeIconColors = {
+  Normal      = color("#1AE0E4"),
+  Rave        = color("#3ACF2A"),
+  Nonstop     = color("#CFC42A"),
+  Oni         = color("#CF502A"),
+  Endless     = color("#981F41"),
+}
+```
+
+**Usage:**
+```lua
+-- In BGAnimations
+self:diffuse(ScreenColor("Default"))
+
+-- In metrics
+InitCommand=diffuse,ScreenColor("Music")
+```
+
+### Gameplay Functions
+
+Calculate gameplay-related values dynamically.
+
+```lua:Themes/default/Scripts/03 Gameplay.lua
+-- Receptor position based on theme preferences
+local tNotePositions = {
+  -- StepMania 3.9/4.0
+  Normal = { -144, 144, },
+  -- ITG
+  Lower = { -125, 145, }
+}
+
+function GetTapPosition(sType)
+  local bCategory = (sType == 'Standard') and 1 or 2
+  local bPreference = ThemePrefs.Get("NotePosition") and "Normal" or "Lower"
+  local tNotePos = tNotePositions[bPreference]
+  return tNotePos[bCategory]
+end
+
+-- Combo under field preference
+function ComboUnderField()
+  return ThemePrefs.Get("ComboUnderField")
+end
+
+-- Boss song threshold
+function GetExtraColorThreshold()
+  local ret = {
+    ["old"] = 10,
+    ["X"] = 15,
+    ["pump"] = 21,
+  }
+  return ret[ThemePrefs.Get("PreferredMeter")] or 10
+end
+
+-- Lowest judgment allowed to increment combo
+function ComboContinue()
+  local Continue = {
+    dance = GAMESTATE:GetPlayMode() == "PlayMode_Oni" and "TapNoteScore_W2" or "TapNoteScore_W3",
+    pump = "TapNoteScore_W3",
+    beat = "TapNoteScore_W3",
+    kb7 = "TapNoteScore_W3",
+    para = "TapNoteScore_W4"
+  }
+  
+  if ThemePrefs.Get("CustomComboContinue") ~= "default" then
+    return ThemePrefs.Get("CustomComboContinue")
+  else
+    return Continue[GAMESTATE:GetCurrentGame():GetName()] or "TapNoteScore_W3"
+  end
+end
+
+-- Lowest judgment allowed to maintain combo
+function ComboMaintain()
+  local Maintain = {
+    dance = "TapNoteScore_W3",
+    pump = "TapNoteScore_W4",
+    beat = "TapNoteScore_W3",
+    kb7 = "TapNoteScore_W3",
+    para = "TapNoteScore_W4"
+  }
+  
+  if ThemePrefs.Get("CustomComboMaintain") ~= "default" then
+    return ThemePrefs.Get("CustomComboMaintain")
+  else
+    return Maintain[GAMESTATE:GetCurrentGame():GetName()] or "TapNoteScore_W3"
+  end
+end
+```
+
+**Usage in Metrics:**
+```ini:Themes/default/metrics.ini
+[Player]
+ReceptorArrowsYStandard=GetTapPosition('Standard')
+ReceptorArrowsYReverse=GetTapPosition('Reverse')
+ComboUnderField=ComboUnderField()
+```
+
+### Layout Functions
+
+Calculate dynamic layouts based on item counts.
+
+```lua:Themes/default/Scripts/03 Gameplay.lua
+function ScreenSelectStylePositions(count)
+  local poses = {}
+  local choice_size = 192
+  
+  for i = 1, count do
+    local start_x = _screen.cx + ((choice_size / 1.5) * (i - math.ceil(count/2)))
+    poses[#poses+1] = start_x
+  end
+  
+  return poses
+end
+```
+
+## Common Use Cases
+
+### 1. Color Functions
+
+```lua
+-- Darken a color
+function ColorDarkTone(c)
+  return {
+    c[1] * 0.5,
+    c[2] * 0.5,
+    c[3] * 0.5,
+    c[4]
+  }
+end
+
+-- Player colors
+function PlayerColor(pn)
+  if pn == PLAYER_1 then
+    return color("#FF0000")
+  elseif pn == PLAYER_2 then
+    return color("#0000FF")
+  end
+  return color("#FFFFFF")
+end
+```
+
+### 2. Difficulty Colors
+
+```lua
+function DifficultyColor(diff)
+  local colors = {
+    Difficulty_Beginner = color("#00CCFF"),
+    Difficulty_Easy = color("#00FF00"),
+    Difficulty_Medium = color("#FFFF00"),
+    Difficulty_Hard = color("#FF0000"),
+    Difficulty_Challenge = color("#FF00FF"),
+    Difficulty_Edit = color("#999999"),
+  }
+  return colors[diff] or color("#FFFFFF")
+end
+```
+
+### 3. Time Formatting
+
+```lua
+function SecondsToMMSSMsMs(seconds)
+  local minutes = math.floor(seconds / 60)
+  local secs = math.floor(seconds % 60)
+  local ms = math.floor((seconds % 1) * 100)
+  return string.format("%02d:%02d.%02d", minutes, secs, ms)
+end
+```
+
+### 4. Grade Functions
+
+```lua
+function GetGradeColor(grade)
+  local colors = {
+    Grade_Tier01 = color("#00CCFF"), -- AAAA
+    Grade_Tier02 = color("#00FF00"), -- AAA
+    Grade_Tier03 = color("#FFFF00"), -- AA
+    Grade_Tier04 = color("#FFA500"), -- A
+    Grade_Tier05 = color("#FF0000"), -- B
+    Grade_Tier06 = color("#800080"), -- C
+    Grade_Tier07 = color("#808080"), -- D
+  }
+  return colors[grade] or color("#FFFFFF")
+end
+```
+
+## Accessing Game State
+
+### Current Song Info
+
+```lua
+local song = GAMESTATE:GetCurrentSong()
+if song then
+  local title = song:GetDisplayFullTitle()
+  local artist = song:GetDisplayArtist()
+  local bpm = song:GetDisplayBpms()
+end
+```
+
+### Player Info
+
+```lua
+local pn = GAMESTATE:GetMasterPlayerNumber()
+if GAMESTATE:IsPlayerEnabled(PLAYER_1) then
+  -- Player 1 is active
+end
+```
+
+### Current Game Mode
+
+```lua
+local mode = GAMESTATE:GetPlayMode()
+if mode == "PlayMode_Oni" then
+  -- Oni mode logic
+end
+
+local game = GAMESTATE:GetCurrentGame():GetName()
+-- Returns: "dance", "pump", "beat", etc.
+```
+
+### Current Steps/Difficulty
+
+```lua
+local steps = GAMESTATE:GetCurrentSteps(PLAYER_1)
+if steps then
+  local diff = steps:GetDifficulty()
+  local meter = steps:GetMeter()
+  local radar = steps:GetRadarValues(PLAYER_1)
+end
+```
+
+## Theme Preference System
+
+The theme preference system allows users to customize theme behavior.
+
+### Defining Preferences
+
+```lua
+local Prefs = {
+  PreferenceName = {
+    Default = value,
+    Choices = { "Choice 1", "Choice 2" },
+    Values = { value1, value2 }
+  }
+}
+```
+
+### Getting Preference Values
+
+```lua
+-- In scripts
+local value = ThemePrefs.Get("PreferenceName")
+
+-- In metrics
+Key=ThemePrefs.Get("PreferenceName")
+```
+
+### Setting Preferences
+
+```lua
+ThemePrefs.Set("PreferenceName", value)
+```
+
+## Advanced Patterns
+
+### Conditional Functions
+
+```lua
+function GetSongColor(song)
+  if not song then return color("#FFFFFF") end
+  
+  local bpms = song:GetDisplayBpms()
+  if bpms[1] > 200 then
+    return color("#FF0000") -- Fast songs are red
+  elseif bpms[1] < 100 then
+    return color("#0000FF") -- Slow songs are blue
+  else
+    return color("#00FF00") -- Normal songs are green
+  end
+end
+```
+
+### Lookup Tables
+
+```lua
+local ModifierNames = {
+  ["1x"] = "1x Speed",
+  ["2x"] = "2x Speed",
+  ["C450"] = "C450",
+  ["Reverse"] = "Reverse",
+  ["Hidden"] = "Hidden",
+}
+
+function GetModifierName(mod)
+  return ModifierNames[mod] or mod
+end
+```
+
+### Caching for Performance
+
+```lua
+local cached_song_colors = {}
+
+function GetSongColorCached(song)
+  if not song then return color("#FFFFFF") end
+  
+  local key = song:GetSongDir()
+  if cached_song_colors[key] then
+    return cached_song_colors[key]
+  end
+  
+  local c = CalculateSongColor(song)
+  cached_song_colors[key] = c
+  return c
+end
+```
+
+## Debugging Scripts
+
+### Print to Console
+
+```lua
+print("Debug message: " .. tostring(value))
+```
+
+### On-Screen Messages
+
+```lua
+SCREENMAN:SystemMessage("Debug: " .. tostring(value))
+```
+
+### Error Handling
+
+```lua
+function SafeGetSongTitle()
+  local song = GAMESTATE:GetCurrentSong()
+  if not song then
+    return "No Song"
+  end
+  
+  local success, title = pcall(function()
+    return song:GetDisplayFullTitle()
+  end)
+  
+  if success then
+    return title
+  else
+    return "Error loading title"
+  end
+end
+```
+
+## Best Practices
+
+<Steps>
+  <Step title="Use descriptive function names">
+    Make function purposes clear:
+    
+    ```lua
+    -- Good
+    function GetDifficultyColor(diff)
+    
+    -- Bad
+    function gc(d)
+    ```
+  </Step>
+  
+  <Step title="Check for nil values">
+    Always verify game state:
+    
+    ```lua
+    local song = GAMESTATE:GetCurrentSong()
+    if song then
+      -- Safe to use song methods
+    end
+    ```
+  </Step>
+  
+  <Step title="Group related functions">
+    Organize scripts by purpose:
+    - Colors in one file
+    - Gameplay logic in another
+    - Utilities separate
+  </Step>
+  
+  <Step title="Use local for internal helpers">
+    Keep helper functions local:
+    
+    ```lua
+    -- Only this file can use it
+    local function helperFunction()
+      -- ...
+    end
+    
+    -- Theme-wide access
+    function PublicFunction()
+      helperFunction()
+    end
+    ```
+  </Step>
+</Steps>
+
+## Example: Complete Color Script
+
+```lua
+-- 02 Colors.lua
+
+-- Screen-based colors
+ScreenColors = {
+  Style = color("#882D47"),
+  Music = color("#882D47"),
+  Evaluation = color("#882D47"),
+  Default = color("#882D47"),
+}
+
+function ScreenColor(screen)
+  return ScreenColors[screen] or ScreenColors.Default
+end
+
+-- Difficulty colors
+local DiffColors = {
+  Difficulty_Beginner = color("#00CCFF"),
+  Difficulty_Easy = color("#00FF00"),
+  Difficulty_Medium = color("#FFFF00"),
+  Difficulty_Hard = color("#FF0000"),
+  Difficulty_Challenge = color("#FF00FF"),
+  Difficulty_Edit = color("#999999"),
+}
+
+function DifficultyColor(diff)
+  return DiffColors[diff] or color("#FFFFFF")
+end
+
+-- Color manipulation
+function ColorDarkTone(c)
+  return {
+    c[1] * 0.5,
+    c[2] * 0.5,
+    c[3] * 0.5,
+    c[4]
+  }
+end
+
+function ColorLightTone(c)
+  return {
+    c[1] + (1 - c[1]) * 0.5,
+    c[2] + (1 - c[2]) * 0.5,
+    c[3] + (1 - c[3]) * 0.5,
+    c[4]
+  }
+end
+
+-- Player colors
+function PlayerColor(pn)
+  if pn == PLAYER_1 then
+    return color("#FF0000")
+  elseif pn == PLAYER_2 then
+    return color("#0000FF")
+  end
+  return color("#FFFFFF")
+end
+```
+
+## Next Steps
+
+- Apply scripts in [metrics.ini](/theming/metrics)
+- Use script functions in [BGAnimations](/theming/bganimations)
+- Understand [theme structure](/theming/theme-structure)

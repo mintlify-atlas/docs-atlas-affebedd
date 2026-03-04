@@ -1,0 +1,151 @@
+---
+title: Introduction to Theming
+description: Learn the fundamentals of creating custom themes for StepMania
+---
+
+StepMania themes allow you to completely customize the look and feel of the game. A theme is comprised of multiple components that work together to create the user interface.
+
+## What is a Theme?
+
+A StepMania theme is a collection of files that control:
+- Visual appearance (graphics, colors, layouts)
+- Screen behavior and transitions
+- User interface elements
+- Text and localization
+- Audio feedback
+
+## Core Components
+
+### Metrics
+The `metrics.ini` file contains the core configuration of a theme. Most everything that has to do with StepMania's built-in types and elements will be found here.
+
+### BGAnimations
+BGAnimations are used to decorate screens using Lua scripting. They allow for dynamic, animated content and custom interface elements.
+
+### Graphics
+Image files used throughout the theme, including backgrounds, icons, and decorative elements.
+
+### Fonts
+Custom fonts for displaying text. StepMania fonts consist of image files and configuration data.
+
+### Sounds
+Audio files that play during gameplay and menu navigation.
+
+### Languages
+Localization files (`.ini` format) containing translated strings for different languages.
+
+### Scripts
+Lua scripts loaded on startup that define helper functions, theme preferences, and gameplay logic.
+
+## Requirements
+
+To create a StepMania theme, you'll need:
+
+- **StepMania** (sm-ssc or StepMania 5)
+- **Text editor** with syntax highlighting (for Lua and INI files)
+- **Graphics editor** (for creating and editing images)
+- **Sound editor** (optional, for custom audio)
+
+## Theme Structure
+
+A basic theme directory looks like this:
+
+```
+Themes/
+  YourTheme/
+    metrics.ini
+    ThemeInfo.ini
+    BGAnimations/
+    Fonts/
+    Graphics/
+    Languages/
+    Scripts/
+    Sounds/
+```
+
+## Getting Started
+
+<Steps>
+  <Step title="Create theme directory">
+    Create a new folder in `Themes/` with your theme name:
+    
+    ```bash
+    mkdir Themes/MyTheme
+    ```
+  </Step>
+  
+  <Step title="Create ThemeInfo.ini">
+    Add basic theme information:
+    
+    ```ini
+    [ThemeInfo]
+    DisplayName=My Theme
+    Author=Your Name
+    ```
+  </Step>
+  
+  <Step title="Set fallback theme">
+    Create `metrics.ini` with fallback configuration:
+    
+    ```ini
+    [Global]
+    FallbackTheme=_fallback
+    
+    [Common]
+    ScreenWidth=1
+    ScreenHeight=720
+    ```
+  </Step>
+  
+  <Step title="Test your theme">
+    Launch StepMania with your theme:
+    
+    ```bash
+    ./stepmania --theme="MyTheme"
+    ```
+    
+    Or change the theme in game options.
+  </Step>
+</Steps>
+
+## Fallback System
+
+StepMania uses a fallback system where themes can inherit from other themes. The `_fallback` theme provides default implementations for all screens. Your theme only needs to override the elements you want to customize.
+
+```ini
+[Global]
+FallbackTheme=_fallback
+```
+
+This means you can start with a minimal theme and gradually add customizations.
+
+## Next Steps
+
+- Learn about [theme structure](/theming/theme-structure) and file organization
+- Explore the [metrics system](/theming/metrics) for configuring screens
+- Create your first [BGAnimation](/theming/bganimations)
+- Add [Lua scripting](/theming/lua-scripting) for dynamic behavior
+
+## Example: Default Theme
+
+The `default` theme included with StepMania is an excellent reference:
+
+```ini
+# From Themes/default/ThemeInfo.ini
+[ThemeInfo]
+DisplayName=Default
+Author=The Lambda Project
+```
+
+```ini
+# From Themes/default/metrics.ini
+[Global]
+FallbackTheme=_fallback
+
+[Common]
+ScreenWidth=1
+ScreenHeight=720
+AutoSetStyle=ThemePrefs.Get("AutoSetStyle")
+```
+
+Explore the `Themes/default/` directory to see real-world examples of all theming concepts.

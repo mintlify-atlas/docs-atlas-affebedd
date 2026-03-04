@@ -1,0 +1,332 @@
+---
+title: Building on macOS
+description: Step-by-step guide to building StepMania on macOS with Xcode
+---
+
+This guide covers building StepMania on macOS using Xcode and CMake.
+
+## Prerequisites
+
+### System Requirements
+
+- **macOS Version**: 10.6.8 or higher (10.9+ recommended for building)
+- **Xcode**: Latest version recommended
+- **CMake**: 2.8.12 or higher
+
+### Installation
+
+<Steps>
+  <Step title="Install Xcode">
+    Download and install Xcode from the Mac App Store.
+    
+    After installation, install the Xcode Command Line Tools:
+    ```bash
+    xcode-select --install
+    ```
+  </Step>
+  
+  <Step title="Install CMake">
+    Install CMake using Homebrew or MacPorts:
+    
+    <Tabs>
+      <Tab title="Homebrew">
+        ```bash
+        brew install cmake
+        ```
+      </Tab>
+      <Tab title="MacPorts">
+        ```bash
+        sudo port install cmake
+        ```
+      </Tab>
+      <Tab title="Direct Download">
+        Download from [CMake's download page](http://www.cmake.org/download/) and install the binary distribution.
+      </Tab>
+    </Tabs>
+  </Step>
+</Steps>
+
+## Build Configuration
+
+### Deployment Target
+
+StepMania targets macOS 10.9 as the minimum deployment version. This is configured in `StepmaniaCore.cmake:334`:
+
+```cmake
+set(CMAKE_OSX_DEPLOYMENT_TARGET "10.9")
+set(CMAKE_OSX_DEPLOYMENT_TARGET_FULL "10.9.0")
+```
+
+### C++ Standard
+
+macOS builds use C++14 with GNU extensions (`gnu++14`), configured in `StepmaniaCore.cmake:32`:
+
+```cmake
+set(SM_CPP_STANDARD "gnu++14")
+```
+
+### Using CMake Command Line
+
+Navigate to the `Build` directory and generate the Xcode project:
+
+```bash
+cmake -G Xcode .. && cmake ..
+```
+
+<Info>
+Running cmake twice ensures all variables are properly configured.
+</Info>
+
+### Using CMake GUI
+
+<Steps>
+  <Step title="Set Directories">
+    1. Open CMake GUI
+    2. Set source directory to the StepMania root (parent of `Build` folder)
+    3. Set build directory to the `Build` folder
+  </Step>
+  
+  <Step title="Configure">
+    1. Click **Configure**
+    2. Select **Xcode** as the generator
+    3. Wait for configuration to complete
+  </Step>
+  
+  <Step title="Generate">
+    Click **Generate** until no entries are red.
+  </Step>
+</Steps>
+
+## Building with Xcode
+
+### Open and Build
+
+<Steps>
+  <Step title="Open Xcode Project">
+    Open `StepMania.xcodeproj` from the `Build` directory.
+  </Step>
+  
+  <Step title="Select Scheme and Configuration">
+    1. Select the **StepMania** scheme from the scheme selector
+    2. Choose your build configuration:
+       - **Debug**: Development build with symbols
+       - **Release**: Optimized build
+       - **RelWithDebInfo**: Release with debug info
+       - **MinSizeRel**: Minimal size release
+  </Step>
+  
+  <Step title="Build the Project">
+    - Press **⌘B** or select **Product > Build**
+    - The `.app` bundle will be created in the StepMania root directory
+  </Step>
+</Steps>
+
+### Build Output
+
+Successful builds produce:
+
+- `StepMania.app` (Release)
+- `StepMania-debug.app` (Debug)
+- `StepMania-release-symbols.app` (RelWithDebInfo)
+- `StepMania-min-size.app` (MinSizeRel)
+
+The output names are defined in `src/CMakeLists.txt:57`:
+
+```cmake
+set(SM_NAME_RELEASE "StepMania")
+set(SM_NAME_DEBUG "StepMania-debug")
+set(SM_NAME_MINSIZEREL "StepMania-min-size")
+set(SM_NAME_RELWITHDEBINFO "StepMania-release-symbols")
+```
+
+## macOS-Specific Configuration
+
+### Application Bundle
+
+StepMania builds as a macOS application bundle (`MACOSX_BUNDLE`). Resources are automatically included:
+
+```cmake
+set(APPLE_BUNDLE_RESOURCES
+  "${SM_ROOT_DIR}/Announcers"
+  "${SM_ROOT_DIR}/BackgroundEffects"
+  "${SM_ROOT_DIR}/BackgroundTransitions"
+  "${SM_ROOT_DIR}/BGAnimations"
+  "${SM_ROOT_DIR}/Characters"
+  "${SM_ROOT_DIR}/Courses"
+  "${SM_ROOT_DIR}/Data"
+  "${SM_ROOT_DIR}/NoteSkins"
+  "${SM_ROOT_DIR}/Scripts"
+  "${SM_ROOT_DIR}/Songs"
+  "${SM_ROOT_DIR}/Themes"
+)
+```
+
+### Required Frameworks
+
+StepMania links against these macOS frameworks (from `StepmaniaCore.cmake:337-352`):
+
+- Accelerate
+- AppKit  
+- AudioToolbox
+- AudioUnit
+- Carbon
+- Cocoa
+- CoreAudio
+- CoreFoundation
+- CoreServices
+- Foundation
+- IOKit
+- OpenGL
+- System
+
+### Precompiled Header
+
+The macOS build uses a precompiled header for faster compilation:
+
+```
+src/archutils/Darwin/StepMania.pch
+```
+
+Configured in `src/CMakeLists.txt:254`:
+```cmake
+XCODE_ATTRIBUTE_GCC_PREFIX_HEADER
+  "${CMAKE_CURRENT_SOURCE_DIR}/archutils/Darwin/StepMania.pch"
+```
+
+## Build Options
+
+### macOS-Specific Options
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `WITH_CRASH_HANDLER` | ON | Enable crash handler support |
+| `WITH_FFMPEG` | ON | Build with FFmpeg support |
+| `WITH_SYSTEM_FFMPEG` | OFF | Use system FFmpeg instead of bundled |
+
+### FFmpeg on macOS
+
+By default, StepMania builds FFmpeg from source. The configuration is in `CMake/SetupFfmpeg.cmake`.
+
+For reference, manual FFmpeg build instructions from `Docs/Devdocs/BuildingFfmpegOnMac.txt`:
+
+```bash
+./configure --arch=i386 --cc='clang -m32' --cxx='clang++ -m32' \
+  --prefix=/Build/ffmpeg-mac --disable-vda \
+  --enable-decoder=mjpeg
+make
+make install
+```
+
+<Note>
+The bundled FFmpeg build process is automated through CMake. Manual building is rarely necessary.
+</Note>
+
+## Creating a DMG
+
+Create a distributable DMG package:
+
+```bash
+make dmg
+```
+
+This creates a DMG file with the naming pattern:
+- Full release: `StepMania-5.1.0-mac.dmg`
+- Development: `StepMania-5.1-git-abc1234-mac.dmg`
+
+The DMG contains:
+- StepMania.app
+- All resource directories (Themes, Songs, etc.)
+- Documentation
+
+## Installation
+
+### Installing the Application
+
+After building:
+
+1. Copy `StepMania.app` to `/Applications`
+2. The app bundle is self-contained with all resources
+
+From `Build/INSTALL.md:33`:
+```
+The StepMania.app package can be copied to /Applications 
+and it will work as expected.
+```
+
+### Custom Install Prefix
+
+To change the installation location during configuration:
+
+```bash
+cmake -DCMAKE_INSTALL_PREFIX=/path/to/install ..
+```
+
+## Clean Build
+
+### Clean in Xcode
+
+Select **Product > Clean Build Folder** (⇧⌘K)
+
+### Clean CMake Cache
+
+If you need to reconfigure from scratch:
+
+<Steps>
+  <Step title="Delete Cache Files">
+    From the `Build` directory:
+    ```bash
+    rm -rf CMakeCache.txt CMakeScripts/ CMakeFiles/ cmake_install.txt
+    ```
+  </Step>
+  
+  <Step title="Regenerate Project">
+    ```bash
+    cmake -G Xcode .. && cmake ..
+    ```
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Code signing errors">
+    For development builds, you can disable code signing in Xcode:
+    1. Select the StepMania project
+    2. Go to Build Settings
+    3. Search for "Code Signing"
+    4. Set "Code Signing Identity" to "Sign to Run Locally"
+  </Accordion>
+  
+  <Accordion title="Missing framework errors">
+    Ensure Xcode Command Line Tools are installed:
+    ```bash
+    xcode-select --install
+    ```
+  </Accordion>
+  
+  <Accordion title="FFmpeg build fails">
+    If the bundled FFmpeg fails to build:
+    1. Install FFmpeg via Homebrew: `brew install ffmpeg`
+    2. Reconfigure with: `cmake -DWITH_SYSTEM_FFMPEG=ON ..`
+    
+    Note: System FFmpeg versions may be incompatible.
+  </Accordion>
+  
+  <Accordion title="App won't run: 'damaged' or 'unverified developer'">
+    For development builds, you may need to allow the app:
+    ```bash
+    xattr -dr com.apple.quarantine /path/to/StepMania.app
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Build Options" icon="gear" href="/building/overview#build-configuration">
+    Configure advanced build options
+  </Card>
+  <Card title="Contributing" icon="code" href="/contributing/coding-style">
+    Learn about coding standards and contributing
+  </Card>
+</CardGroup>

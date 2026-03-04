@@ -1,0 +1,432 @@
+---
+title: Building on Linux
+description: Step-by-step guide to building StepMania on Linux with Make
+---
+
+This guide covers building StepMania on Linux using Make and CMake.
+
+## Prerequisites
+
+### Required Packages
+
+Install build tools and dependencies for your distribution:
+
+<Tabs>
+  <Tab title="Debian/Ubuntu">
+    ```bash
+    sudo apt-get update
+    sudo apt-get install -y \
+      build-essential \
+      cmake \
+      git \
+      libasound2-dev \
+      libbz2-dev \
+      libgl1-mesa-dev \
+      libglu1-mesa-dev \
+      libjack-dev \
+      libjpeg-dev \
+      libmad0-dev \
+      libogg-dev \
+      libpulse-dev \
+      libvorbis-dev \
+      libvorbisfile3 \
+      libx11-dev \
+      libxinerama-dev \
+      libxrandr-dev \
+      libxtst-dev \
+      nasm \
+      yasm \
+      zlib1g-dev
+    ```
+  </Tab>
+  
+  <Tab title="Fedora">
+    ```bash
+    sudo dnf install -y \
+      gcc-c++ \
+      cmake \
+      git \
+      alsa-lib-devel \
+      bzip2-devel \
+      jack-audio-connection-kit-devel \
+      libjpeg-turbo-devel \
+      libmad-devel \
+      libogg-devel \
+      libvorbis-devel \
+      mesa-libGL-devel \
+      mesa-libGLU-devel \
+      pulseaudio-libs-devel \
+      libX11-devel \
+      libXinerama-devel \
+      libXrandr-devel \
+      libXtst-devel \
+      nasm \
+      yasm \
+      zlib-devel
+    ```
+  </Tab>
+  
+  <Tab title="Arch Linux">
+    ```bash
+    sudo pacman -S --needed \
+      base-devel \
+      cmake \
+      git \
+      alsa-lib \
+      bzip2 \
+      jack \
+      libjpeg-turbo \
+      libmad \
+      libogg \
+      libpulse \
+      libvorbis \
+      mesa \
+      libx11 \
+      libxinerama \
+      libxrandr \
+      libxtst \
+      nasm \
+      yasm \
+      zlib
+    ```
+  </Tab>
+</Tabs>
+
+### Optional: GTK3 for Loading Window
+
+For a graphical loading window, install GTK3 development packages:
+
+```bash
+# Debian/Ubuntu
+sudo apt-get install libgtk-3-dev
+
+# Fedora
+sudo dnf install gtk3-devel
+
+# Arch
+sudo pacman -S gtk3
+```
+
+## Build Configuration
+
+### Generate Makefiles
+
+Navigate to the `Build` directory and configure:
+
+```bash
+cd Build
+cmake -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release .. && cmake ..
+```
+
+<Info>
+Running cmake twice ensures all variables are configured properly.
+</Info>
+
+### Build Types
+
+Linux builds require specifying a build type:
+
+<CodeGroup>
+```bash Release Build (Recommended)
+cmake -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release ..
+```
+
+```bash Debug Build
+cmake -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Debug ..
+```
+
+```bash Release with Debug Info
+cmake -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=RelWithDebInfo ..
+```
+
+```bash Minimal Size Release
+cmake -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=MinSizeRel ..
+```
+</CodeGroup>
+
+<Warning>
+If you switch build types, clean the CMake cache first to avoid configuration issues.
+</Warning>
+
+## Building StepMania
+
+### Compile with Make
+
+<Steps>
+  <Step title="Run Make">
+    From the `Build` directory:
+    ```bash
+    make
+    ```
+    
+    Or use parallel jobs for faster compilation:
+    ```bash
+    make -j$(nproc)
+    ```
+  </Step>
+  
+  <Step title="Locate Output">
+    The compiled binaries are placed in the StepMania root directory:
+    - `stepmania` (Release)
+    - `stepmania-debug` (Debug)
+    - `GtkModule.so` (if GTK3 is enabled)
+  </Step>
+</Steps>
+
+From `Build/INSTALL.md:19`:
+```
+Using the command line, simply type make and it will place 
+stepmania and GtkModule.so (if requested) in the root 
+StepMania directory. There is no more need to symlink the files.
+```
+
+### Build Output Names
+
+The executable names are defined in `src/CMakeLists.txt:62`:
+
+```cmake
+set(SM_NAME_RELEASE "stepmania")
+set(SM_NAME_DEBUG "stepmania-debug")
+set(SM_NAME_MINSIZEREL "stepmania-min-size")
+set(SM_NAME_RELWITHDEBINFO "stepmania-release-symbols")
+```
+
+## Linux-Specific Build Options
+
+Configure these options with `-D` flags during CMake configuration:
+
+### Audio System Options
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `WITH_ALSA` | ON | Enable ALSA audio support |
+| `WITH_PULSEAUDIO` | ON | Enable PulseAudio support |
+| `WITH_JACK` | OFF | Enable JACK audio support |
+| `WITH_OSS` | OFF | Enable OSS audio support |
+
+<Note>
+At least one audio system must be enabled. The build will fail if none are selected.
+</Note>
+
+### Display and Input Options
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `WITH_X11` | ON | Enable X11 support |
+| `WITH_XRANDR` | ON | Enable Xrandr for multi-monitor |
+| `WITH_XINERAMA` | ON | Enable Xinerama for monitor detection |
+| `WITH_LIBXTST` | ON | Enable XTest for input injection |
+| `WITH_GTK3` | ON | Enable GTK3 loading window |
+
+### Other Linux Options
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `WITH_CRASH_HANDLER` | ON | Enable crash handler |
+| `WITH_GLES2` | ON | Enable OpenGL ES 2.0 support |
+| `WITH_TTY` | OFF | Enable Linux TTY input support |
+| `WITH_PARALLEL_PORT` | OFF | Enable parallel port lights I/O |
+| `WITH_PROFILING` | OFF | Enable profiling support |
+| `WITH_MINIMAID` | OFF | Enable Minimaid lights support |
+
+### FFmpeg Options
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `WITH_FFMPEG` | ON | Enable FFmpeg video support |
+| `WITH_SYSTEM_FFMPEG` | OFF | Use system FFmpeg instead of bundled |
+| `WITH_FFMPEG_JOBS` | 2 | Number of parallel jobs for building FFmpeg |
+| `WITH_CRYSTALHD_DISABLED` | OFF | Disable Crystal HD in FFmpeg |
+
+<Warning>
+System FFmpeg may be incompatible. Later versions can break StepMania's video playback.
+</Warning>
+
+### Example: Custom Configuration
+
+```bash
+cmake -G "Unix Makefiles" \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DWITH_JACK=ON \
+  -DWITH_GTK3=ON \
+  -DWITH_SYSTEM_FFMPEG=OFF \
+  -DWITH_FFMPEG_JOBS=4 \
+  ..
+```
+
+## Processor-Specific Optimizations
+
+StepMania detects and configures for different CPU architectures:
+
+### x86/x86_64
+
+```cmake
+if(WITH_SSE2)
+  set(SM_COMPILE_FLAGS "${SM_COMPILE_FLAGS} -msse2")
+endif()
+```
+
+From `src/CMakeLists.txt:384-390`:
+```cmake
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64")
+  sm_add_compile_definition("${SM_EXE_NAME}" CPU_X86_64)
+elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "x86" OR 
+       CMAKE_SYSTEM_PROCESSOR MATCHES "i686")
+  sm_add_compile_definition("${SM_EXE_NAME}" CPU_X86)
+endif()
+```
+
+### ARM (aarch64)
+
+```cmake
+elif(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64")
+  set(SM_COMPILE_FLAGS "${SM_COMPILE_FLAGS} -mtune=cortex-a72")
+  sm_add_compile_definition("${SM_EXE_NAME}" CPU_AARCH64)
+```
+
+## Installation
+
+### Install to System
+
+After building, install StepMania system-wide:
+
+```bash
+sudo make install
+```
+
+From `Build/INSTALL.md:39`:
+```
+After installing, run `sudo make install`. The files will be 
+placed in the location specified: by default, that is now 
+`/usr/local/stepmania-5.1`.
+```
+
+### Custom Install Prefix
+
+To change the installation location:
+
+```bash
+cmake -DCMAKE_INSTALL_PREFIX=/opt/stepmania ..
+make
+sudo make install
+```
+
+Default installation paths:
+- **Prefix**: `/usr/local/stepmania-5.1`
+- **Executable**: `{prefix}/stepmania`
+- **Resources**: `{prefix}/Themes`, `{prefix}/Songs`, etc.
+
+## Clean Build
+
+### Clean Build Artifacts
+
+```bash
+make clean
+```
+
+### Clean CMake Cache
+
+For a complete clean build:
+
+```bash
+rm -rf CMakeCache.txt CMakeScripts/ CMakeFiles/ cmake_install.txt
+cmake -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release .. && cmake ..
+make -j$(nproc)
+```
+
+## Environment Variables
+
+You can pass custom compiler flags via environment variables:
+
+```bash
+export CXXFLAGS="-ggdb -O2"
+cmake -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release ..
+```
+
+From `Build/README.md:62`:
+```
+Environment variables can be modified at this stage. If you 
+want to pass `-ggdb` or any other flag that is not set up by 
+default, utilize `CXXFLAGS` or any appropriate variable.
+```
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Missing dependencies">
+    CMake will report missing libraries. Install them using your package manager:
+    ```bash
+    # Example for missing libjpeg
+    sudo apt-get install libjpeg-dev  # Debian/Ubuntu
+    sudo dnf install libjpeg-turbo-devel  # Fedora
+    ```
+  </Accordion>
+  
+  <Accordion title="No sound libraries found">
+    At least one audio system is required. Install ALSA or PulseAudio:
+    ```bash
+    sudo apt-get install libasound2-dev libpulse-dev
+    ```
+    
+    The error message from `StepmaniaCore.cmake:434`:
+    ```
+    No sound libraries found (or selected). You will require at least one.
+    ```
+  </Accordion>
+  
+  <Accordion title="FFmpeg build fails">
+    Ensure NASM or YASM is installed:
+    ```bash
+    sudo apt-get install nasm yasm
+    ```
+    
+    Or use system FFmpeg:
+    ```bash
+    cmake -DWITH_SYSTEM_FFMPEG=ON ..
+    ```
+  </Accordion>
+  
+  <Accordion title="GTK3 not found warning">
+    Install GTK3 development packages:
+    ```bash
+    sudo apt-get install libgtk-3-dev
+    ```
+    
+    Or disable GTK3:
+    ```bash
+    cmake -DWITH_GTK3=OFF ..
+    ```
+  </Accordion>
+  
+  <Accordion title="OpenGL/GLEW errors">
+    Install Mesa development packages:
+    ```bash
+    sudo apt-get install libgl1-mesa-dev libglu1-mesa-dev libglew-dev
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Running StepMania
+
+After building, run from the StepMania root directory:
+
+```bash
+./stepmania
+```
+
+Or if installed system-wide:
+
+```bash
+/usr/local/stepmania-5.1/stepmania
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Build Options" icon="gear" href="/building/overview#build-configuration">
+    Explore advanced configuration options
+  </Card>
+  <Card title="Contributing" icon="code" href="/contributing/coding-style">
+    Learn about coding standards and contributing
+  </Card>
+</CardGroup>

@@ -1,0 +1,547 @@
+---
+title: GAMESTATE Singleton
+description: Access game state, player information, and current song data
+---
+
+## Overview
+
+The `GAMESTATE` singleton provides access to the current game state, including player information, song selection, course data, and gameplay state. It's one of the most frequently used singletons in StepMania theming.
+
+## Basic Usage
+
+```lua
+-- Check if player is joined
+if GAMESTATE:IsHumanPlayer(PLAYER_1) then
+  -- Player 1 is playing
+end
+
+-- Get current song
+local song = GAMESTATE:GetCurrentSong()
+if song then
+  local title = song:GetDisplayMainTitle()
+end
+```
+
+## Player State
+
+### Player Checks
+
+<ParamField path="IsHumanPlayer" type="PlayerNumber" returns="boolean">
+  Returns true if the specified player is human (not CPU)
+</ParamField>
+
+<ParamField path="IsPlayerEnabled" type="PlayerNumber" returns="boolean">
+  Returns true if the player is enabled/active
+</ParamField>
+
+<ParamField path="IsSideJoined" type="PlayerNumber" returns="boolean">
+  Returns true if the player's side is joined
+</ParamField>
+
+```lua
+if GAMESTATE:IsHumanPlayer(PLAYER_1) then
+  -- Player 1 is human
+end
+
+if GAMESTATE:IsSideJoined(PLAYER_2) then
+  -- Player 2 has joined
+end
+```
+
+<ParamField path="GetNumPlayersEnabled" type="function" returns="number">
+  Returns the number of enabled players
+</ParamField>
+
+<ParamField path="GetNumHumanPlayers" type="function" returns="number">
+  Returns the number of human players
+</ParamField>
+
+<ParamField path="GetNumSidesJoined" type="function" returns="number">
+  Returns the number of joined sides
+</ParamField>
+
+```lua
+local numPlayers = GAMESTATE:GetNumHumanPlayers()
+if numPlayers == 2 then
+  -- Two players are playing
+end
+```
+
+<ParamField path="GetMasterPlayerNumber" type="function" returns="PlayerNumber">
+  Returns the master player (for styles where one player controls both sides)
+</ParamField>
+
+### Player Options
+
+<ParamField path="GetPlayerState" type="PlayerNumber" returns="PlayerState">
+  Returns the PlayerState object for the specified player
+</ParamField>
+
+<ParamField path="PlayerIsUsingModifier" type="PlayerNumber, string" returns="boolean">
+  Check if player is using a specific modifier
+</ParamField>
+
+```lua
+local pstate = GAMESTATE:GetPlayerState(PLAYER_1)
+local options = pstate:GetPlayerOptions("ModsLevel_Current")
+```
+
+## Song Information
+
+### Current Song
+
+<ParamField path="GetCurrentSong" type="function" returns="Song">
+  Returns the currently selected or playing song
+</ParamField>
+
+<ParamField path="SetCurrentSong" type="Song">
+  Set the current song
+</ParamField>
+
+```lua
+local song = GAMESTATE:GetCurrentSong()
+if song then
+  local title = song:GetDisplayMainTitle()
+  local artist = song:GetDisplayArtist()
+  local bpm = song:GetDisplayBpms()
+end
+```
+
+<ParamField path="GetPreferredSong" type="function" returns="Song">
+  Returns the last manually selected song
+</ParamField>
+
+<ParamField path="SetPreferredSong" type="Song">
+  Set the preferred song
+</ParamField>
+
+### Current Steps
+
+<ParamField path="GetCurrentSteps" type="PlayerNumber" returns="Steps">
+  Returns the selected steps for the specified player
+</ParamField>
+
+<ParamField path="SetCurrentSteps" type="PlayerNumber, Steps">
+  Set the current steps for a player
+</ParamField>
+
+```lua
+local steps = GAMESTATE:GetCurrentSteps(PLAYER_1)
+if steps then
+  local difficulty = steps:GetDifficulty()
+  local meter = steps:GetMeter()
+end
+```
+
+### Song Position
+
+<ParamField path="GetSongPosition" type="function" returns="SongPosition">
+  Returns the current position in the song
+</ParamField>
+
+<ParamField path="GetSongBeat" type="function" returns="number">
+  Returns the current beat position
+</ParamField>
+
+<ParamField path="GetSongBeatNoOffset" type="function" returns="number">
+  Returns beat position without visual delay offset
+</ParamField>
+
+<ParamField path="GetSongPercent" type="number" returns="number">
+  Returns song completion percentage for given beat
+</ParamField>
+
+```lua
+-- In a per-frame update
+local beat = GAMESTATE:GetSongBeat()
+local percent = GAMESTATE:GetSongPercent(beat)
+```
+
+## Course Information
+
+<ParamField path="GetCurrentCourse" type="function" returns="Course">
+  Returns the currently selected course
+</ParamField>
+
+<ParamField path="SetCurrentCourse" type="Course">
+  Set the current course
+</ParamField>
+
+<ParamField path="GetCurrentTrail" type="PlayerNumber" returns="Trail">
+  Returns the selected trail for the specified player
+</ParamField>
+
+<ParamField path="IsCourseMode" type="function" returns="boolean">
+  Returns true if in course mode (Nonstop, Oni, or Endless)
+</ParamField>
+
+```lua
+if GAMESTATE:IsCourseMode() then
+  local course = GAMESTATE:GetCurrentCourse()
+  if course then
+    local name = course:GetDisplayFullTitle()
+  end
+end
+```
+
+<ParamField path="GetCourseSongIndex" type="function" returns="number">
+  Returns the current song index in a course (0-based)
+</ParamField>
+
+## Game and Style
+
+<ParamField path="GetCurrentGame" type="function" returns="Game">
+  Returns the current game type (e.g., dance, pump)
+</ParamField>
+
+<ParamField path="GetCurrentStyle" type="PlayerNumber" returns="Style">
+  Returns the current style for the player
+</ParamField>
+
+<ParamField path="SetCurrentStyle" type="Style, PlayerNumber">
+  Set the current style
+</ParamField>
+
+```lua
+local game = GAMESTATE:GetCurrentGame()
+local gameName = game:GetName()  -- "dance", "pump", etc.
+
+local style = GAMESTATE:GetCurrentStyle(PLAYER_1)
+local styleName = style:GetName()  -- "single", "double", etc.
+```
+
+## Stage Information
+
+<ParamField path="GetCurrentStage" type="function" returns="Stage">
+  Returns the current stage enum
+</ParamField>
+
+<ParamField path="GetCurrentStageIndex" type="function" returns="number">
+  Returns the current stage index (0-based)
+</ParamField>
+
+<ParamField path="GetNumStagesLeft" type="PlayerNumber" returns="number">
+  Returns remaining stages for the player
+</ParamField>
+
+<ParamField path="GetSmallestNumStagesLeftForAnyHumanPlayer" type="function" returns="number">
+  Returns the smallest number of stages remaining
+</ParamField>
+
+```lua
+local stage = GAMESTATE:GetCurrentStage()
+local stagesLeft = GAMESTATE:GetNumStagesLeft(PLAYER_1)
+
+if GAMESTATE:IsExtraStage() then
+  -- Currently in extra stage
+end
+```
+
+<ParamField path="IsExtraStage" type="function" returns="boolean">
+  Returns true if current stage is Extra Stage
+</ParamField>
+
+<ParamField path="IsExtraStage2" type="function" returns="boolean">
+  Returns true if current stage is Extra Stage 2 (Encore)
+</ParamField>
+
+<ParamField path="IsAnExtraStage" type="function" returns="boolean">
+  Returns true if in any extra stage
+</ParamField>
+
+## Play Mode
+
+<ParamField path="GetPlayMode" type="function" returns="PlayMode">
+  Returns the current play mode
+</ParamField>
+
+<ParamField path="IsDemonstration" type="function" returns="boolean">
+  Returns true if in demonstration mode
+</ParamField>
+
+<ParamField path="IsEventMode" type="function" returns="boolean">
+  Returns true if in event mode (unlimited plays)
+</ParamField>
+
+<ParamField path="IsBattleMode" type="function" returns="boolean">
+  Returns true if in battle mode
+</ParamField>
+
+```lua
+local playMode = GAMESTATE:GetPlayMode()
+-- PlayMode values: "PlayMode_Regular", "PlayMode_Nonstop", 
+-- "PlayMode_Oni", "PlayMode_Endless", "PlayMode_Battle", etc.
+
+if GAMESTATE:IsEventMode() then
+  -- Free play, unlimited stages
+end
+```
+
+## Coins and Credits
+
+<ParamField path="GetCoins" type="function" returns="number">
+  Returns the number of coins inserted
+</ParamField>
+
+<ParamField path="GetCoinsNeededToJoin" type="function" returns="number">
+  Returns coins needed for a player to join
+</ParamField>
+
+<ParamField path="EnoughCreditsToJoin" type="function" returns="boolean">
+  Returns true if there are enough credits to join
+</ParamField>
+
+<ParamField path="PlayersCanJoin" type="function" returns="boolean">
+  Returns true if players can still join
+</ParamField>
+
+```lua
+if GAMESTATE:PlayersCanJoin() then
+  local coinsNeeded = GAMESTATE:GetCoinsNeededToJoin()
+  if GAMESTATE:EnoughCreditsToJoin() then
+    -- Player can join
+  end
+end
+```
+
+<ParamField path="InsertCoin" type="function">
+  Simulate inserting a coin
+</ParamField>
+
+<ParamField path="InsertCredit" type="function">
+  Add a credit
+</ParamField>
+
+## Difficulty
+
+<ParamField path="GetPreferredDifficulty" type="PlayerNumber" returns="Difficulty">
+  Returns the preferred difficulty for the player
+</ParamField>
+
+<ParamField path="SetPreferredDifficulty" type="PlayerNumber, Difficulty">
+  Set the preferred difficulty
+</ParamField>
+
+<ParamField path="GetEasiestStepsDifficulty" type="function" returns="Difficulty">
+  Returns the easiest difficulty available
+</ParamField>
+
+<ParamField path="GetHardestStepsDifficulty" type="function" returns="Difficulty">
+  Returns the hardest difficulty available
+</ParamField>
+
+```lua
+local diff = GAMESTATE:GetPreferredDifficulty(PLAYER_1)
+-- Difficulty values: "Difficulty_Beginner", "Difficulty_Easy",
+-- "Difficulty_Medium", "Difficulty_Hard", "Difficulty_Challenge"
+```
+
+## Sort Order
+
+<ParamField path="GetSortOrder" type="function" returns="SortOrder">
+  Returns the current music wheel sort order
+</ParamField>
+
+<ParamField path="GetPreferredSongGroup" type="function" returns="string">
+  Returns the preferred song group
+</ParamField>
+
+<ParamField path="SetPreferredSongGroup" type="string">
+  Set the preferred song group
+</ParamField>
+
+```lua
+local sortOrder = GAMESTATE:GetSortOrder()
+local group = GAMESTATE:GetPreferredSongGroup()
+```
+
+## Game Commands
+
+<ParamField path="ApplyGameCommand" type="string, PlayerNumber">
+  Apply a game command string
+</ParamField>
+
+<ParamField path="ApplyPreferredModifiers" type="PlayerNumber, string">
+  Apply saved modifiers to player
+</ParamField>
+
+<ParamField path="ApplyStageModifiers" type="PlayerNumber, string">
+  Apply stage-specific modifiers
+</ParamField>
+
+```lua
+GAMESTATE:ApplyGameCommand("style,single", PLAYER_1)
+GAMESTATE:ApplyPreferredModifiers(PLAYER_1, "ModsLevel_Preferred")
+```
+
+## Profile Management
+
+<ParamField path="LoadProfiles" type="boolean">
+  Load player profiles (optionally including edits)
+</ParamField>
+
+<ParamField path="SavePlayerProfiles" type="function">
+  Save all player profiles
+</ParamField>
+
+<ParamField path="SavePlayerProfile" type="PlayerNumber">
+  Save a specific player's profile
+</ParamField>
+
+<ParamField path="HaveProfileToLoad" type="function" returns="boolean">
+  Returns true if there are profiles to load
+</ParamField>
+
+<ParamField path="HaveProfileToSave" type="function" returns="boolean">
+  Returns true if there are profiles to save
+</ParamField>
+
+```lua
+if GAMESTATE:HaveProfileToLoad() then
+  GAMESTATE:LoadProfiles(true)
+end
+
+if GAMESTATE:HaveProfileToSave() then
+  GAMESTATE:SavePlayerProfiles()
+end
+```
+
+## Timing
+
+<ParamField path="GetGameplayLeadIn" type="function" returns="boolean">
+  Returns true during gameplay lead-in period
+</ParamField>
+
+<ParamField path="ShowW1" type="function" returns="boolean">
+  Returns true if W1 (Marvelous) timing should be shown
+</ParamField>
+
+## Environment Variables
+
+<ParamField path="Env" type="function" returns="table">
+  Returns the Env table for storing custom data
+</ParamField>
+
+```lua
+-- Store custom data
+GAMESTATE:Env().MyCustomValue = 100
+
+-- Retrieve later
+local value = GAMESTATE:Env().MyCustomValue
+```
+
+## Advanced Functions
+
+<ParamField path="Reset" type="function">
+  Reset game state to initial values
+</ParamField>
+
+<ParamField path="JoinPlayer" type="PlayerNumber">
+  Join a player
+</ParamField>
+
+<ParamField path="UnjoinPlayer" type="PlayerNumber">
+  Unjoin a player
+</ParamField>
+
+<ParamField path="GetExpandedSectionName" type="function" returns="string">
+  Returns the expanded music wheel section name
+</ParamField>
+
+<ParamField path="GetPlayerDisplayName" type="PlayerNumber" returns="string">
+  Returns the display name for the player
+</ParamField>
+
+## Game Seeds
+
+<ParamField path="GetGameSeed" type="function" returns="number">
+  Returns the random seed for the current game
+</ParamField>
+
+<ParamField path="GetStageSeed" type="function" returns="number">
+  Returns the random seed for the current stage
+</ParamField>
+
+```lua
+-- Use for deterministic random values
+math.randomseed(GAMESTATE:GetGameSeed())
+```
+
+## Song Options
+
+<ParamField path="GetSongOptions" type="string" returns="string">
+  Returns song options as a string
+</ParamField>
+
+<ParamField path="GetSongOptionsObject" type="string" returns="SongOptions">
+  Returns the SongOptions object
+</ParamField>
+
+<ParamField path="SetSongOptions" type="string, string">
+  Set song options from a string
+</ParamField>
+
+<ParamField path="GetDefaultSongOptions" type="function" returns="SongOptions">
+  Returns default song options
+</ParamField>
+
+```lua
+local songOpts = GAMESTATE:GetSongOptionsObject("ModsLevel_Current")
+```
+
+## Common Usage Patterns
+
+### Check Player and Display Info
+
+```lua
+if GAMESTATE:IsHumanPlayer(PLAYER_1) then
+  local song = GAMESTATE:GetCurrentSong()
+  if song then
+    local steps = GAMESTATE:GetCurrentSteps(PLAYER_1)
+    if steps then
+      local meter = steps:GetMeter()
+      -- Display meter for Player 1
+    end
+  end
+end
+```
+
+### Two-Player Display
+
+```lua
+for _, pn in pairs({PLAYER_1, PLAYER_2}) do
+  if GAMESTATE:IsHumanPlayer(pn) then
+    local steps = GAMESTATE:GetCurrentSteps(pn)
+    -- Show info for each active player
+  end
+end
+```
+
+### Stage Progress
+
+```lua
+local stagesLeft = GAMESTATE:GetNumStagesLeft(PLAYER_1)
+local currentStage = GAMESTATE:GetCurrentStageIndex() + 1
+local totalStages = currentStage + stagesLeft
+
+local text = string.format("Stage %d/%d", currentStage, totalStages)
+```
+
+### Course Progress
+
+```lua
+if GAMESTATE:IsCourseMode() then
+  local songIndex = GAMESTATE:GetCourseSongIndex()
+  local course = GAMESTATE:GetCurrentCourse()
+  if course then
+    local totalSongs = course:GetEstimatedNumStages()
+    local progress = string.format("%d/%d", songIndex + 1, totalSongs)
+  end
+end
+```
+
+## Related Singletons
+
+- [SONGMAN](/lua-api/song-manager) - Song and course management
+- `PROFILEMAN` - Profile management
+- `SCREENMAN` - Screen navigation

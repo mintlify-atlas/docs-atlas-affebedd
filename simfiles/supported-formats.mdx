@@ -1,0 +1,684 @@
+---
+title: 'Other Simfile Formats'
+description: 'Legacy simfile formats supported by StepMania: DWI, BMS, KSF, and others'
+---
+
+## Overview
+
+StepMania supports several legacy simfile formats from other rhythm game simulators. These formats are primarily for backwards compatibility and converting existing content.
+
+<Info>
+For new content, use [.SM](/simfiles/sm-format) or [.SSC](/simfiles/ssc-format) formats. Legacy formats have limitations and may not support all StepMania features.
+</Info>
+
+## Supported Formats
+
+| Format | Origin | Game Type | Status |
+|--------|--------|-----------|--------|
+| **DWI** | Dance With Intensity | 4-panel, 6-panel | Full support |
+| **BMS/BME** | Beatmania simulators | 5-key, 7-key | Full support |
+| **KSF** | Kick It Up | 5-panel (Pump) | Full support |
+| **PMS** | Pop'n Music | Various | Basic support |
+| **Dance** | pydance | 4-panel | Limited support |
+| **MSD** | Original format | Various | Historical |
+
+## DWI Format
+
+### Overview
+
+DWI (Dance With Intensity) format is similar to MSD but with additions for the DWI simulator.
+
+**File Extension**: `.dwi`
+
+**Supported Features**:
+- 4-panel and 6-panel (Solo) modes
+- BPM changes
+- Stops (freezes)
+- Hold arrows
+- Background animations
+- Lyrics
+
+### Key Differences from .SM
+
+<AccordionGroup>
+  <Accordion title="GAP vs OFFSET">
+    DWI uses `#GAP` which works opposite to StepMania's `#OFFSET`:
+    
+    ```dwi
+    #GAP:300;  // DWI: 300 milliseconds offset
+    ```
+    
+    StepMania's equivalent:
+    ```sm
+    #OFFSET:0.300;  // 0.3 seconds
+    ```
+    
+    <Note>
+    DWI GAP is in milliseconds and works differently than .SM offset. Conversion is required.
+    </Note>
+  </Accordion>
+  
+  <Accordion title="Step Notation">
+    DWI uses numeric keypad notation:
+    
+    ```
+      7=U+L     8=U      9=U+R
+      4=L                6=R
+      1=D+L     2=D      3=D+R
+    ```
+    
+    - `0` = No step
+    - `2` = Down
+    - `4` = Left
+    - `6` = Right
+    - `8` = Up
+    - `1`, `3`, `7`, `9` = Diagonal combinations
+    - `5` or `A` = Up+Down
+    - `B` = Left+Right
+    
+    **6-panel Solo mode** adds:
+    - `C`, `D` = Center arrows
+    - `E`-`M` = Various combinations
+  </Accordion>
+  
+  <Accordion title="Timing Brackets">
+    DWI uses brackets to change note timing:
+    
+    ```dwi
+    2468        // Regular 8th notes
+    (2468)      // 16th notes
+    [2468]      // 24th notes (triplets)
+    {2468}      // 64th notes
+    `2468'      // 192nd notes
+    ```
+  </Accordion>
+  
+  <Accordion title="Hold Arrows">
+    Hold notation uses `!`:
+    
+    ```dwi
+    8!8         // Hold Up: start, then end
+    4!4         // Hold Left
+    6!2         // Show Right, hold Down
+    ```
+    
+    Format: `show!hold`
+  </Accordion>
+  
+  <Accordion title="Multiple Simultaneous Notes">
+    Use `<>` brackets:
+    
+    ```dwi
+    <46>        // Left + Right jump
+    <2468>      // 4-way jump
+    <MB>        // Complex multi-panel combo
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### DWI Tags
+
+<AccordionGroup>
+  <Accordion title="Required Tags">
+    ```dwi
+    #TITLE:Song Title;
+    #ARTIST:Artist Name;
+    #GAP:300;          // Milliseconds offset
+    #BPM:140;
+    ```
+  </Accordion>
+  
+  <Accordion title="Optional Tags">
+    ```dwi
+    #DISPLAYTITLE:Title with {kanji.png} Special Chars;
+    #DISPLAYARTIST:Artist with {kanji.png} Special Chars;
+    #DISPLAYBPM:*;                      // *, single, or range
+    #FILE:music/song.mp3;
+    #MD5:checksum;                      // Audio file MD5
+    #FREEZE:64=500,128=1000;            // Beat=milliseconds
+    #CHANGEBPM:64=180,128=140;          // Beat=BPM
+    #STATUS:NEW;                        // NEW or NORMAL
+    #GENRE:Dance;                       // Multiple genres with commas
+    #CDTITLE:cdtitle.png;
+    #SAMPLESTART:+5230;                 // Milliseconds, + uses GAP
+    #SAMPLELENGTH:5000;                 // Milliseconds
+    ```
+  </Accordion>
+  
+  <Accordion title="Animation Tags">
+    ```dwi
+    #RANDSEED:123;                      // Random seed for AVIs
+    #RANDSTART:32;                      // Beat to start animations
+    #RANDFOLDER:animations/;            // Animation folder
+    #RANDLIST:anim1.avi,anim2.avi;     // Animation list
+    #BACKGROUND:...;                    // Background animation script
+    #END;                               // End background section
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### DWI Chart Format
+
+```dwi
+#SINGLE:BASIC:5:2468086024680860;
+  ^      ^    ^ ^
+  |      |    | +- Steps
+  |      |    +--- Difficulty rating
+  |      +-------- Difficulty name (BASIC, ANOTHER, MANIAC, SMANIAC)
+  +--------------- Style (SINGLE, DOUBLE, COUPLE, SOLO)
+```
+
+### Example DWI File
+
+```dwi
+#TITLE:Example Song;
+#ARTIST:Example Artist;
+#GAP:500;
+#BPM:140;
+#FILE:song.mp3;
+#FREEZE:64=500;
+#CHANGEBPM:128=180;
+#SAMPLESTART:+45000;
+#SAMPLELENGTH:12000;
+#CDTITLE:cdtitle.png;
+
+// Single Basic
+#SINGLE:BASIC:5:
+2000
+0400
+0080
+0006
+,
+2468
+0000
+(2468)
+0000
+;
+
+// Single Maniac
+#SINGLE:MANIAC:10:
+(24680246)
+8!8
+4!4
+<46>
+;
+```
+
+## BMS Format
+
+### Overview
+
+BMS (Be-Music Script) format from Beatmania simulators. Complex format primarily for 5-key and 7-key modes.
+
+**File Extensions**: `.bms`, `.bme` (extended)
+
+**Supported Features**:
+- 5-key, 7-key, 10-key, 14-key modes
+- Keysounds (required for authentic play)
+- BPM changes
+- Background animations (BGA)
+- Precise note timing
+
+### File Structure
+
+BMS files have three sections:
+
+1. **BASIC HEADER** - Core metadata
+2. **EXTENSION HEADER** - Optional cosmetic data
+3. **ASSIGNMENT HEADER** - Keysound/BGA file mapping
+4. **MAIN DATA FIELD** - Note data
+
+### BMS Headers
+
+<AccordionGroup>
+  <Accordion title="Basic Header">
+    ```bms
+    #PLAYER 1            // 1 = 5/7-key, 2 = 10/14-key
+    #GENRE J-Pop
+    #TITLE Song Title
+    #ARTIST Artist Name
+    #BPM 140             // Initial BPM (0-999)
+    #PLAYLEVEL 5         // Difficulty stars (0-9)
+    #MIDIFILE song.mid   // Optional MIDI file
+    ```
+  </Accordion>
+  
+  <Accordion title="Extension Header">
+    ```bms
+    #RANK 2              // 0=Very Hard, 1=Hard, 2=Normal, 3=Easy
+    #TOTAL 300           // Total notes (optional)
+    #STAGEFILE stage.png // Preview/loading image
+    %EMAIL user@example.com
+    %URL http://example.com
+    ```
+  </Accordion>
+  
+  <Accordion title="Assignment Header">
+    Map keysounds and images to 2-digit hex codes (00-FF):
+    
+    ```bms
+    #WAV01 kick.wav
+    #WAV02 snare.wav
+    #WAV03 hihat.wav
+    #WAV5F bass.wav
+    #WAV1A guitar.wav
+    #WAVA0 vocal.wav
+    
+    #BMP01 bg1.png
+    #BMP02 bg2.png
+    #BMPZZ miss.png
+    ```
+    
+    - Variables: 00-FF (255 keysounds, 255 images)
+    - Unspecified variables are blank
+  </Accordion>
+</AccordionGroup>
+
+### BMS Note Data
+
+Format: `#MeasureKEYLOCATION:data`
+
+```bms
+#00412:00000000000000005F0000001A000000E3
+  ^^^ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ||| |||
+  ||| +++- Note data (2-digit hex codes)
+  ||+- Key location (11-19, 01, 03, 04, etc.)
+  |+-- Measure number (000-999)
+  +--- All codes start with #
+```
+
+### Key Locations
+
+| Code | Function |
+|------|----------|
+| **11** | White key 1 (leftmost) |
+| **12** | Blue key 1 |
+| **13** | White key 2 |
+| **14** | Blue key 2 (center) |
+| **15** | White key 3 |
+| **18** | Blue key 3 (rightmost) |
+| **19** | White key 4 (rightmost) |
+| **16** | Scratch |
+| **01** | Always autoplay (BGM) |
+| **03** | BPM change |
+| **08** | Extended BPM change |
+| **04** | BGA (background animation) |
+| **06** | Miss BGA |
+
+### Note Timing
+
+Number of digits determines note type:
+
+```bms
+#00111:01              // 1 digit = whole note
+#00111:0102            // 2 digits = half notes
+#00111:01020300        // 4 digits = quarter notes
+#00111:0102030004050607 // 8 digits = 8th notes
+#00111:01020304050607080910111213141516  // 16 digits = 16th notes
+```
+
+Up to 192nd notes supported.
+
+### BPM Changes
+
+<AccordionGroup>
+  <Accordion title="Simple BPM (up to 255)">
+    Use hex values in channel 03:
+    
+    ```bms
+    #01103:96            // Change to 150 BPM (0x96 = 150)
+    ```
+  </Accordion>
+  
+  <Accordion title="Extended BPM (over 255)">
+    Define in header, call in channel 08:
+    
+    ```bms
+    #BPM01 320          // Define BPM tag 01 = 320
+    #BPM02 280          // Define BPM tag 02 = 280
+    
+    #00408:01           // Change to 320 BPM
+    #00808:02           // Change to 280 BPM
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### Example BMS File
+
+```bms
+#PLAYER 1
+#GENRE Dance
+#TITLE Example BMS
+#ARTIST Example Artist
+#BPM 140
+#PLAYLEVEL 5
+
+#WAV01 kick.wav
+#WAV02 snare.wav
+#WAV03 hihat.wav
+#BMP01 bg.png
+
+#00001:01            // Autoplay kick
+#00011:01            // White key 1: kick
+#00012:02            // Blue key 1: snare
+#00013:03            // White key 2: hihat
+#00014:0102          // Blue key 2: kick then snare (half notes)
+
+#00104:01            // BGA change
+```
+
+<Info>
+BMS files often require extensive keysound files. StepMania can load BMS, but gameplay may differ from dedicated Beatmania simulators.
+</Info>
+
+## KSF Format
+
+### Overview
+
+KSF format from Kick It Up simulator for 5-panel Pump It Up style games.
+
+**File Extension**: `.ksf`
+
+**Characteristics**:
+- One difficulty per file
+- 5-panel diagonal layout (Pump)
+- Simple text format
+- Directory-based structure
+
+### Directory Structure
+
+KSF uses a directory with multiple files:
+
+```
+Song Directory/
+├── Easy_1.ksf          // Single Easy chart
+├── Hard_1.ksf          // Single Hard chart
+├── Crazy_1.ksf         // Single Crazy chart
+├── Double.ksf          // Double chart
+├── HalfDouble.ksf      // Half-double chart (center 6 panels)
+├── SONG.MP3            // Audio (or .WAV, .OGG)
+├── INTRO.MP3           // Preview audio
+├── Disc.bmp            // Song select image (300x200)
+└── Back.bmp            // Background (640x480)
+    or Title.bmp
+```
+
+### Filename Format
+
+<AccordionGroup>
+  <Accordion title="Single/Couple Charts">
+    Format: `<difficulty>_<player>.ksf`
+    
+    - Player 1 = Single (same steps for both players)
+    - Player 2 = Couple (different steps)
+    
+    ```
+    Easy_1.ksf      // Single Easy
+    Hard_1.ksf      // Single Hard
+    Crazy_2.ksf     // Couple Crazy
+    ```
+  </Accordion>
+  
+  <Accordion title="Double Charts">
+    ```
+    Double.ksf          // Full 10-panel double
+    HalfDouble.ksf      // Center 6 panels only
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### KSF Tags
+
+```ksf
+#TITLE:Artist - Title - Difficulty;
+#BPM:146.10;
+#STARTTIME:0;           // Offset in centiseconds
+#TICKCOUNT:2;           // Subdivisions (1=quarter, 2=8th, 4=16th)
+#STEP:
+```
+
+<AccordionGroup>
+  <Accordion title="#TITLE">
+    Combined title format:
+    
+    ```ksf
+    #TITLE:Title;
+    #TITLE:Artist - Title;
+    #TITLE:Artist - Title - Difficulty;
+    ```
+    
+    Missing information can come from directory name.
+  </Accordion>
+  
+  <Accordion title="#BPM and BPM Changes">
+    ```ksf
+    #BPM:146.10;         // Initial BPM
+    #BPM2:180.20;        // Second BPM
+    #BPM3:195.00;        // Third BPM
+    #BUNKI:4200;         // Change to BPM2 at 42.00 seconds
+    #BUNKI2:10000;       // Change to BPM3 at 100.00 seconds
+    ```
+    
+    BUNKI values are in centiseconds (1/100 second).
+  </Accordion>
+  
+  <Accordion title="#STARTTIME">
+    Offset in centiseconds:
+    
+    ```ksf
+    #STARTTIME:0;        // No offset
+    #STARTTIME:150;      // 1.5 second offset
+    ```
+    
+    Also supports STARTTIME2, STARTTIME3 for warps (rarely used).
+  </Accordion>
+  
+  <Accordion title="#TICKCOUNT">
+    Lines per beat:
+    
+    ```ksf
+    #TICKCOUNT:1;        // Each line = 1 beat (quarter notes)
+    #TICKCOUNT:2;        // Each line = 1/2 beat (8th notes)
+    #TICKCOUNT:4;        // Each line = 1/4 beat (16th notes)
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### KSF Step Data
+
+Each line is 13 characters (only first 5 or 10 used):
+
+```
+Panel order: DownLeft, UpLeft, Center, UpRight, DownRight
+
+Single:     [1-5]     [unused 6-13]
+Double:     [1-5]     [6-10]  [unused 11-13]
+```
+
+**Characters**:
+- `0` = No step
+- `1` = Regular step
+- `4` = Hold (continues until last `4` in that column)
+- `2` = End of pattern (13 `2`s)
+
+### Example KSF File
+
+```ksf
+#TITLE:Example Artist - Example Song - Hard;
+#BPM:140.00;
+#STARTTIME:0;
+#TICKCOUNT:4;
+#BPM2:180.00;
+#BUNKI:6400;
+#STEP:
+1000000000000
+0000000000000
+0100000000000
+0000000000000
+0010000000000
+0000000000000
+0001000000000
+0000000000000
+0000100000000
+0000000000000
+1010000000000
+0000000000000
+2222222222222
+```
+
+## Other Formats
+
+### PMS (Pop'n Music Script)
+
+**Extension**: `.pms`
+
+Similar to BMS but for Pop'n Music. Essentially a BMS derivative.
+
+```pms
+#PLAYER 1
+#GENRE Pop
+#TITLE Song
+#ARTIST Artist
+#BPM 140
+```
+
+<Note>
+StepMania's PMS support is basic. For documentation, see BMS format or `NotesLoaderPMS.cpp`.
+</Note>
+
+### Dance (pydance)
+
+**Extension**: `.dance`
+
+Format from the pydance simulator. Designed for easy parsing and readability.
+
+**Status**: Limited support, historical interest.
+
+**Characteristics**:
+- Human-readable text format
+- UTF-8 encoding
+- Section-based structure
+- Not widely used
+
+See `dance-spec.txt` in StepMania docs for details.
+
+### MSD (Music Simulation Data)
+
+**Extension**: `.msd`
+
+The original format that inspired DWI and .SM.
+
+**Status**: Historical, superseded by .SM and .DWI.
+
+Reference: http://doremi.kalin.to/ddr/msd_format.html
+
+## Format Comparison
+
+### Feature Support
+
+| Feature | DWI | BMS | KSF | PMS | Dance |
+|---------|-----|-----|-----|-----|-------|
+| BPM changes | Yes | Yes | Yes | Yes | Yes |
+| Stops | Yes | No | No | No | Yes |
+| Holds | Yes | No | Yes | No | Yes |
+| Keysounds | No | Yes | No | Yes | No |
+| 4-panel | Yes | No | No | No | Yes |
+| 5-panel | No | No | Yes | No | Yes |
+| 5-key/7-key | No | Yes | No | Yes | No |
+| Animations | Yes | Yes | No | Yes | No |
+| Multiple difficulties | Yes | No | No | No | Yes |
+
+### Conversion Notes
+
+<AccordionGroup>
+  <Accordion title="DWI to SM">
+    - Convert GAP (milliseconds) to OFFSET (seconds)
+    - Convert numeric keypad notation to column format
+    - Expand timing brackets to explicit lines
+    - Convert hold notation
+    
+    Generally straightforward.
+  </Accordion>
+  
+  <Accordion title="BMS to SM">
+    - Extract keysounds to separate files
+    - Map key channels to columns
+    - Convert hex-based timing to line-based
+    - Handle autoplay channel
+    
+    Complex due to keysound system.
+  </Accordion>
+  
+  <Accordion title="KSF to SM">
+    - Parse STARTTIME (centiseconds → seconds)
+    - Parse BUNKI BPM changes
+    - Map 5-panel layout
+    - Create single .SM from multiple .KSF files
+    
+    Moderate difficulty.
+  </Accordion>
+</AccordionGroup>
+
+## Using Legacy Formats
+
+### Loading in StepMania
+
+1. Place format files in appropriate directory structure
+2. StepMania auto-detects format by extension
+3. Songs appear in song select
+4. Charts load with format-specific parser
+
+### Converting to Modern Formats
+
+**Recommended workflow**:
+
+1. Load legacy format in StepMania
+2. Open in Edit Mode
+3. Save chart
+4. StepMania creates .SM or .SSC file
+5. Verify converted chart
+6. Keep original as backup
+
+<Warning>
+- Keysounds from BMS may not convert fully
+- Some format-specific features may be lost
+- Always test converted charts
+- Keep original files as backup
+</Warning>
+
+## Best Practices
+
+<Tip>
+**When to use legacy formats**:
+- Converting existing content
+- Maintaining compatibility with specific simulators
+- Working with format-specific features (BMS keysounds)
+- Accessing legacy song packs
+
+**When to avoid**:
+- Creating new content (use .SM or .SSC)
+- Need for modern StepMania features
+- Cross-platform compatibility
+- Simplified editing workflow
+</Tip>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="SM Format" icon="file" href="/simfiles/sm-format">
+    Learn the modern .SM format
+  </Card>
+  
+  <Card title="SSC Format" icon="file-code" href="/simfiles/ssc-format">
+    Explore advanced .SSC features
+  </Card>
+  
+  <Card title="Simfiles Overview" icon="book" href="/simfiles/overview">
+    Return to simfiles overview
+  </Card>
+  
+  <Card title="Course Format" icon="list" href="/user-guide/game-modes#nonstop-mode">
+    Learn about course files and game modes
+  </Card>
+</CardGroup>

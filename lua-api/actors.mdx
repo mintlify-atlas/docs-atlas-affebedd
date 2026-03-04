@@ -1,0 +1,870 @@
+---
+title: Actor Classes
+description: Actor class reference for StepMania Lua scripting
+---
+
+## Actor Base Class
+
+The Actor class is the base for all visible elements in StepMania. All visual elements inherit from Actor and have access to its methods.
+
+### Creating Actors
+
+```lua
+Def.Actor {
+  Name="MyActor",
+  InitCommand=function(self)
+    self:Center():zoom(1.5)
+  end
+}
+```
+
+## Position and Transform
+
+### Position Methods
+
+<ParamField path="x" type="number">
+  Set the X position in pixels
+</ParamField>
+
+<ParamField path="y" type="number">
+  Set the Y position in pixels
+</ParamField>
+
+<ParamField path="z" type="number">
+  Set the Z position (depth)
+</ParamField>
+
+<ParamField path="xy" type="number, number">
+  Set both X and Y positions at once
+</ParamField>
+
+```lua
+self:x(100):y(200)  -- Position at (100, 200)
+self:xy(SCREEN_CENTER_X, SCREEN_CENTER_Y)
+```
+
+### Convenience Position Methods
+
+<ParamField path="Center" type="function">
+  Center the actor on screen
+</ParamField>
+
+<ParamField path="CenterX" type="function">
+  Center horizontally only
+</ParamField>
+
+<ParamField path="CenterY" type="function">
+  Center vertically only
+</ParamField>
+
+```lua
+self:Center()  -- Center on screen
+self:CenterX():y(100)  -- Center horizontally at y=100
+```
+
+### Relative Movement
+
+<ParamField path="addx" type="number">
+  Add to the current X position
+</ParamField>
+
+<ParamField path="addy" type="number">
+  Add to the current Y position
+</ParamField>
+
+<ParamField path="addz" type="number">
+  Add to the current Z position
+</ParamField>
+
+```lua
+self:addx(10)  -- Move 10 pixels right
+self:addy(-20)  -- Move 20 pixels up
+```
+
+### Getting Position
+
+<ParamField path="GetX" type="function" returns="number">
+  Returns the current X position
+</ParamField>
+
+<ParamField path="GetY" type="function" returns="number">
+  Returns the current Y position
+</ParamField>
+
+<ParamField path="GetZ" type="function" returns="number">
+  Returns the current Z position
+</ParamField>
+
+```lua
+local x = self:GetX()
+local y = self:GetY()
+```
+
+## Scale and Size
+
+### Zoom Methods
+
+<ParamField path="zoom" type="number">
+  Set uniform scale factor
+</ParamField>
+
+<ParamField path="zoomx" type="number">
+  Set horizontal scale
+</ParamField>
+
+<ParamField path="zoomy" type="number">
+  Set vertical scale
+</ParamField>
+
+<ParamField path="zoomz" type="number">
+  Set depth scale
+</ParamField>
+
+```lua
+self:zoom(2)  -- Double size
+self:zoomx(0.5):zoomy(1.5)  -- Half width, 1.5x height
+```
+
+### Size Methods
+
+<ParamField path="zoomto" type="number, number">
+  Zoom to specific width and height
+</ParamField>
+
+<ParamField path="zoomtowidth" type="number">
+  Zoom to specific width, maintaining aspect ratio
+</ParamField>
+
+<ParamField path="zoomtoheight" type="number">
+  Zoom to specific height, maintaining aspect ratio
+</ParamField>
+
+<ParamField path="setsize" type="number, number">
+  Set the base width and height before zoom
+</ParamField>
+
+```lua
+self:zoomtowidth(200)  -- Scale to 200 pixels wide
+self:zoomto(300, 400)  -- Scale to 300x400
+```
+
+### Getting Size
+
+<ParamField path="GetZoomedWidth" type="function" returns="number">
+  Returns current width including zoom
+</ParamField>
+
+<ParamField path="GetZoomedHeight" type="function" returns="number">
+  Returns current height including zoom
+</ParamField>
+
+<ParamField path="GetWidth" type="function" returns="number">
+  Returns base width before zoom
+</ParamField>
+
+<ParamField path="GetHeight" type="function" returns="number">
+  Returns base height before zoom
+</ParamField>
+
+## Rotation
+
+<ParamField path="rotationx" type="number">
+  Rotation around X axis in degrees
+</ParamField>
+
+<ParamField path="rotationy" type="number">
+  Rotation around Y axis in degrees
+</ParamField>
+
+<ParamField path="rotationz" type="number">
+  Rotation around Z axis in degrees
+</ParamField>
+
+<ParamField path="addrotationx" type="number">
+  Add to X rotation
+</ParamField>
+
+<ParamField path="addrotationy" type="number">
+  Add to Y rotation
+</ParamField>
+
+<ParamField path="addrotationz" type="number">
+  Add to Z rotation
+</ParamField>
+
+```lua
+self:rotationz(45)  -- Rotate 45 degrees
+self:addrotationz(90)  -- Rotate 90 more degrees
+```
+
+<ParamField path="getrotation" type="function" returns="number, number, number">
+  Returns X, Y, Z rotation values
+</ParamField>
+
+```lua
+local rx, ry, rz = self:getrotation()
+```
+
+## Alignment
+
+<ParamField path="halign" type="number">
+  Horizontal alignment: 0 (left), 0.5 (center), 1 (right)
+</ParamField>
+
+<ParamField path="valign" type="number">
+  Vertical alignment: 0 (top), 0.5 (middle), 1 (bottom)
+</ParamField>
+
+<ParamField path="align" type="number, number">
+  Set both horizontal and vertical alignment
+</ParamField>
+
+```lua
+self:align(0.5, 0.5)  -- Center alignment
+self:halign(0):valign(1)  -- Top-left
+```
+
+Alignment constants are available:
+```lua
+self:halign(left)    -- 0
+self:halign(center)  -- 0.5
+self:halign(right)   -- 1
+
+self:valign(top)     -- 0
+self:valign(middle)  -- 0.5
+self:valign(bottom)  -- 1
+```
+
+## Color and Transparency
+
+### Diffuse Color
+
+<ParamField path="diffuse" type="color">
+  Set the color of all corners
+</ParamField>
+
+<ParamField path="diffusecolor" type="color">
+  Set RGB values, keeping current alpha
+</ParamField>
+
+<ParamField path="diffusealpha" type="number">
+  Set transparency (0 = invisible, 1 = opaque)
+</ParamField>
+
+```lua
+self:diffuse(color("#FF0000"))  -- Red
+self:diffusealpha(0.5)  -- 50% transparent
+```
+
+### Gradient Colors
+
+Set different colors for each corner:
+
+<ParamField path="diffuseupperleft" type="color">
+  Color for upper-left corner
+</ParamField>
+
+<ParamField path="diffuseupperright" type="color">
+  Color for upper-right corner
+</ParamField>
+
+<ParamField path="diffuselowerleft" type="color">
+  Color for lower-left corner
+</ParamField>
+
+<ParamField path="diffuselowerright" type="color">
+  Color for lower-right corner
+</ParamField>
+
+```lua
+-- Vertical gradient from red to blue
+self:diffusetopedge(color("#FF0000"))
+  :diffusebottomedge(color("#0000FF"))
+```
+
+### Glow
+
+<ParamField path="glow" type="color">
+  Set glow color and intensity
+</ParamField>
+
+```lua
+self:glow(color("1,1,1,0.5"))  -- White glow
+```
+
+### Getting Colors
+
+<ParamField path="GetDiffuse" type="function" returns="color">
+  Returns the current diffuse color
+</ParamField>
+
+<ParamField path="GetDiffuseAlpha" type="function" returns="number">
+  Returns the current alpha value
+</ParamField>
+
+## Cropping and Fading
+
+### Crop
+
+<ParamField path="cropleft" type="number">
+  Crop from left (0-1, where 1 = fully cropped)
+</ParamField>
+
+<ParamField path="cropright" type="number">
+  Crop from right
+</ParamField>
+
+<ParamField path="croptop" type="number">
+  Crop from top
+</ParamField>
+
+<ParamField path="cropbottom" type="number">
+  Crop from bottom
+</ParamField>
+
+```lua
+self:cropleft(0.5)  -- Crop left half
+```
+
+### Fade
+
+<ParamField path="fadeleft" type="number">
+  Fade from left edge
+</ParamField>
+
+<ParamField path="faderight" type="number">
+  Fade from right edge
+</ParamField>
+
+<ParamField path="fadetop" type="number">
+  Fade from top edge
+</ParamField>
+
+<ParamField path="fadebottom" type="number">
+  Fade from bottom edge
+</ParamField>
+
+```lua
+self:fadeleft(0.2):faderight(0.2)  -- Fade both edges
+```
+
+## Tweening
+
+### Basic Tweens
+
+<ParamField path="linear" type="number">
+  Linear tween over specified time in seconds
+</ParamField>
+
+<ParamField path="accelerate" type="number">
+  Accelerating tween (starts slow)
+</ParamField>
+
+<ParamField path="decelerate" type="number">
+  Decelerating tween (ends slow)
+</ParamField>
+
+<ParamField path="spring" type="number">
+  Spring/bounce tween
+</ParamField>
+
+```lua
+self:linear(1):x(100)  -- Move to x=100 over 1 second
+self:accelerate(0.5):zoom(2)  -- Accelerate to 2x zoom
+```
+
+### Advanced Tweens
+
+<ParamField path="smooth" type="number">
+  Smooth bezier curve tween
+</ParamField>
+
+<ParamField path="bouncebegin" type="number">
+  Bounce at start
+</ParamField>
+
+<ParamField path="bounceend" type="number">
+  Bounce at end
+</ParamField>
+
+<ParamField path="ease" type="number, number">
+  Ease tween with factor (-100 to 100)
+</ParamField>
+
+```lua
+self:smooth(1):diffusealpha(0)  -- Smooth fade out
+self:ease(1, 50):zoom(1.5)  -- Ease to 1.5x zoom
+```
+
+### Bezier Tweens
+
+<ParamField path="bezier" type="number, table">
+  Custom bezier curve tween
+</ParamField>
+
+```lua
+-- Custom bezier with 4 or 8 control points
+self:bezier(1, {0, 0, 1, 1}):x(200)
+```
+
+### Tween Control
+
+<ParamField path="sleep" type="number">
+  Pause before next tween
+</ParamField>
+
+<ParamField path="stoptweening" type="function">
+  Stop all tweens immediately
+</ParamField>
+
+<ParamField path="finishtweening" type="function">
+  Jump to end of all tweens
+</ParamField>
+
+<ParamField path="hurrytweening" type="number">
+  Speed up remaining tweens by factor
+</ParamField>
+
+```lua
+self:linear(1):x(100)
+  :sleep(0.5)  -- Wait 0.5 seconds
+  :linear(1):x(200)  -- Then move to x=200
+```
+
+<ParamField path="GetTweenTimeLeft" type="function" returns="number">
+  Returns time remaining in all tweens
+</ParamField>
+
+## Effects
+
+### Diffuse Effects
+
+<ParamField path="diffuseblink" type="function">
+  Blink between two colors
+</ParamField>
+
+<ParamField path="diffuseshift" type="function">
+  Shift smoothly between colors
+</ParamField>
+
+<ParamField path="diffuseramp" type="function">
+  Ramp from one color to another
+</ParamField>
+
+<ParamField path="rainbow" type="function">
+  Rainbow color effect
+</ParamField>
+
+```lua
+self:diffuseshift()
+  :effectcolor1(color("#FF0000"))
+  :effectcolor2(color("#0000FF"))
+  :effectperiod(2)  -- Shift over 2 seconds
+```
+
+### Glow Effects
+
+<ParamField path="glowblink" type="function">
+  Blink glow between two colors
+</ParamField>
+
+<ParamField path="glowshift" type="function">
+  Shift glow between colors
+</ParamField>
+
+<ParamField path="glowramp" type="function">
+  Ramp glow between colors
+</ParamField>
+
+### Motion Effects
+
+<ParamField path="bob" type="function">
+  Smooth bobbing motion
+</ParamField>
+
+<ParamField path="bounce" type="function">
+  Bouncing motion
+</ParamField>
+
+<ParamField path="pulse" type="function">
+  Pulsing zoom effect
+</ParamField>
+
+<ParamField path="spin" type="function">
+  Continuous rotation
+</ParamField>
+
+<ParamField path="vibrate" type="function">
+  Random vibration
+</ParamField>
+
+<ParamField path="wag" type="function">
+  Wagging rotation
+</ParamField>
+
+```lua
+self:pulse():effectmagnitude(1, 1.2, 1)  -- Pulse from 1x to 1.2x
+self:spin():effectmagnitude(0, 0, 180)  -- Spin 180 deg/sec
+```
+
+### Effect Configuration
+
+<ParamField path="effectperiod" type="number">
+  Set effect cycle duration in seconds
+</ParamField>
+
+<ParamField path="effectmagnitude" type="number, number, number">
+  Set effect magnitude (X, Y, Z)
+</ParamField>
+
+<ParamField path="effectoffset" type="number">
+  Offset effect start time
+</ParamField>
+
+<ParamField path="effectclock" type="string">
+  Set effect clock: "timer", "beat", "music", etc.
+</ParamField>
+
+<ParamField path="effectcolor1" type="color">
+  First color for color effects
+</ParamField>
+
+<ParamField path="effectcolor2" type="color">
+  Second color for color effects
+</ParamField>
+
+<ParamField path="stopeffect" type="function">
+  Stop current effect
+</ParamField>
+
+```lua
+self:diffuseshift()
+  :effectperiod(3)
+  :effectcolor1(color("#FF0000"))
+  :effectcolor2(color("#00FF00"))
+  :effectclock("beat")  -- Sync to music beat
+```
+
+## Visibility and Draw Order
+
+<ParamField path="visible" type="boolean">
+  Set visibility (true/false)
+</ParamField>
+
+<ParamField path="hide_if" type="boolean">
+  Hide if condition is true
+</ParamField>
+
+<ParamField path="hibernate" type="number">
+  Pause updates for specified seconds
+</ParamField>
+
+<ParamField path="draworder" type="number">
+  Set draw order (higher = drawn later/on top)
+</ParamField>
+
+```lua
+self:visible(false)  -- Hide actor
+self:draworder(100)  -- Draw on top
+self:hibernate(2)  -- Pause for 2 seconds
+```
+
+<ParamField path="GetVisible" type="function" returns="boolean">
+  Returns current visibility state
+</ParamField>
+
+## Rendering States
+
+<ParamField path="blend" type="string">
+  Set blend mode: "BlendMode_Normal", "BlendMode_Add", etc.
+</ParamField>
+
+<ParamField path="zbuffer" type="boolean">
+  Enable Z-buffer testing and writing
+</ParamField>
+
+<ParamField path="ztest" type="boolean">
+  Enable Z-buffer testing
+</ParamField>
+
+<ParamField path="zwrite" type="boolean">
+  Enable Z-buffer writing
+</ParamField>
+
+<ParamField path="clearzbuffer" type="boolean">
+  Clear Z-buffer before drawing
+</ParamField>
+
+<ParamField path="cullmode" type="string">
+  Set culling: "CullMode_Back", "CullMode_Front", "CullMode_None"
+</ParamField>
+
+```lua
+self:blend("BlendMode_Add")  -- Additive blending
+self:zbuffer(true)  -- Enable depth testing
+```
+
+## Texture Settings
+
+<ParamField path="SetTextureFiltering" type="boolean">
+  Enable/disable texture filtering
+</ParamField>
+
+<ParamField path="texturewrapping" type="boolean">
+  Enable texture wrapping
+</ParamField>
+
+```lua
+self:SetTextureFiltering(false)  -- Pixel-perfect rendering
+```
+
+## Commands and Messages
+
+<ParamField path="playcommand" type="string">
+  Execute a command immediately
+</ParamField>
+
+<ParamField path="queuecommand" type="string">
+  Queue a command to execute after current tweens
+</ParamField>
+
+<ParamField path="queuemessage" type="string">
+  Queue a broadcast message
+</ParamField>
+
+```lua
+self:queuecommand("Hide")  -- Queue Hide command
+
+HideCommand=function(self)
+  self:linear(0.5):diffusealpha(0)
+end
+```
+
+<ParamField path="addcommand" type="string, function">
+  Add a named command dynamically
+</ParamField>
+
+## Actor Information
+
+<ParamField path="GetName" type="function" returns="string">
+  Returns the actor's name
+</ParamField>
+
+<ParamField path="GetParent" type="function" returns="Actor">
+  Returns the parent actor
+</ParamField>
+
+<ParamField path="name" type="string">
+  Set the actor's name
+</ParamField>
+
+```lua
+self:name("MyActor")
+local name = self:GetName()
+local parent = self:GetParent()
+```
+
+## Sprite
+
+Sprite is an Actor that displays images.
+
+```lua
+Def.Sprite {
+  Texture="image.png",
+  OnCommand=function(self)
+    self:Center():zoom(0.5)
+  end
+}
+```
+
+<ParamField path="Load" type="string">
+  Load an image file
+</ParamField>
+
+<ParamField path="scaletoclipped" type="number, number">
+  Scale to fit within dimensions
+</ParamField>
+
+## BitmapText
+
+BitmapText displays text using bitmap fonts.
+
+```lua
+Def.BitmapText {
+  Font="Common Normal",
+  Text="Hello World",
+  InitCommand=function(self)
+    self:Center()
+  end
+}
+```
+
+<ParamField path="settext" type="string">
+  Set the text to display
+</ParamField>
+
+<ParamField path="settextf" type="string, ...">
+  Set text with formatting (like sprintf)
+</ParamField>
+
+<ParamField path="GetText" type="function" returns="string">
+  Returns current text
+</ParamField>
+
+<ParamField path="maxwidth" type="number">
+  Set maximum width before wrapping
+</ParamField>
+
+<ParamField path="maxheight" type="number">
+  Set maximum height
+</ParamField>
+
+<ParamField path="wrapwidthpixels" type="number">
+  Set wrap width in pixels
+</ParamField>
+
+<ParamField path="strokecolor" type="color">
+  Set stroke (outline) color
+</ParamField>
+
+```lua
+self:settext("Score: 1000")
+self:settextf("Score: %d", score)
+self:maxwidth(300)
+self:strokecolor(color("#000000"))  -- Black outline
+```
+
+### BitmapText Helpers
+
+<ParamField path="Stroke" type="color">
+  Set stroke color (helper function)
+</ParamField>
+
+<ParamField path="NoStroke" type="function">
+  Remove stroke
+</ParamField>
+
+<ParamField path="DiffuseAndStroke" type="color, color">
+  Set diffuse and stroke colors together
+</ParamField>
+
+```lua
+self:DiffuseAndStroke(color("#FFFFFF"), color("#000000"))
+```
+
+## ActorFrame
+
+ActorFrame is a container for multiple actors.
+
+```lua
+Def.ActorFrame {
+  Def.Sprite { Texture="bg.png" },
+  Def.BitmapText { Font="Common Normal", Text="Title" }
+}
+```
+
+<ParamField path="GetChild" type="string" returns="Actor">
+  Get child actor by name
+</ParamField>
+
+<ParamField path="GetChildren" type="function" returns="table">
+  Returns table of all children
+</ParamField>
+
+<ParamField path="GetNumChildren" type="function" returns="number">
+  Returns number of children
+</ParamField>
+
+<ParamField path="RemoveChild" type="string">
+  Remove a child by name
+</ParamField>
+
+<ParamField path="playcommandonchildren" type="string">
+  Play command on all children
+</ParamField>
+
+<ParamField path="RunCommandsOnChildren" type="function">
+  Run commands on all children
+</ParamField>
+
+```lua
+local child = self:GetChild("MySprite")
+self:playcommandonchildren("Hide")
+```
+
+<ParamField path="propagate" type="number">
+  Enable (1) or disable (0) command propagation
+</ParamField>
+
+<ParamField path="propagatecommand" type="string">
+  Play command on children with propagation
+</ParamField>
+
+```lua
+self:propagatecommand("Show")  -- Show this frame and all children
+```
+
+## Advanced Scaling
+
+<ParamField path="scaletocover" type="number, number, number, number">
+  Scale to cover specified rectangle
+</ParamField>
+
+<ParamField path="scaletofit" type="number, number, number, number">
+  Scale to fit inside specified rectangle
+</ParamField>
+
+<ParamField path="stretchto" type="number, number, number, number">
+  Stretch to fill rectangle (may distort)
+</ParamField>
+
+```lua
+-- Scale to cover screen
+self:scaletocover(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT)
+```
+
+## Utility Methods
+
+<ParamField path="FullScreen" type="function">
+  Stretch actor to fill screen
+</ParamField>
+
+<ParamField path="Real" type="function">
+  Scale to match display resolution (1:1 pixels)
+</ParamField>
+
+<ParamField path="RealInverse" type="function">
+  Scale back to theme resolution
+</ParamField>
+
+```lua
+self:FullScreen()  -- Fill entire screen
+```
+
+## Masking
+
+<ParamField path="MaskSource" type="boolean">
+  Set as mask source for other actors
+</ParamField>
+
+<ParamField path="MaskDest" type="function">
+  Set to be masked by MaskSource actors
+</ParamField>
+
+```lua
+-- Create a circular mask
+Def.Sprite {
+  Texture="circle.png",
+  InitCommand=function(self)
+    self:MaskSource()
+  end
+}
+
+-- This will be masked
+Def.Sprite {
+  Texture="background.png",
+  InitCommand=function(self)
+    self:MaskDest()
+  end
+}
+```

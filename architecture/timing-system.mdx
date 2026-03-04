@@ -1,0 +1,586 @@
+---
+title: 'Timing System'
+description: 'Beat synchronization and timing data architecture in StepMania'
+---
+
+The timing system is responsible for synchronizing gameplay with music in StepMania. It maps between real time and musical beats, handling complex timing behaviors like BPM changes, stops, warps, and other gimmicks.
+
+## Overview
+
+The timing system consists of:
+
+- **TimingData**: Container for all timing information (TimingData.h:60)
+- **TimingSegments**: Individual timing events (BPM change, stop, etc.)
+- **Split Timing**: Per-chart timing vs. song-wide timing
+- **Lookup Tables**: Fast beat/time conversion during gameplay
+
+## TimingData Class
+
+`TimingData` (TimingData.h:60) holds all timing information for a song or chart:
+
+```cpp
+class TimingData {
+    // File information
+    string m_sFile;  // Source file for display
+    
+    // Base timing
+    float m_fBeat0OffsetInSeconds;  // Initial offset
+    
+    // Timing segments by type
+    array<vector<TimingSegment*>, NUM_TimingSegmentType> m_avpTimingSegments;
+    
+    // Performance optimization
+    beat_start_lookup_t m_beat_start_lookup;
+    beat_start_lookup_t m_time_start_lookup;
+};
+```
+
+### Beat 0 Offset
+
+The `m_fBeat0OffsetInSeconds` value defines when beat 0 occurs:
+
+- **Positive offset**: Beat 0 occurs after the music starts
+- **Negative offset**: Beat 0 occurs before the music starts (common for songs with intro)
+- **Zero offset**: Beat 0 occurs exactly when music starts
+
+Example:
+```cpp
+// Song has 2 second intro before first beat
+timing.m_fBeat0OffsetInSeconds = -2.0;
+```
+
+## Timing Segments
+
+TimingSegments represent timing events in the chart. Each segment type affects gameplay differently.
+
+### Base TimingSegment
+
+All segments inherit from `TimingSegment` (TimingSegments.h:46):
+
+```cpp
+struct TimingSegment {
+    int m_iStartRow;  // Row where segment activates
+    
+    virtual TimingSegmentType GetType() const;
+    virtual SegmentEffectType GetEffectType() const;
+    
+    int GetRow() const { return m_iStartRow; }
+    float GetBeat() const { return NoteRowToBeat(m_iStartRow); }
+};
+```
+
+### Segment Effect Types
+
+Segments have different effect durations (TimingSegments.h:24):
+
+```cpp
+enum SegmentEffectType {
+    SegmentEffectType_Row,        // Single row (stops)
+    SegmentEffectType_Range,      // Definite range (warps, fakes)
+    SegmentEffectType_Indefinite, // Until next segment (BPM, speed)
+};
+```
+
+## Segment Types
+
+### BPM Segments
+
+Define beats per minute (TimingSegments.h:397):
+
+```cpp
+struct BPMSegment : public TimingSegment {
+    float m_fBPS;  // Beats per second (BPM / 60)
+    
+    float GetBPM() const { return m_fBPS * 60.0f; }
+    void SetBPM(float fBPM) { m_fBPS = fBPM / 60.0f; }
+};
+```
+
+Usage:
+```cpp
+// Start at 120 BPM
+timing.SetBPMAtBeat(0.0f, 120.0f);
+
+// Change to 140 BPM at beat 64
+timing.SetBPMAtBeat(64.0f, 140.0f);
+```
+
+### Stop Segments
+
+Pause for a duration (TimingSegments.h:645):
+
+```cpp
+struct StopSegment : public TimingSegment {
+    float m_fSeconds;  // Pause duration
+    
+    float GetPause() const { return m_fSeconds; }
+};
+```
+
+Usage:
+```cpp
+// Stop for 1 second at beat 32
+timing.SetStopAtBeat(32.0f, 1.0f);
+```
+
+**Behavior**: Arrows continue scrolling, but the current row doesn't advance. Used for dramatic pauses.
+
+### Delay Segments
+
+Pump-style stops (TimingSegments.h:689):
+
+```cpp
+struct DelaySegment : public TimingSegment {
+    float m_fSeconds;  // Delay duration
+    
+    float GetPause() const { return m_fSeconds; }
+};
+```
+
+Usage:
+```cpp
+// Delay for 0.5 seconds at beat 48
+timing.SetDelayAtBeat(48.0f, 0.5f);
+```
+
+**Behavior**: Both arrows and current row stop. Often used with BPM changes in Pump It Up.
+
+### Warp Segments
+
+Skip forward in the chart (TimingSegments.h:184):
+
+```cpp
+struct WarpSegment : public TimingSegment {
+    int m_iLengthRows;  // Beats to skip
+    
+    float GetLength() const { return GetLengthBeats(); }
+};
+```
+
+Usage:
+```cpp
+// Skip 4 beats starting at beat 16
+timing.SetWarpAtBeat(16.0f, 4.0f);
+```
+
+**Behavior**: Notes in warped region are not judged. Replaces negative BPM gimmicks.
+
+### Fake Segments
+
+Notes that don't count (TimingSegments.h:124):
+
+```cpp
+struct FakeSegment : public TimingSegment {
+    int m_iLengthRows;  // Duration in rows
+    
+    float GetLength() const { return GetLengthBeats(); }
+};
+```
+
+Usage:
+```cpp
+// Mark 2 beats as fake starting at beat 24
+const int startRow = BeatToNoteRow(24.0f);
+timing.AddSegment(FakeSegment(startRow, 2.0f));
+```
+
+**Behavior**: Notes are drawn but not judged. Unlike warps, the chart doesn't skip ahead.
+
+### Speed Segments
+
+Modify scroll speed (TimingSegments.h:525):
+
+```cpp
+struct SpeedSegment : public TimingSegment {
+    enum BaseUnit { UNIT_BEATS, UNIT_SECONDS };
+    
+    float m_fRatio;    // Speed multiplier
+    float m_fDelay;    // Transition time
+    BaseUnit m_Unit;   // Delay unit
+};
+```
+
+Usage:
+```cpp
+// Slow to 50% speed over 2 beats
+timing.SetSpeedAtBeat(32.0f, 0.5f, 2.0f, SpeedSegment::UNIT_BEATS);
+
+// Return to normal speed instantly
+timing.SetSpeedAtBeat(48.0f, 1.0f, 0.0f, SpeedSegment::UNIT_BEATS);
+```
+
+**Behavior**: Multiplies the player's scroll speed. Does not affect judgment timing.
+
+### Scroll Segments
+
+Change scroll rate (TimingSegments.h:600):
+
+```cpp
+struct ScrollSegment : public TimingSegment {
+    float m_fRatio;  // Scroll multiplier
+};
+```
+
+Usage:
+```cpp
+// Reverse scroll
+timing.SetScrollAtBeat(16.0f, -1.0f);
+
+// Stop scrolling
+timing.SetScrollAtBeat(32.0f, 0.0f);
+
+// Resume normal
+timing.SetScrollAtBeat(48.0f, 1.0f);
+```
+
+**Behavior**: Instant scroll rate change. Negative values scroll backwards.
+
+### Time Signature Segments
+
+Define measures (TimingSegments.h:450):
+
+```cpp
+struct TimeSignatureSegment : public TimingSegment {
+    int m_iNumerator;    // Beats per measure
+    int m_iDenominator;  // Note value per beat
+    
+    int GetNoteRowsPerMeasure() const {
+        return BeatToNoteRow(1) * 4 * m_iNumerator / m_iDenominator;
+    }
+};
+```
+
+Usage:
+```cpp
+// 4/4 time (standard)
+timing.SetTimeSignatureAtBeat(0.0f, 4, 4);
+
+// Switch to 3/4 time (waltz)
+timing.SetTimeSignatureAtBeat(64.0f, 3, 4);
+
+// 7/8 time
+timing.SetTimeSignatureAtBeat(128.0f, 7, 8);
+```
+
+**Behavior**: Affects measure lines in editor and some gameplay calculations.
+
+### Tickcount Segments
+
+Hold note checkpoints (TimingSegments.h:245):
+
+```cpp
+struct TickcountSegment : public TimingSegment {
+    static const unsigned DEFAULT_TICK_COUNT = 4;
+    int m_iTicksPerBeat;
+};
+```
+
+Usage:
+```cpp
+// 4 ticks per beat (default)
+timing.SetTickcountAtBeat(0.0f, 4);
+
+// 8 ticks per beat (more frequent judgments)
+timing.SetTickcountAtBeat(32.0f, 8);
+```
+
+**Behavior**: Determines how often holds are judged per beat.
+
+### Combo Segments
+
+Modify combo multipliers (TimingSegments.h:295):
+
+```cpp
+struct ComboSegment : public TimingSegment {
+    int m_iCombo;        // Combo increment
+    int m_iMissCombo;    // Miss combo increment
+};
+```
+
+Usage:
+```cpp
+// Double combo points
+timing.AddSegment(ComboSegment(BeatToNoteRow(0), 2, 1));
+
+// Reset to normal
+timing.AddSegment(ComboSegment(BeatToNoteRow(64), 1, 1));
+```
+
+### Label Segments
+
+Section markers (TimingSegments.h:352):
+
+```cpp
+struct LabelSegment : public TimingSegment {
+    RString m_sLabel;
+};
+```
+
+Usage:
+```cpp
+timing.SetLabelAtBeat(0.0f, "Intro");
+timing.SetLabelAtBeat(32.0f, "Verse 1");
+timing.SetLabelAtBeat(96.0f, "Chorus");
+```
+
+**Behavior**: Informational only, used in editor.
+
+## Split Timing
+
+As of StepMania 5, charts can have individual timing separate from the song's timing (SplitTiming.txt:27).
+
+### Song Timing vs Steps Timing
+
+```cpp
+class Song {
+    TimingData m_SongTiming;  // Default timing for all charts
+};
+
+class Steps {
+    TimingData m_Timing;  // Individual chart timing (may be empty)
+    
+    // Returns m_Timing if set, otherwise m_SongTiming
+    const TimingData* GetTimingData() const;
+};
+```
+
+### When to Use Split Timing
+
+**Song Timing** (default):
+- All difficulties use same timing
+- Timing is fundamental to the song
+- Most common scenario
+
+**Steps Timing** (split):
+- Different gimmicks per difficulty
+- Pump It Up style charts
+- Chart-specific effects
+- Timing experiments
+
+### Checking for Split Timing
+
+```cpp
+// Check if chart has individual timing
+if (!steps->m_Timing.empty()) {
+    // Chart has split timing
+    const TimingData* timing = &steps->m_Timing;
+} else {
+    // Chart uses song timing
+    const TimingData* timing = &song->m_SongTiming;
+}
+
+// Or use convenience method
+const TimingData* timing = steps->GetTimingData();
+```
+
+### File Format Support
+
+Split timing support varies by format (SplitTiming.txt:82):
+
+- **SSC**: Native split timing support
+- **SMA**: Supports split timing
+- **KSF/BMS**: Always use per-chart timing (one file per chart)
+- **SM**: No split timing support
+- **DWI**: No split timing support
+
+## Beat and Time Conversion
+
+The timing system provides bidirectional beat/time conversion.
+
+### Time to Beat
+
+```cpp
+// Get beat from elapsed time
+float beat = timing.GetBeatFromElapsedTime(timeSeconds);
+
+// Get beat without offset
+float beat = timing.GetBeatFromElapsedTimeNoOffset(timeSeconds);
+
+// Get beat with additional info
+TimingData::GetBeatArgs args;
+args.elapsed_time = timeSeconds;
+timing.GetBeatAndBPSFromElapsedTime(args);
+float beat = args.beat;
+float bps = args.bps_out;
+bool is_warping = args.warp_begin_out >= 0;
+```
+
+### Beat to Time
+
+```cpp
+// Get time from beat
+float time = timing.GetElapsedTimeFromBeat(beat);
+
+// Get time without offset
+float time = timing.GetElapsedTimeFromBeatNoOffset(beat);
+```
+
+### Algorithm
+
+The conversion walks through timing segments:
+
+```cpp
+float GetElapsedTimeFromBeat(float beat) {
+    float time = m_fBeat0OffsetInSeconds;
+    float currentBeat = 0;
+    
+    // Process each BPM segment
+    for (auto* seg : GetTimingSegments(SEGMENT_BPM)) {
+        if (seg->GetBeat() > beat) break;
+        
+        // Add time for beats at previous BPM
+        float deltaBeat = seg->GetBeat() - currentBeat;
+        time += deltaBeat / prevBPS;
+        
+        currentBeat = seg->GetBeat();
+        prevBPS = seg->GetBPS();
+    }
+    
+    // Add remaining time
+    time += (beat - currentBeat) / prevBPS;
+    
+    // Add stops, warps, delays...
+    // (actual implementation is more complex)
+    
+    return time;
+}
+```
+
+## Lookup Tables
+
+For gameplay performance, lookup tables cache segment indices (TimingData.h:119).
+
+### Lookup Table Structure
+
+```cpp
+struct GetBeatStarts {
+    unsigned int bpm;           // BPM segment index
+    unsigned int warp;          // Warp segment index
+    unsigned int stop;          // Stop segment index
+    unsigned int delay;         // Delay segment index
+    int last_row;              // Row at this point
+    float last_time;           // Time at this point
+    float warp_destination;    // Warp target
+    bool is_warping;           // Currently warping
+};
+
+struct lookup_item_t {
+    float first;               // Key (beat or time)
+    GetBeatStarts second;      // Cached state
+};
+
+typedef vector<lookup_item_t> beat_start_lookup_t;
+beat_start_lookup_t m_beat_start_lookup;  // For time->beat
+beat_start_lookup_t m_time_start_lookup;  // For beat->time
+```
+
+### Preparing Lookup Tables
+
+```cpp
+// Before gameplay
+timing.PrepareLookup();
+
+// ... gameplay ...
+
+// After gameplay (free memory)
+timing.ReleaseLookup();
+```
+
+The lookup tables are populated with checkpoints at regular intervals, allowing binary search to find the starting point for conversion.
+
+### Performance Impact
+
+Without lookup tables:
+- Must walk all segments for each conversion
+- O(n) where n = number of segments
+- Slow for charts with many timing changes
+
+With lookup tables:
+- Binary search to nearby checkpoint
+- Walk only nearby segments
+- O(log n + k) where k = segments between checkpoints
+
+## Practical Usage
+
+### Displaying Current BPM
+
+```cpp
+void UpdateBPMDisplay(float songSeconds, const TimingData* timing) {
+    float beat = timing->GetBeatFromElapsedTime(songSeconds);
+    float bpm = timing->GetBPMAtBeat(beat);
+    
+    bpmText->SetText(ssprintf("BPM: %.0f", bpm));
+}
+```
+
+### Checking if Notes are Judgable
+
+```cpp
+bool CanJudgeNote(int row, const TimingData* timing) {
+    // Notes in warps and fakes are not judgable
+    return timing->IsJudgableAtRow(row);
+}
+```
+
+### Synchronizing Effects
+
+```cpp
+void UpdateBeatEffect(float songSeconds, const TimingData* timing) {
+    TimingData::GetBeatArgs args;
+    args.elapsed_time = songSeconds;
+    timing->GetBeatAndBPSFromElapsedTime(args);
+    
+    float beat = args.beat;
+    float bps = args.bps_out;
+    
+    // Pulse on each beat
+    float beatPhase = fmodf(beat, 1.0f);
+    actor->SetZoom(1.0f + 0.1f * (1.0f - beatPhase));
+}
+```
+
+### Implementing Practice Mode
+
+```cpp
+void PracticeModeSeek(float targetBeat, const TimingData* timing) {
+    float seekTime = timing->GetElapsedTimeFromBeat(targetBeat);
+    music->SetPositionSeconds(seekTime);
+}
+```
+
+## Editor Integration
+
+The editor supports switching between Song and Steps timing (SplitTiming.txt:55):
+
+```cpp
+// Check current timing mode
+if (GAMESTATE->m_bIsUsingStepTiming) {
+    // Editing steps timing
+    TimingData* timing = &steps->m_Timing;
+} else {
+    // Editing song timing
+    TimingData* timing = &song->m_SongTiming;
+}
+```
+
+When editing in Steps Timing mode:
+1. If chart has no individual timing, song timing is copied to it
+2. Changes affect only this chart
+3. Can remove steps timing via Timing menu
+
+## Best Practices
+
+1. **Use appropriate segments**: Choose the right segment type for the effect
+2. **Minimize timing changes**: Each segment adds lookup cost
+3. **Prepare lookup tables**: Always call `PrepareLookup()` before gameplay
+4. **Clean up**: Call `ReleaseLookup()` after gameplay to free memory
+5. **Validate timing**: Use `TidyUpData()` to add required default segments
+6. **Test split timing**: Verify both song and steps timing work correctly
+7. **Document gimmicks**: Use label segments to mark complex timing sections
+
+## Related Documentation
+
+- [Architecture Overview](/architecture/overview)
+- [Actor System](/architecture/actors)
+- [Screen System](/architecture/screens)
+- [Development Guide](/contributing/coding-style)

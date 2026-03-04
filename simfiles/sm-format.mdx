@@ -1,0 +1,665 @@
+---
+title: '.SM Format Specification'
+description: 'Complete reference for the StepMania .SM format'
+---
+
+## Overview
+
+The `.SM` (StepMania) format is the classic simfile format used by StepMania. It uses the MSD (Music Simulation Data) format with tags beginning with `#` and ending with `;`.
+
+### Key Characteristics
+
+- **Single timing data** - All charts share the same BPM, stops, and delays
+- **Wide compatibility** - Supported by all StepMania versions
+- **Simple structure** - Easy to read and edit
+- **Multiple difficulties** - One file can contain all difficulty levels
+
+## File Structure
+
+A .SM file consists of:
+
+1. **Song metadata** - Title, artist, media files
+2. **Timing data** - Offset, BPMs, stops, delays
+3. **Display options** - Sample preview, display BPM
+4. **Notes sections** - One per difficulty/style
+
+### Basic Template
+
+```sm
+#TITLE:Song Title;
+#SUBTITLE:;
+#ARTIST:Artist Name;
+#TITLETRANSLIT:;
+#SUBTITLETRANSLIT:;
+#ARTISTTRANSLIT:;
+#GENRE:;
+#CREDIT:Charter Name;
+#BANNER:banner.png;
+#BACKGROUND:background.png;
+#LYRICSPATH:;
+#CDTITLE:;
+#MUSIC:song.ogg;
+#OFFSET:0.000;
+#SAMPLESTART:45.000;
+#SAMPLELENGTH:12.000;
+#SELECTABLE:YES;
+#BPMS:0.000=140.000;
+#STOPS:;
+#BGCHANGES:;
+
+//---------------dance-single - ----------------
+#NOTES:
+     dance-single:
+     :
+     Beginner:
+     1:
+     0.105,0.105,0.105,0.105,0.105:
+0000
+0000
+0000
+0000
+;
+```
+
+## Song Metadata Tags
+
+<AccordionGroup>
+  <Accordion title="#TITLE">
+    **Format**: `#TITLE:text;`
+    
+    The main title of the song.
+    
+    ```sm
+    #TITLE:MAX 300;
+    ```
+  </Accordion>
+  
+  <Accordion title="#SUBTITLE">
+    **Format**: `#SUBTITLE:text;`
+    
+    Subtitle or remix name. Often used for mix/version information.
+    
+    ```sm
+    #SUBTITLE:(Super-Max-Me Mix);
+    ```
+  </Accordion>
+  
+  <Accordion title="#ARTIST">
+    **Format**: `#ARTIST:text;`
+    
+    The song artist or composer.
+    
+    ```sm
+    #ARTIST:Omega;
+    ```
+  </Accordion>
+  
+  <Accordion title="#TITLETRANSLIT">
+    **Format**: `#TITLETRANSLIT:text;`
+    
+    Romanized/transliterated version of the title for non-Latin scripts.
+    
+    ```sm
+    #TITLETRANSLIT:Sakura;
+    ```
+  </Accordion>
+  
+  <Accordion title="#SUBTITLETRANSLIT">
+    **Format**: `#SUBTITLETRANSLIT:text;`
+    
+    Romanized/transliterated subtitle.
+  </Accordion>
+  
+  <Accordion title="#ARTISTTRANSLIT">
+    **Format**: `#ARTISTTRANSLIT:text;`
+    
+    Romanized/transliterated artist name.
+  </Accordion>
+  
+  <Accordion title="#GENRE">
+    **Format**: `#GENRE:text;`
+    
+    Music genre for categorization.
+    
+    ```sm
+    #GENRE:Dance;
+    ```
+  </Accordion>
+  
+  <Accordion title="#CREDIT">
+    **Format**: `#CREDIT:text;`
+    
+    Chart author or credits.
+    
+    ```sm
+    #CREDIT:Stepped by Username;
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Media File Tags
+
+<AccordionGroup>
+  <Accordion title="#MUSIC">
+    **Format**: `#MUSIC:filename;`
+    
+    Path to the audio file (MP3, OGG, WAV).
+    
+    ```sm
+    #MUSIC:song.ogg;
+    ```
+    
+    Path is relative to the simfile directory.
+  </Accordion>
+  
+  <Accordion title="#BANNER">
+    **Format**: `#BANNER:filename;`
+    
+    Path to the banner image (typically 256x80 or 418x164 pixels).
+    
+    ```sm
+    #BANNER:banner.png;
+    ```
+  </Accordion>
+  
+  <Accordion title="#BACKGROUND">
+    **Format**: `#BACKGROUND:filename;`
+    
+    Path to the background image.
+    
+    ```sm
+    #BACKGROUND:bg.jpg;
+    ```
+  </Accordion>
+  
+  <Accordion title="#CDTITLE">
+    **Format**: `#CDTITLE:filename;`
+    
+    Path to CD title graphic (typically 64x40 pixels).
+    
+    ```sm
+    #CDTITLE:cdtitle.png;
+    ```
+  </Accordion>
+  
+  <Accordion title="#LYRICSPATH">
+    **Format**: `#LYRICSPATH:filename;`
+    
+    Path to lyrics file (.LRC format).
+    
+    ```sm
+    #LYRICSPATH:song.lrc;
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Timing Tags
+
+<AccordionGroup>
+  <Accordion title="#OFFSET">
+    **Format**: `#OFFSET:seconds;`
+    
+    The number of seconds to wait before the first beat. Can be negative.
+    
+    ```sm
+    #OFFSET:0.250;
+    #OFFSET:-0.500;  // Audio starts before beat 0
+    ```
+    
+    **How to find the offset**:
+    1. Find when the first beat occurs in the audio file
+    2. Use that time as the offset
+    3. If the first beat is at 0.5 seconds, use `#OFFSET:0.500;`
+  </Accordion>
+  
+  <Accordion title="#BPMS">
+    **Format**: `#BPMS:beat=bpm,beat=bpm,...;`
+    
+    BPM (tempo) changes throughout the song.
+    
+    ```sm
+    #BPMS:0.000=140.000;  // Single BPM
+    #BPMS:0.000=120.000,64.000=180.000,128.000=120.000;  // Multiple changes
+    ```
+    
+    - First value is always at beat 0.000
+    - Beat numbers use decimal precision
+    - BPM can be decimal (e.g., 128.500)
+  </Accordion>
+  
+  <Accordion title="#STOPS (or #FREEZES)">
+    **Format**: `#STOPS:beat=seconds,beat=seconds,...;`
+    
+    Freezes/stops where scrolling pauses but music continues.
+    
+    ```sm
+    #STOPS:64.000=0.500,128.000=1.000;
+    ```
+    
+    This stops scrolling for 0.5 seconds at beat 64, and 1.0 seconds at beat 128.
+    
+    <Note>
+    `#FREEZES` is an alias for `#STOPS` - they work identically.
+    </Note>
+  </Accordion>
+  
+  <Accordion title="#DELAYS">
+    **Format**: `#DELAYS:beat=seconds,beat=seconds,...;`
+    
+    Delays where both scrolling and music pause.
+    
+    ```sm
+    #DELAYS:96.000=0.250;
+    ```
+    
+    Unlike stops, delays pause the music playback as well.
+  </Accordion>
+  
+  <Accordion title="#TIMESIGNATURES">
+    **Format**: `#TIMESIGNATURES:beat=numerator=denominator,...;`
+    
+    Time signature changes throughout the song.
+    
+    ```sm
+    #TIMESIGNATURES:0.000=4=4;  // 4/4 time
+    #TIMESIGNATURES:0.000=4=4,64.000=3=4,96.000=4=4;  // Multiple changes
+    ```
+  </Accordion>
+  
+  <Accordion title="#TICKCOUNTS">
+    **Format**: `#TICKCOUNTS:beat=ticks,beat=ticks,...;`
+    
+    Number of ticks per beat for hold notes.
+    
+    ```sm
+    #TICKCOUNTS:0.000=4;
+    ```
+    
+    Default is 4. Higher values make holds more precise.
+  </Accordion>
+</AccordionGroup>
+
+## Display Tags
+
+<AccordionGroup>
+  <Accordion title="#DISPLAYBPM">
+    **Format**: `#DISPLAYBPM:value;` or `#DISPLAYBPM:min:max;` or `#DISPLAYBPM:*;`
+    
+    How to display the BPM on the song selection screen.
+    
+    ```sm
+    #DISPLAYBPM:140.000;           // Show constant 140 BPM
+    #DISPLAYBPM:120.000:180.000;   // Show range 120-180
+    #DISPLAYBPM:*;                 // Show as random/variable
+    ```
+  </Accordion>
+  
+  <Accordion title="#SAMPLESTART">
+    **Format**: `#SAMPLESTART:seconds;`
+    
+    Time in the song to start the preview on the song selection screen.
+    
+    ```sm
+    #SAMPLESTART:45.000;
+    ```
+  </Accordion>
+  
+  <Accordion title="#SAMPLELENGTH">
+    **Format**: `#SAMPLELENGTH:seconds;`
+    
+    Length of the preview in seconds.
+    
+    ```sm
+    #SAMPLELENGTH:12.000;
+    ```
+  </Accordion>
+  
+  <Accordion title="#SELECTABLE">
+    **Format**: `#SELECTABLE:YES;` or `#SELECTABLE:NO;`
+    
+    Whether the song can be selected.
+    
+    ```sm
+    #SELECTABLE:YES;
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Advanced Tags
+
+<AccordionGroup>
+  <Accordion title="#BGCHANGES">
+    **Format**: `#BGCHANGES:beat=file=rate=transition=effect,...;`
+    
+    Background changes/animations during gameplay.
+    
+    ```sm
+    #BGCHANGES:0.000=bg1.png=1.000=0=0,
+    64.000=bg2.png=1.000=1=StretchNoLoop;
+    ```
+    
+    Parameters:
+    - `beat` - When to change
+    - `file` - Image/video filename
+    - `rate` - Animation rate multiplier
+    - `transition` - Transition type (0-2)
+    - `effect` - Effect name (StretchNoLoop, etc.)
+  </Accordion>
+  
+  <Accordion title="#FGCHANGES">
+    **Format**: Same as `#BGCHANGES`
+    
+    Foreground changes (displayed on top of gameplay).
+  </Accordion>
+  
+  <Accordion title="#KEYSOUNDS">
+    **Format**: `#KEYSOUNDS:file1,file2,...;`
+    
+    List of keysound files to use with note keysounds.
+    
+    ```sm
+    #KEYSOUNDS:kick.ogg,snare.ogg,hat.ogg;
+    ```
+  </Accordion>
+  
+  <Accordion title="#ATTACKS">
+    **Format**: `#ATTACKS:TIME=time:LEN=length:MODS=modifiers,...;`
+    
+    Course mode attacks/modifiers.
+    
+    ```sm
+    #ATTACKS:TIME=10.0:LEN=5.0:MODS=2x,TIME=20.0:LEN=3.0:MODS=Drunk;
+    ```
+  </Accordion>
+  
+  <Accordion title="#INSTRUMENTTRACK">
+    **Format**: `#INSTRUMENTTRACK:file1,file2,...;`
+    
+    Additional instrument tracks for games like Guitar Hero.
+    
+    ```sm
+    #INSTRUMENTTRACK:guitar.ogg,bass.ogg;
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## #NOTES Section
+
+Each chart is defined in a `#NOTES:` section with the following format:
+
+```sm
+#NOTES:
+     dance-single:           // Steps type
+     Description:            // Chart description/author
+     Beginner:               // Difficulty
+     1:                      // Meter (difficulty rating)
+     0.105,0.105,0.105,0.105,0.105:  // Radar values
+// Note data follows
+0000
+1000
+0100
+0010
+,
+1001
+0000
+0110
+0000
+;
+```
+
+### Notes Section Parameters
+
+<AccordionGroup>
+  <Accordion title="Steps Type">
+    The game mode/style:
+    
+    - `dance-single` - 4-panel single
+    - `dance-double` - 8-panel double
+    - `dance-couple` - 8-panel couple (2 players)
+    - `dance-solo` - 6-panel solo
+    - `pump-single` - 5-panel single (Pump)
+    - `pump-double` - 10-panel double (Pump)
+    - `pump-couple` - 10-panel couple (Pump)
+  </Accordion>
+  
+  <Accordion title="Description">
+    Chart description or author. Can be blank.
+    
+    ```sm
+    Chart by Username
+    ```
+  </Accordion>
+  
+  <Accordion title="Difficulty">
+    Difficulty slot:
+    
+    - `Beginner`
+    - `Easy`
+    - `Medium`
+    - `Hard`
+    - `Challenge`
+    - `Edit`
+  </Accordion>
+  
+  <Accordion title="Meter">
+    Numeric difficulty rating (1-20+).
+    
+    ```sm
+    1      // Beginner
+    5      // Easy
+    10     // Medium/Hard
+    15+    // Challenge
+    ```
+  </Accordion>
+  
+  <Accordion title="Radar Values">
+    Five comma-separated values (stream, voltage, air, freeze, chaos).
+    
+    ```sm
+    0.105,0.105,0.105,0.105,0.105
+    ```
+    
+    StepMania calculates these automatically - usually left as defaults.
+  </Accordion>
+</AccordionGroup>
+
+## Note Data Format
+
+### Note Characters
+
+For `dance-single` (4 columns: Left, Down, Up, Right):
+
+- `0` - No note
+- `1` - Normal note
+- `2` - Hold head (start of hold)
+- `3` - Hold/roll tail (end of hold)
+- `4` - Roll head (start of roll)
+- `M` - Mine (avoid this)
+- `K` - Keysound note (plays keysound)
+- `L` - Lift note (release foot)
+- `F` - Fake note (doesn't judge)
+
+### Measure Structure
+
+Notes are organized into measures, separated by commas:
+
+```sm
+0000    // 4th note (quarter note)
+1000
+0100
+0010
+,       // Measure separator
+0001
+0000
+1010
+0101
+;
+```
+
+- Each line represents a subdivision of a measure
+- 4 lines = quarter notes (4ths)
+- 8 lines = 8th notes
+- 16 lines = 16th notes
+- 12 lines = 12th notes (triplets)
+- 24 lines = 24th notes
+- Can use any number of lines per measure
+
+### Examples
+
+<AccordionGroup>
+  <Accordion title="Quarter Notes">
+    ```sm
+    1000    // Left on beat 0
+    0100    // Down on beat 1
+    0010    // Up on beat 2
+    0001    // Right on beat 3
+    ```
+  </Accordion>
+  
+  <Accordion title="8th Notes">
+    ```sm
+    1000    // Left on beat 0
+    0000
+    0100    // Down on beat 0.5
+    0000
+    0010    // Up on beat 1
+    0000
+    0001    // Right on beat 1.5
+    0000
+    ```
+  </Accordion>
+  
+  <Accordion title="Jumps (Multiple Arrows)">
+    ```sm
+    1010    // Left + Up jump
+    0000
+    0101    // Down + Right jump
+    0000
+    ```
+  </Accordion>
+  
+  <Accordion title="Hold Notes">
+    ```sm
+    2000    // Hold head (Left)
+    0000
+    0000
+    3000    // Hold tail
+    ,
+    0200    // Down hold head
+    0000
+    0300    // Down hold tail (2 beats)
+    0000
+    ```
+  </Accordion>
+  
+  <Accordion title="Mines">
+    ```sm
+    1000    // Left note
+    0M00    // Mine on Down (avoid it!)
+    0010    // Up note
+    00M0    // Mine on Right
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Complete Example
+
+Here's a complete .SM file:
+
+```sm
+#TITLE:Example Song;
+#SUBTITLE:;
+#ARTIST:Example Artist;
+#TITLETRANSLIT:;
+#SUBTITLETRANSLIT:;
+#ARTISTTRANSLIT:;
+#GENRE:Dance;
+#CREDIT:Stepped by Charter;
+#BANNER:banner.png;
+#BACKGROUND:background.jpg;
+#LYRICSPATH:;
+#CDTITLE:;
+#MUSIC:song.ogg;
+#OFFSET:0.000;
+#SAMPLESTART:45.000;
+#SAMPLELENGTH:12.000;
+#SELECTABLE:YES;
+#BPMS:0.000=140.000;
+#STOPS:;
+#DELAYS:;
+#BGCHANGES:0.000=background.jpg=1.000=0=0;
+
+//---------------dance-single - Easy----------------
+#NOTES:
+     dance-single:
+     :
+     Easy:
+     5:
+     0.200,0.150,0.100,0.000,0.100:
+1000
+0000
+0100
+0000
+,
+0010
+0000
+0001
+0000
+,
+1010
+0000
+0101
+0000
+;
+
+//---------------dance-single - Medium----------------
+#NOTES:
+     dance-single:
+     :
+     Medium:
+     10:
+     0.300,0.250,0.150,0.000,0.200:
+1000
+0100
+0010
+0001
+,
+1000
+0000
+0100
+0000
+0010
+0000
+0001
+0000
+;
+```
+
+## Tips and Best Practices
+
+<Tip>
+- Use consistent indentation for readability
+- Add comments with `//` to label chart sections
+- Keep related songs in their own folders
+- Test charts in-game frequently
+- Use appropriate difficulty ratings
+</Tip>
+
+<Warning>
+- Don't forget the semicolon (`;`) at the end of tags
+- Audio offset can be tricky - test thoroughly
+- BPM changes must be in chronological order
+- Ensure all referenced files exist
+</Warning>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="SSC Format" icon="arrow-right" href="/simfiles/ssc-format">
+    Learn about the modern .SSC format with advanced features
+  </Card>
+  
+  <Card title="Other Formats" icon="files" href="/simfiles/supported-formats">
+    Explore legacy simfile formats
+  </Card>
+</CardGroup>

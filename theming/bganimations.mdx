@@ -1,0 +1,568 @@
+---
+title: BGAnimations
+description: Create dynamic screen decorations using Lua-based BGAnimations
+---
+
+BGAnimations are Lua scripts that create dynamic, animated screen decorations in StepMania themes. They provide the primary way to customize screen appearance and behavior.
+
+## What are BGAnimations?
+
+BGAnimations are Lua files that return actor trees defining visual elements. They can be used for:
+
+- Screen backgrounds and overlays
+- Animated transitions
+- Custom UI elements
+- Dynamic content based on game state
+
+## File Naming
+
+BGAnimation files follow specific naming patterns that determine when and where they appear:
+
+```
+ScreenExample in.lua           # Transition entering screen
+ScreenExample background.lua   # Background layer
+ScreenExample underlay.lua     # Under decorations
+ScreenExample decorations.lua  # Main decoration layer
+ScreenExample overlay.lua      # Top layer
+ScreenExample out.lua          # Transition leaving screen
+ScreenExample cancel.lua       # Cancel transition
+```
+
+### Layer Order (Bottom to Top)
+
+1. **in** - Plays during transition in
+2. **background** - Behind all screen elements
+3. **underlay** - Over background, under screen content
+4. **decorations** - Main decoration layer
+5. **overlay** - Over everything
+6. **out** - Plays during transition out
+7. **cancel** - Plays when screen is cancelled
+
+<Note>
+  Not all screens support all layer types. Test to see which layers work for your target screen.
+</Note>
+
+## Basic Structure
+
+A BGAnimation is a Lua file that returns an actor tree:
+
+```lua
+return Def.ActorFrame {
+  -- Child actors go here
+}
+```
+
+## Simple Examples
+
+### Gradient Background
+
+```lua
+return Def.ActorFrame {
+  Def.Quad {
+    InitCommand=cmd(FullScreen;diffuse,color("#FFFFFF");diffusebottomedge,color("#AAAAAA"))
+  }
+}
+```
+
+This creates a quad (rectangle) that fills the screen and fades from white to light grey.
+
+### Usage
+
+1. Create `BGAnimations/ScreenTitleMenu background.lua`
+2. Add the code above
+3. Launch StepMania with your theme
+
+## Real Example: Demonstration Overlay
+
+From the default theme:
+
+```lua:Themes/default/BGAnimations/ScreenDemonstration overlay.lua
+return Def.ActorFrame {
+  -- Header
+  Def.Quad {
+    InitCommand=cmd(vertalign,top;x,_screen.cx;zoomto,_screen.w,80),
+    OnCommand=function(self)
+      self:diffuse(ScreenColor("Default"))
+          :diffusetopedge(ColorDarkTone(ScreenColor("Default")))
+          :diffusealpha(0.8)
+    end
+  },
+  
+  -- Header shadow
+  Def.Quad {
+    InitCommand=cmd(vertalign,top;x,_screen.cx;zoomto,SCREEN_WIDTH,8;y,80),
+    OnCommand=cmd(diffuse,Color("Black");fadebottom,1;diffusealpha,0.6)
+  },
+  
+  -- Footer
+  Def.Quad {
+    InitCommand=cmd(vertalign,bottom;x,_screen.cx;y,_screen.h;zoomto,_screen.w,96),
+    OnCommand=function(self)
+      self:diffuse(ScreenColor("Default"))
+          :diffusebottomedge(ColorDarkTone(ScreenColor("Default")))
+          :diffusealpha(0.8)
+    end
+  },
+  
+  -- Song jacket
+  Def.Sprite {
+    InitCommand=cmd(horizalign,right;vertalign,bottom;x,_screen.w-49;y,_screen.h-24),
+    OnCommand=function(self)
+      local song = GAMESTATE:GetCurrentSong()
+      if song and song:HasJacket() then
+        self:LoadBanner(song:GetJacketPath())
+      elseif song and song:HasBackground() then
+        self:LoadBanner(song:GetBackgroundPath())
+      else
+        self:LoadBanner(THEME:GetPathG("Common","fallback background"))
+      end
+      self:scaletoclipped(172,172)
+    end
+  },
+  
+  -- Song title
+  Def.BitmapText {
+    Font = "Common Fallback Font",
+    InitCommand=cmd(horizalign,right;x,_screen.w-250;y,_screen.h-64;strokecolor,color("#42292E")),
+    OnCommand=function(self)
+      local song = GAMESTATE:GetCurrentSong()
+      if song then
+        self:settext(song:GetDisplayFullTitle())
+      else
+        self:settext("")
+      end
+    end
+  },
+  
+  -- Song artist
+  Def.BitmapText {
+    Font = "Common Fallback Font",
+    InitCommand=cmd(horizalign,right;x,_screen.w-250;y,_screen.h-40;zoom,0.7;strokecolor,color("#42292E")),
+    OnCommand=function(self)
+      local song = GAMESTATE:GetCurrentSong()
+      if song then
+        self:settext(song:GetDisplayArtist())
+      else
+        self:settext("")
+      end
+    end
+  },
+}
+```
+
+This creates a complete overlay with:
+- Header and footer bars
+- Drop shadows
+- Song jacket image
+- Song title and artist text
+
+## Actor Types
+
+### Def.ActorFrame
+
+Container for grouping actors:
+
+```lua
+return Def.ActorFrame {
+  InitCommand=cmd(x,100;y,200),
+  
+  Def.Quad { ... },
+  Def.Sprite { ... },
+}
+```
+
+### Def.Quad
+
+Rectangle (solid color):
+
+```lua
+Def.Quad {
+  InitCommand=cmd(zoomto,200,100;diffuse,color("#FF0000"))
+}
+```
+
+### Def.Sprite
+
+Image loader:
+
+```lua
+Def.Sprite {
+  Texture=THEME:GetPathG("Common","fallback background"),
+  InitCommand=cmd(scaletoclipped,400,300)
+}
+```
+
+Or load dynamically:
+
+```lua
+Def.Sprite {
+  OnCommand=function(self)
+    self:Load(THEME:GetPathG("Common","fallback background"))
+    self:scaletoclipped(400,300)
+  end
+}
+```
+
+### Def.BitmapText
+
+Text display:
+
+```lua
+Def.BitmapText {
+  Font = "Common Normal",
+  Text = "Hello World",
+  InitCommand=cmd(zoom,1.5;diffuse,color("#FFFFFF"))
+}
+```
+
+### Def.Sound
+
+Audio playback:
+
+```lua
+Def.Sound {
+  File = THEME:GetPathS("", "Common start"),
+  OnCommand=cmd(play)
+}
+```
+
+## Commands
+
+Commands are methods called on actors at specific times.
+
+### Command Types
+
+**InitCommand** - Called when actor is created:
+```lua
+InitCommand=cmd(x,100;y,200;zoom,1.5)
+```
+
+**OnCommand** - Called when screen appears:
+```lua
+OnCommand=cmd(diffusealpha,0;sleep,1;linear,0.5;diffusealpha,1)
+```
+
+**OffCommand** - Called when screen exits:
+```lua
+OffCommand=cmd(linear,0.5;diffusealpha,0)
+```
+
+### Command Syntax
+
+**Chain style:**
+```lua
+InitCommand=cmd(x,100;y,200;zoom,1.5)
+```
+
+**Function style:**
+```lua
+OnCommand=function(self)
+  self:x(100)
+  self:y(200)
+  self:zoom(1.5)
+end
+```
+
+**Mixed style:**
+```lua
+OnCommand=function(self)
+  self:diffuse(ScreenColor("Default"))
+      :diffusealpha(0.8)
+      :linear(0.5)
+      :zoom(2)
+end
+```
+
+## Positioning
+
+### Absolute Position
+
+```lua
+InitCommand=cmd(x,320;y,240)
+```
+
+### Using Screen Constants
+
+```lua
+InitCommand=cmd(x,SCREEN_CENTER_X;y,SCREEN_CENTER_Y)
+```
+
+Available constants:
+- `SCREEN_LEFT`, `SCREEN_RIGHT`, `SCREEN_CENTER_X`
+- `SCREEN_TOP`, `SCREEN_BOTTOM`, `SCREEN_CENTER_Y`
+- `SCREEN_WIDTH`, `SCREEN_HEIGHT`
+
+### Alignment
+
+```lua
+-- Horizontal: left, center, right
+InitCommand=cmd(horizalign,left;x,0)
+
+-- Vertical: top, middle, bottom
+InitCommand=cmd(vertalign,top;y,0)
+```
+
+### Using _screen Helper
+
+The `_screen` table provides shorthand:
+
+```lua
+-- Equivalent to SCREEN_CENTER_X and SCREEN_CENTER_Y
+InitCommand=cmd(x,_screen.cx;y,_screen.cy)
+
+-- Full dimensions
+InitCommand=cmd(zoomto,_screen.w,_screen.h)
+```
+
+## Styling
+
+### Colors
+
+```lua
+-- Solid color
+InitCommand=cmd(diffuse,color("#FF0000"))
+
+-- Gradient
+InitCommand=cmd(
+  diffuse,color("#FF0000");
+  diffusetopedge,color("#0000FF")
+)
+
+-- Alpha
+InitCommand=cmd(diffusealpha,0.5)
+```
+
+### Size
+
+```lua
+-- Scale
+InitCommand=cmd(zoom,1.5)
+
+-- Specific dimensions
+InitCommand=cmd(zoomto,400,300)
+
+-- Fill screen
+InitCommand=cmd(FullScreen)
+
+-- Scale to fit dimensions
+InitCommand=cmd(scaletoclipped,400,300)
+```
+
+## Animation
+
+### Sleep and Tweening
+
+```lua
+OnCommand=cmd(
+  zoom,1;
+  sleep,1;          -- Wait 1 second
+  linear,0.5;       -- Linear interpolation for 0.5 seconds
+  zoom,2            -- Target zoom
+)
+```
+
+### Tween Types
+
+```lua
+linear,0.5      -- Linear
+accelerate,0.5  -- Start slow, end fast
+decelerate,0.5  -- Start fast, end slow
+spring,0.5      -- Spring physics
+```
+
+### Effects
+
+**Pulse:**
+```lua
+OnCommand=cmd(
+  pulse;
+  effectperiod,1;
+  effectmagnitude,0.8,1.2,0
+)
+```
+
+**Diffuse shift:**
+```lua
+OnCommand=cmd(
+  diffuseshift;
+  effectcolor1,color("#FF0000");
+  effectcolor2,color("#00FF00")
+)
+```
+
+**Fade edges:**
+```lua
+OnCommand=cmd(fadetop,0.5;fadebottom,0.5)
+```
+
+## Game State Access
+
+Access game information in OnCommand:
+
+### Current Song
+
+```lua
+OnCommand=function(self)
+  local song = GAMESTATE:GetCurrentSong()
+  if song then
+    self:settext(song:GetDisplayFullTitle())
+  end
+end
+```
+
+### Player Info
+
+```lua
+OnCommand=function(self)
+  local pn = GAMESTATE:GetMasterPlayerNumber()
+  if pn then
+    self:diffuse(PlayerColor(pn))
+  end
+end
+```
+
+### Game Mode
+
+```lua
+OnCommand=function(self)
+  local mode = GAMESTATE:GetPlayMode()
+  if mode == "PlayMode_Oni" then
+    self:settext("ONI MODE")
+  end
+end
+```
+
+## Loading Resources
+
+### Graphics
+
+```lua
+-- Theme graphic
+self:Load(THEME:GetPathG("Common", "fallback background"))
+
+-- Song background
+local song = GAMESTATE:GetCurrentSong()
+if song and song:HasBackground() then
+  self:LoadBackground(song:GetBackgroundPath())
+end
+```
+
+### Sounds
+
+```lua
+File = THEME:GetPathS("", "Common start")
+```
+
+### Fonts
+
+```lua
+Font = "Common Normal"
+```
+
+## Complex Example: Init Screen
+
+From the fallback theme:
+
+```lua:Themes/_fallback/BGAnimations/ScreenInit background/default.lua
+local t = Def.ActorFrame {};
+
+t[#t+1] = Def.ActorFrame {
+  InitCommand=cmd(Center);
+  Def.Quad {
+    InitCommand=cmd(scaletoclipped,SCREEN_WIDTH,SCREEN_HEIGHT);
+    OnCommand=cmd(diffuse,color("0,0,0,1");diffusetopedge,color("0.1,0.1,0.1,1"));
+  };
+};
+
+t[#t+1] = Def.ActorFrame {
+  InitCommand=cmd(Center);
+  Def.ActorFrame {
+    Def.Quad {
+      InitCommand=cmd(zoomto,SCREEN_WIDTH,128);
+      OnCommand=cmd(diffusealpha,1;sleep,1.5;linear,0.25);
+    };
+    LoadActor("ssc") .. {
+      OnCommand=cmd(diffusealpha,0;linear,1;diffusealpha,1;sleep,0.75;linear,0.25;diffusealpha,0);
+    };
+  };
+  
+  Def.ActorFrame {
+    OnCommand=cmd(playcommandonchildren,"ChildrenOn");
+    ChildrenOnCommand=cmd(diffusealpha,0;sleep,2;linear,0.25;diffusealpha,1);
+    
+    LoadFont("Common Normal") .. {
+      Text=ProductID();
+      InitCommand=cmd(y,-20;zoom,0.75);
+      OnCommand=cmd(diffuse,color("0,0,0,1"));
+    };
+    
+    LoadFont("Common Normal") .. {
+      Text=THEME:GetThemeDisplayName();
+      OnCommand=cmd(diffuse,color("0,0,0,1"));
+    };
+    
+    LoadFont("Common Normal") .. {
+      Text="Created by " .. THEME:GetThemeAuthor();
+      InitCommand=cmd(y,24;zoom,0.75);
+      OnCommand=cmd(diffuse,color("0,0,0,1"));
+    };
+  };
+};
+
+return t
+```
+
+## Best Practices
+
+<Steps>
+  <Step title="Use ActorFrames for organization">
+    Group related elements in ActorFrames:
+    
+    ```lua
+    return Def.ActorFrame {
+      -- Header group
+      Def.ActorFrame {
+        Def.Quad { ... },
+        Def.BitmapText { ... },
+      },
+      
+      -- Footer group
+      Def.ActorFrame {
+        Def.Quad { ... },
+        Def.BitmapText { ... },
+      },
+    }
+    ```
+  </Step>
+  
+  <Step title="Check for nil values">
+    Always verify game state before accessing:
+    
+    ```lua
+    local song = GAMESTATE:GetCurrentSong()
+    if song then
+      -- Safe to use song methods
+    end
+    ```
+  </Step>
+  
+  <Step title="Use helper functions">
+    Call theme script functions for consistency:
+    
+    ```lua
+    self:diffuse(ScreenColor("Default"))
+    self:strokecolor(ColorDarkTone(PlayerColor(PLAYER_1)))
+    ```
+  </Step>
+  
+  <Step title="Leverage InitCommand vs OnCommand">
+    - `InitCommand`: Static positioning and setup
+    - `OnCommand`: Animations and dynamic content
+  </Step>
+</Steps>
+
+## Next Steps
+
+- Configure screen properties with [metrics.ini](/theming/metrics)
+- Create helper functions with [Lua scripting](/theming/lua-scripting)
+- Understand [theme structure](/theming/theme-structure)

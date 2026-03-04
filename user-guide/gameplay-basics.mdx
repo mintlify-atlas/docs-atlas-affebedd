@@ -1,0 +1,536 @@
+---
+title: Gameplay Basics
+description: Core gameplay mechanics including timing windows, judgment system, scoring, and note types
+icon: music
+---
+
+StepMania's gameplay is built around precise timing and rhythm. Understanding the core mechanics will help you improve your skills and achieve better scores.
+
+## Timing System
+
+StepMania uses a sophisticated timing system to judge how accurately you hit notes. The game measures the time difference between when you press a button and when the note reaches the receptor.
+
+### Timing Windows
+
+Timing windows define how accurate your input needs to be:
+
+```cpp
+// From GameConstantsAndTypes.h:284-298
+enum TimingWindow
+{
+    TW_W1,         // Flawless
+    TW_W2,         // Perfect
+    TW_W3,         // Great
+    TW_W4,         // Good
+    TW_W5,         // Boo
+    TW_Mine,       // Mine hit detection
+    TW_Attack,     // Attack timing
+    TW_Hold,       // Hold timing
+    TW_Roll,       // Roll timing
+    TW_Checkpoint, // Hold checkpoint timing
+    NUM_TimingWindow
+};
+```
+
+<Note>
+Timing windows are configurable through the game's theme and preferences. Different themes may use different window sizes and names for judgments.
+</Note>
+
+## Tap Note Scoring
+
+### Judgment Types
+
+When you hit a note, you receive a judgment based on your timing:
+
+```cpp
+// From GameConstantsAndTypes.h:218-233
+enum TapNoteScore { 
+    TNS_None,           // No score
+    TNS_HitMine,        // Hit a mine
+    TNS_AvoidMine,      // Avoided a mine
+    TNS_CheckpointMiss, // Missed hold checkpoint
+    TNS_Miss,           // Completely missed the note
+    TNS_W5,             // Boo - almost missed
+    TNS_W4,             // Good - a bit early/late
+    TNS_W3,             // Great - decent accuracy
+    TNS_W2,             // Perfect - very accurate
+    TNS_W1,             // Flawless - perfect timing
+    TNS_CheckpointHit,  // Hold checkpoint hit
+    NUM_TapNoteScore,
+};
+```
+
+<CardGroup cols={2}>
+  <Card title="TNS_W1 (Flawless)" icon="star" color="#FFD700">
+    Perfect timing. The note was hit exactly on beat. Maximum score awarded.
+  </Card>
+  
+  <Card title="TNS_W2 (Perfect)" icon="circle-check" color="#FFFF00">
+    Excellent timing. Off by just a minuscule amount. High score awarded.
+  </Card>
+  
+  <Card title="TNS_W3 (Great)" icon="circle" color="#00FF00">
+    Good timing. Hit with decent accuracy but not perfect. Good score awarded.
+  </Card>
+  
+  <Card title="TNS_W4 (Good)" icon="circle-dot" color="#0099FF">
+    Fair timing. The note was hit a bit early or late. Moderate score.
+  </Card>
+  
+  <Card title="TNS_W5 (Boo)" icon="circle-xmark" color="#FF00FF">
+    Poor timing. Almost missed the note. Low score awarded.
+  </Card>
+  
+  <Card title="TNS_Miss" icon="xmark" color="#FF0000">
+    Missed the note entirely. No score awarded. Breaks combo.
+  </Card>
+</CardGroup>
+
+### Score Events
+
+Each judgment triggers a score event:
+
+```cpp
+// From GameConstantsAndTypes.h:301-317
+enum ScoreEvent
+{
+    SE_CheckpointHit,  // Hold checkpoint success
+    SE_W1,             // Flawless hit
+    SE_W2,             // Perfect hit
+    SE_W3,             // Great hit
+    SE_W4,             // Good hit
+    SE_W5,             // Boo hit
+    SE_Miss,           // Miss
+    SE_HitMine,        // Hit a mine
+    SE_CheckpointMiss, // Hold checkpoint missed
+    SE_Held,           // Hold completed
+    SE_LetGo,          // Hold dropped
+    SE_Missed,         // Hold never initiated
+    NUM_ScoreEvent
+};
+```
+
+## Hold Notes
+
+Hold notes (also called freeze arrows or long notes) require you to hold down the button for a duration.
+
+### Hold Note Judgments
+
+```cpp
+// From GameConstantsAndTypes.h:254-263
+enum HoldNoteScore 
+{ 
+    HNS_None,    // Not scored yet
+    HNS_LetGo,   // Released too early - failed
+    HNS_Held,    // Successfully held the entire duration
+    HNS_Missed,  // Never stepped on the hold
+    NUM_HoldNoteScore,
+};
+```
+
+<AccordionGroup>
+  <Accordion title="HNS_Held - Success">
+    The hold note was initiated on time and held for its entire duration.
+    
+    **Requirements:**
+    - Step on the note within the timing window
+    - Keep the button pressed until the end of the hold
+    - Releases just before the end may still count as held
+    
+    **Score:** Full points awarded based on hold length
+  </Accordion>
+  
+  <Accordion title="HNS_LetGo - Dropped">
+    You started the hold but released the button before it finished.
+    
+    **Result:**
+    - Partial credit for time held
+    - Combo continues (in most scoring systems)
+    - Life bar penalty
+    
+    **Visual:** The hold note changes color to indicate it was dropped
+  </Accordion>
+  
+  <Accordion title="HNS_Missed - Never Started">
+    You never stepped on the hold note at all.
+    
+    **Result:**
+    - No points awarded
+    - Combo broken
+    - Life bar penalty
+    - Counted as a miss in statistics
+  </Accordion>
+</AccordionGroup>
+
+### Hold Checkpoints
+
+Hold notes have checkpoints that are evaluated periodically:
+
+- **TNS_CheckpointHit**: Still holding at checkpoint
+- **TNS_CheckpointMiss**: Released before checkpoint
+
+Checkpoints help the game track hold performance and can affect scoring in certain game modes.
+
+## Scoring System
+
+### Score Calculation
+
+StepMania uses the `ScoreKeeper` class to calculate scores:
+
+```cpp
+// From ScoreKeeper.h:15-21
+/**
+ * @brief Abstract class to handle scorekeeping, stat-taking, etc.
+ * 
+ * Stat handling is in here because that can differ between games;
+ * for example, some games count double taps as a single note in 
+ * scoring and some count per-tap.
+ */
+```
+
+Different game modes use different score keeper implementations:
+
+- **ScoreKeeperNormal**: Regular, Nonstop, Oni, Endless modes
+- **ScoreKeeperRave**: Rave mode
+- **Battle Mode**: Custom scoring with attacks
+
+### High Scores
+
+High scores are stored in the profile system:
+
+```cpp
+// From HighScore.h:14-17
+/**
+ * @brief The high score that is earned by a player.
+ * This is scoring data that is persisted between sessions.
+ */
+```
+
+<Accordion title="High Score Data">
+Each high score stores:
+
+- **Player name**: Who achieved the score
+- **Score value**: Total points earned
+- **Grade**: Letter grade (see Grades section)
+- **Percent DP**: Dance Points percentage
+- **Max combo**: Longest combo achieved
+- **Judgment counts**: W1/W2/W3/W4/W5/Miss tallies
+- **Hold counts**: Held/LetGo/Missed tallies
+- **Modifiers**: Speed mods, visual mods used
+- **Date/Time**: When the score was achieved
+- **Survival seconds**: For Oni/Survival modes
+- **Disqualified flag**: If using disqualifying modifiers
+
+See `~/workspace/source/src/HighScore.h` for complete implementation.
+</Accordion>
+
+### Percentage Scoring (Dance Points)
+
+In addition to point-based scoring, StepMania calculates a percentage:
+
+- **100% (DP)**: All Flawless (W1) judgments
+- **99%+**: Mix of Flawless and Perfect
+- **95%+**: Mostly Perfect and Great
+- **< 95%**: Increasing number of Good/Boo/Miss
+
+The percentage is based on the maximum possible dance points you could earn versus what you actually earned.
+
+## Grades
+
+Grades are awarded based on your overall performance:
+
+```cpp
+// From Grade.h:12-36
+enum Grade 
+{
+    Grade_Tier01,  // Usually AAAA
+    Grade_Tier02,  // Usually AAA
+    Grade_Tier03,  // Usually AA
+    Grade_Tier04,  // Usually A
+    Grade_Tier05,  // Usually B
+    Grade_Tier06,  // Usually C
+    Grade_Tier07,  // Usually D
+    Grade_Tier08,  // (Additional tiers)
+    // ... up to Tier20
+    Grade_Failed,  // Usually E
+    NUM_Grade,
+    Grade_Invalid,
+};
+```
+
+<Note>
+The exact grade thresholds and names are configurable per theme. Most themes use 7 tiers (AAAA through D) plus Failed.
+</Note>
+
+<CardGroup cols={3}>
+  <Card title="Tier 01 (AAAA)" icon="trophy" color="#FFD700">
+    Near-perfect or perfect play. Typically requires 99.5%+ accuracy.
+  </Card>
+  
+  <Card title="Tier 02 (AAA)" icon="medal" color="#C0C0C0">
+    Excellent performance. Usually 93-99% range.
+  </Card>
+  
+  <Card title="Tier 03 (AA)" icon="star" color="#CD7F32">
+    Very good play. Typically 80-93% range.
+  </Card>
+  
+  <Card title="Tier 04 (A)" icon="circle-check">
+    Good performance. Usually 65-80%.
+  </Card>
+  
+  <Card title="Tier 05 (B)" icon="circle">
+    Decent play. Typically 55-65%.
+  </Card>
+  
+  <Card title="Tier 06 (C)" icon="circle-dot">
+    Passing grade. Usually 45-55%.
+  </Card>
+  
+  <Card title="Tier 07 (D)" icon="circle-minus">
+    Barely passing. Typically 25-45%.
+  </Card>
+  
+  <Card title="Failed (E)" icon="xmark" color="#FF0000">
+    Life bar depleted or too low a score to pass.
+  </Card>
+</CardGroup>
+
+## Note Types
+
+### Tap Notes
+
+Standard notes that require a single button press at the right time.
+
+<CardGroup cols={2}>
+  <Card title="4th Notes" icon="music">
+    On every beat. The basic rhythm unit.
+  </Card>
+  
+  <Card title="8th Notes" icon="music">
+    Twice per beat. Common in most songs.
+  </Card>
+  
+  <Card title="16th Notes" icon="music">
+    Four times per beat. Faster streams.
+  </Card>
+  
+  <Card title="32nd/64th Notes" icon="music">
+    Very fast notes. Requires high skill.
+  </Card>
+</CardGroup>
+
+### Special Note Types
+
+<AccordionGroup>
+  <Accordion title="Hold Notes">
+    Long notes that must be held down for a duration.
+    
+    - Appear as arrows with a body extending downward
+    - Must initiate within timing window
+    - Must hold until the end
+    - Dropping early gives partial credit
+  </Accordion>
+  
+  <Accordion title="Roll Notes">
+    Similar to holds but require repeated tapping:
+    
+    - Must tap repeatedly during the roll duration
+    - Can alternate between feet/hands
+    - Number of taps required varies by length
+    - Missing taps reduces score
+  </Accordion>
+  
+  <Accordion title="Mines">
+    Negative notes that should be avoided:
+    
+    - Hit a mine: `TNS_HitMine` - life penalty
+    - Avoid a mine: `TNS_AvoidMine` - no effect
+    - Don't step on the panel when mine is present
+    - Some modes have timing windows for mines
+  </Accordion>
+  
+  <Accordion title="Lifts">
+    Notes that require releasing the button:
+    
+    - Must lift foot/release button at the right time
+    - Opposite of regular tap notes
+    - Less common than other note types
+    - Requires different muscle memory
+  </Accordion>
+  
+  <Accordion title="Fake Notes">
+    Visual-only notes that don't require input:
+    
+    - Appear on screen but shouldn't be hit
+    - No penalty for hitting or missing
+    - Used for visual effects or chart aesthetics
+    - Can be confusing for new players
+  </Accordion>
+</AccordionGroup>
+
+## Combo System
+
+The combo system tracks consecutive successful note hits:
+
+### Combo Mechanics
+
+<Steps>
+  <Step title="Starting a Combo">
+    Hit any note with a W1-W5 judgment (not Miss).
+  </Step>
+  
+  <Step title="Maintaining Combo">
+    Continue hitting notes without missing. Holds that are let go may or may not break combo depending on settings.
+  </Step>
+  
+  <Step title="Breaking Combo">
+    Miss a note completely (TNS_Miss). Combo resets to 0.
+  </Step>
+  
+  <Step title="Full Combo">
+    Complete the song without breaking combo. Special achievement tracked in profiles.
+  </Step>
+</Steps>
+
+### Full Combo Types
+
+```cpp
+// From PlayerStageStats.h:146
+bool FullCombo() const { return FullComboOfScore(TNS_W3); }
+```
+
+Different levels of full combo:
+
+- **Marvelous Full Combo (MFC)**: All W1 judgments
+- **Perfect Full Combo (PFC)**: All W1/W2 judgments  
+- **Great Full Combo (GFC)**: All W1/W2/W3 judgments
+- **Good Full Combo**: All W1/W2/W3/W4 judgments
+- **Full Combo**: No misses (may include W5)
+
+## Life Bar System
+
+The life bar represents your current health:
+
+### Life Bar Types
+
+<CardGroup cols={2}>
+  <Card title="LifeMeterBar" icon="battery-full">
+    Standard bar that increases/decreases based on performance. Used in Regular mode.
+  </Card>
+  
+  <Card title="LifeMeterBattery" icon="battery-half">
+    Fixed number of lives. Used in Oni mode. Game over when lives reach zero.
+  </Card>
+  
+  <Card title="LifeMeterTime" icon="clock">
+    Time-based life. Gain time for good play. Used in Survival courses.
+  </Card>
+  
+  <Card title="CombinedLifeMeterTug" icon="arrow-right-arrow-left">
+    Tug-of-war style for versus play. Used in Battle/Rave modes.
+  </Card>
+</CardGroup>
+
+### Life Gain/Loss
+
+<Accordion title="Life Changes by Judgment">
+**Typical life changes** (exact values are theme-configurable):
+
+- **W1 (Flawless)**: +0.008 to +0.012
+- **W2 (Perfect)**: +0.008 to +0.010  
+- **W3 (Great)**: +0.004 to +0.008
+- **W4 (Good)**: +0.000 to +0.004
+- **W5 (Boo)**: -0.050 to -0.020
+- **Miss**: -0.100 to -0.050
+- **Held Hold**: +0.008 per checkpoint
+- **Dropped Hold**: -0.050 to -0.030
+- **Hit Mine**: -0.100 to -0.080
+
+Note: Values vary significantly by theme and difficulty settings.
+</Accordion>
+
+## Timing Offset
+
+StepMania tracks your timing offset for each note:
+
+```cpp
+// From NoteTypes.h:16-17
+struct TapNoteResult {
+    TapNoteScore tns;
+    float fTapNoteOffset;  // Timing offset in seconds
+    bool bHidden;
+};
+```
+
+- **Negative offset**: Hit early
+- **Zero offset**: Perfect timing
+- **Positive offset**: Hit late
+
+<Note>
+You can adjust your **Global Offset** in settings if you consistently hit early or late. This compensates for display lag or audio latency.
+</Note>
+
+## Profile Statistics
+
+Your profile tracks detailed statistics:
+
+```cpp
+// From Profile.h
+int m_iNumSongsPlayedByPlayMode[NUM_PlayMode];
+int m_iNumSongsPlayedByDifficulty[NUM_Difficulty];
+int m_iNumSongsPlayedByMeter[MAX_METER+1];
+int m_iNumStagesPassedByGrade[NUM_Grade];
+int m_iTotalTapsAndHolds;
+int m_iTotalJumps;
+int m_iTotalHolds;
+int m_iTotalRolls;
+int m_iTotalMines;
+int m_iTotalLifts;
+```
+
+<CardGroup cols={2}>
+  <Card title="Play Statistics" icon="chart-line">
+    - Songs played by mode
+    - Songs played by difficulty
+    - Total notes hit
+    - Total holds completed
+  </Card>
+  
+  <Card title="Achievement Tracking" icon="trophy">
+    - Stages passed by grade
+    - Full combos achieved
+    - Toasties (perfect timing achievements)
+    - Extra stages passed/failed
+  </Card>
+</CardGroup>
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="For New Players" icon="user">
+    - Start on easier difficulties
+    - Focus on timing, not just hitting notes
+    - Use speed modifiers to make notes readable
+    - Practice consistently to build muscle memory
+  </Card>
+  
+  <Card title="For Advanced Players" icon="user-ninja">
+    - Aim for higher judgment tiers (W1/W2)
+    - Work on full combos
+    - Adjust timing offset for your setup
+    - Study timing data to find weak spots
+  </Card>
+</CardGroup>
+
+## Related Files
+
+- **Timing & Scoring**: `~/workspace/source/src/GameConstantsAndTypes.h`
+- **High Scores**: `~/workspace/source/src/HighScore.h`
+- **Score Keeping**: `~/workspace/source/src/ScoreKeeper.h`
+- **Profile System**: `~/workspace/source/src/Profile.h`
+- **Grades**: `~/workspace/source/src/Grade.h`
+
+<Note>
+Most timing and scoring parameters are configurable through theme metrics. Check your theme's metrics files for specific values.
+</Note>

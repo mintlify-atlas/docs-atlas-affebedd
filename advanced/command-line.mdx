@@ -1,0 +1,137 @@
+---
+title: Command-Line Arguments
+description: Reference for StepMania 5 command-line arguments and usage
+---
+
+StepMania supports various command-line arguments to customize its behavior at startup. All arguments must be passed with the `--` prefix.
+
+## Basic Usage
+
+```bash
+stepmania --version
+```
+
+## Installing Packages
+
+You can install package files (`.smzip`) by passing them directly to StepMania:
+
+```bash
+stepmania moonlight.smzip
+```
+
+## GameState Arguments
+
+Control game state and player configuration.
+
+<ParamField path="player" type="integer">
+  Joins the specified player at startup. Valid values are 1 or 2. Can be used multiple times.
+  
+  ```bash
+  stepmania --player=1 --player=2
+  ```
+</ParamField>
+
+<ParamField path="mode" type="string">
+  Applies a GameCommand to all players if valid. See [GameCommands](/advanced/game-commands) for available commands.
+  
+  ```bash
+  stepmania --mode="screen,ScreenDemonstration"
+  ```
+</ParamField>
+
+## NetworkSyncManager Arguments
+
+Configure network play options.
+
+<ParamField path="netip" type="string">
+  Connects to a server for online play.
+  
+  ```bash
+  stepmania --netip=localhost
+  ```
+</ParamField>
+
+## PrefsManager Arguments
+
+Modify preference loading behavior.
+
+<ParamField path="Type" type="string">
+  Reads preferences from `[Preferences-{Type}]` section in the metrics. Useful for switching between different preference profiles.
+  
+  ```bash
+  stepmania --Type=arcade
+  ```
+</ParamField>
+
+## StepMania Core Arguments
+
+General application configuration.
+
+<ParamField path="theme" type="string">
+  Sets the current theme. Use quotes for theme names with spaces.
+  
+  ```bash
+  stepmania --theme=default
+  stepmania --theme="theme with spaces"
+  ```
+</ParamField>
+
+<ParamField path="language" type="string">
+  Sets the current language using the language code.
+  
+  ```bash
+  stepmania --language=en
+  ```
+</ParamField>
+
+<ParamField path="version" type="boolean">
+  Displays version information and exits.
+  
+  ```bash
+  stepmania --version
+  ```
+</ParamField>
+
+<ParamField path="ExportNsisStrings" type="boolean">
+  Exports strings for the NSIS installer. Used during the build process.
+  
+  ```bash
+  stepmania --ExportNsisStrings
+  ```
+</ParamField>
+
+<ParamField path="ExportLuaInformation" type="boolean">
+  Exports `Lua.xml` using the current theme and its fallbacks for documentation reference.
+  
+  ```bash
+  stepmania --ExportLuaInformation
+  ```
+</ParamField>
+
+## ThemeManager Arguments
+
+Override theme metrics at runtime.
+
+<ParamField path="metric" type="string">
+  Sets `[Element] Metric=Value` in the metrics. Can be used multiple times to override multiple metrics.
+  
+  ```bash
+  stepmania --metric="Common::ScreenWidth=1920" --metric="Common::ScreenHeight=1080"
+  ```
+  
+  Format: `--metric=(element)::(metric)=(value)`
+</ParamField>
+
+## Combining Arguments
+
+You can combine multiple arguments:
+
+```bash
+stepmania --theme=default --language=en --player=1 --netip=192.168.1.100
+```
+
+## Notes
+
+- StepMania 5 does not support more than two players simultaneously
+- Arguments are processed in the order they appear
+- Some arguments may override previous settings if specified multiple times
