@@ -1,0 +1,142 @@
+{
+  "projectType": "general",
+  "projectName": "StepMania",
+  "projectDescription": "Advanced cross-platform rhythm game for home and arcade use.",
+  "theme": "almond",
+  "primaryColor": "#b1a334",
+  "lightColor": "#265ba6",
+  "darkColor": "#50a2ce",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "User Guide",
+            "pages": [
+              "user-guide/game-modes",
+              "user-guide/gameplay-basics",
+              "user-guide/noteskins",
+              "user-guide/profiles-scoring"
+            ]
+          },
+          {
+            "group": "Simfiles",
+            "pages": [
+              "simfiles/overview",
+              "simfiles/sm-format",
+              "simfiles/ssc-format",
+              "simfiles/supported-formats"
+            ]
+          },
+          {
+            "group": "Theming",
+            "pages": [
+              "theming/introduction",
+              "theming/theme-structure",
+              "theming/metrics",
+              "theming/bganimations",
+              "theming/lua-scripting"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/command-line",
+              "advanced/preferences",
+              "advanced/game-commands",
+              "advanced/modifiers"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Developer Guide",
+        "groups": [
+          {
+            "group": "Building",
+            "pages": [
+              "building/overview",
+              "building/windows",
+              "building/macos",
+              "building/linux"
+            ]
+          },
+          {
+            "group": "Architecture",
+            "pages": [
+              "architecture/overview",
+              "architecture/actors",
+              "architecture/screens",
+              "architecture/timing-system"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "contributing/coding-style",
+              "contributing/golden-rules",
+              "contributing/pull-requests"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Lua API",
+        "groups": [
+          {
+            "group": "Core",
+            "pages": [
+              "lua-api/overview",
+              "lua-api/actors",
+              "lua-api/game-state",
+              "lua-api/song-manager"
+            ]
+          },
+          {
+            "group": "UI Components",
+            "pages": [
+              "lua-api/screens",
+              "lua-api/player-options",
+              "lua-api/themes"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Cross-platform rhythm game engine (Windows, Linux, macOS)",
+    "Lua-based theming and scripting system",
+    "Multiple game modes (Regular, Nonstop, Oni, Endless, Battle, Rave)",
+    "Comprehensive simfile format support (.sm, .ssc, .dwi, .bms, .ksf)",
+    "Advanced gameplay modifiers and customization",
+    "Multiple note styles (dance, pump, kb7, para, techno)",
+    "Built-in course editor and profile system",
+    "Network play support",
+    "Extensible actor and screen system",
+    "Custom noteskin support"
+  ],
+  "publicApiSurface": [
+    "Lua Theming API",
+    "Actor classes (Actor, ActorFrame, ActorMultiVertex, BitmapText, Sprite, etc.)",
+    "Game State Management (GAMESTATE)",
+    "Song Manager (SONGMAN)",
+    "Profile Manager (PROFILEMAN)",
+    "Theme Manager (THEME)",
+    "Screen system",
+    "GameCommands",
+    "Modifier system",
+    "Command line arguments (--theme, --version, --mode, --player, etc.)",
+    "Simfile parsers (.sm, .ssc formats)",
+    "Network Sync Manager"
+  ]
+}
